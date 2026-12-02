@@ -22,6 +22,8 @@ arena's last turn in gold) and its Poké Ball token.
               a Pokémon (round its tile; it isn't picked up). Tinted squares in the type's colour; a tile with both
               a weather and a terrain is striped. Remove Weather / Remove Terrain are picked and clicked the same
               way and take that layer off the tiles in range; Clear Weather/Terrain empties the board at once.
+              It spreads a tile at a time, never through walls or over a drop of more than a level; it crosses a
+              bridge only while the bridge is up, and stays where it was set when a platform, gear or the like moves.
   * Map:      pick which arena goes on the table (3D boards from arenas/index.json, with snap points and pieces).
 Flags take the colour of the last Pokémon put down on their tile (left-click one to make it neutral); capture zones
 take the colour of the player with more Pokémon in them.
@@ -1702,12 +1704,17 @@ function setBridgeUp(obj, up)
     if st.lead then obj.UI.setXml("") end   -- the arrows come back on the hedge once it has moved
     obj.setSnapPoints({})
     local to = up and Vector(st.x, st.y, st.z) or Vector(st.x + (st.sx or 0), st.y, st.z + (st.sz or 0))
-    growGrass(obj, to, function() grassBridgeUI(obj) end)
+    growGrass(obj, to, function()
+      grassBridgeUI(obj)
+      if up then surfacesChanged() end
+    end)
+    if not up then surfacesChanged() end   -- (what is set on it stays over the creek, unseen, till it opens again)
     return true
   end
   local p = obj.getPosition()
   if st.y then obj.setPositionSmooth(Vector(p.x, up and st.y or st.y - BRIDGE_DROP, p.z), false, false) end
   obj.setDescription(bridgeDescription(up, st))
+  surfacesChanged(up and SURFACE_SETTLE or nil)
   return true
 end
 
@@ -1813,9 +1820,9 @@ WATER_DROP = 0.75       -- dry water sinks this far: below the river bed
 GATE_BUTTON = { x = 1.29, z = -1.29, y = 1.57 }   -- on top of a corner post
 GATE_DESC = "Water gate. Click the arrows (or right-click) to open or close it; closing it drains the river past it."
 
--- Every Water tile up (wet) or sunk (dry): wet while the gates upstream of it are open.
-function refreshWater()
-  local open = {}   -- branch -> part -> open
+-- Which gates are open: branch -> part -> open.
+function gatesOpen()
+  local open = {}
   for _, gate in ipairs(piecesTagged("Gate")) do
     local st = memoTable(gate)
     if st.branch then
@@ -1823,16 +1830,28 @@ function refreshWater()
       open[st.branch][st.part] = st.open ~= false
     end
   end
+  return open
+end
+
+-- Whether a river tile (a Water's memo) has water: while the gates upstream of it are open.
+function waterWet(st, open)
+  local branch = open[st.branch] or {}
+  return branch.edge ~= false and (st.part == "edge" or branch.inner ~= false)
+end
+
+-- Every Water tile up (wet) or sunk (dry); weather on the river is drawn on the water, or on the bed once it's gone.
+function refreshWater()
+  local open = gatesOpen()
   for _, water in ipairs(piecesTagged("Water")) do
     local st = memoTable(water)
-    local branch = open[st.branch] or {}
-    local wet = branch.edge ~= false and (st.part == "edge" or branch.inner ~= false)
+    local wet = waterWet(st, open)
     if st.y then
       local p = water.getPosition()
       local y = wet and st.y or st.y - WATER_DROP
       if math.abs(p.y - y) > 0.01 then water.setPositionSmooth(Vector(p.x, y, p.z), false, false) end
     end
   end
+  surfacesChanged(SURFACE_SETTLE)
 end
 
 function setGateOpen(n, open)
@@ -1953,6 +1972,7 @@ function setDoorsOpen(n, open)
       end
     end
   end
+  surfacesChanged()   -- a closed blocker is a wall to weather
 end
 
 function toggleDoors(n)
@@ -2159,6 +2179,7 @@ function movePlatform(plat)
       st.at = back and 1 or #stops
       plat.memo = JSON.encode(st)
       finish()
+      surfacesChanged()   -- (the weather where it was stays there; where it is now shows on it)
     end
   end
   step()
@@ -2210,7 +2231,10 @@ function pieceSetup(obj)
   elseif obj.hasTag("Trap") then
     obj.setDescription(TRAP_DESC)
     obj.clearContextMenu()
-    obj.addContextMenuItem("Spring trap", function() obj.destruct() end)
+    obj.addContextMenuItem("Spring trap", function()
+      obj.destruct()
+      Wait.frames(function() surfacesChanged() end, 1)   -- (weather drawn on it goes down onto its tile)
+    end)
   elseif obj.hasTag("Zone") then
     obj.setDescription(ZONE_DESC)
     Wait.frames(refreshZones, 1)
@@ -3493,6 +3517,11 @@ end
 -- a tile or a Pokémon (its tile). It spreads tile to tile through the sides, at most one level up or down a step,
 -- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
 -- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
+-- Weather belongs to the place, not to what stands there (the user's rule): the pieces that carry a standing spot
+-- (boardSurfaces) only decide where it can be and how high it is drawn. A bridge's tiles count only while it is up,
+-- so weather crosses it then and no other time; a floating platform counts only at the stop it is at, and leaves
+-- its weather behind when it glides off (shown again whenever something stands there); a gear turning, the river
+-- filling or draining, change only the height it is drawn at; a closed gate or blocker is a wall.
 --
 -- Attack tiles: the target on a Pokémon's base, left of its arrow (or its right-click menu) shows the tiles its attack
 -- reaches from where it stands and the way it faces (its base's arrow, to the nearest quarter turn), in the colours
@@ -3534,6 +3563,10 @@ NOT_LEFT = { ["-2"] = true, ["-3"] = true }   -- a UI element's onClick value fo
 ATTACK_BUTTON = { x = 0.15, z = -0.42, y = 0.16, size = 34, icon = 28, press = 170,
   off = "#00000059", on = "#3DDC84D9" }
 
+PIECE_DECK = { Flower = FLOWER_T, Portal = 0.05, Trap = 0.06 }   -- flat pieces lying on a tile, and how thick
+                                                                  -- (tools/build_pieces.py: a Pokémon stands on them)
+SURFACE_SETTLE = 1   -- seconds a bridge or the river takes to get where it is going (setPositionSmooth)
+
 -- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
 -- cells[row][col] = { level, top, solid } or false }, or nil before the arena list has come in.
 function boardGrid(board)
@@ -3556,21 +3589,115 @@ local function tileOf(grid, c, r)
   return row and row[c] or nil
 end
 
+-- The level a standing spot at a height in the board's frame is on (a bridge or platform over a gap has no tile to
+-- say). A level is tools/build_board.py's LEVEL_H at its tile size; the board's level 0 is the highest a tile's top
+-- less its level comes to (sunk tiles, the pools, come lower).
+local function levelAt(grid, top)
+  if not grid.base then
+    local step, base = 0.7 * grid.tile / 2.35, nil
+    for r = 1, grid.rows do
+      for c = 1, grid.cols do
+        local t = tileOf(grid, c, r)
+        if t and (not base or t.top - t.level * step > base) then base = t.top - t.level * step end
+      end
+    end
+    grid.step, grid.base = step, base or 0
+  end
+  return math.floor((top - grid.base) / grid.step + 0.5)
+end
+
+-- What stands on the board's cells now, where an arena piece makes it differ from the board's own tile: cell index ->
+-- { level, top, solid }, or false where nothing can stand (a bridge that is down). Up bridges and the platforms at
+-- their stops are decks at their own height; gear plates, flowers, portals, traps and the river's water while it is
+-- full lie on their tile and keep its level (the river is always low ground: the rules); a closed water gate or
+-- blocker is a wall (solid obstacles: the rules). Pieces that move are found where their memos say they are or will
+-- be, so a platform gliding still counts at the stop it left until it gets to the other.
+function boardSurfaces(board, grid)
+  local surf, rank = {}, {}
+  local function put(pos, value, k)
+    local c, r = tileAt(board, grid, pos)
+    if not c then return end
+    local i = (r - 1) * grid.cols + c
+    if (rank[i] or 0) > k then return end   -- a wall beats a deck, a deck beats a gap
+    local t = tileOf(grid, c, r)
+    if value == "wall" then
+      if not t then return end
+      value = { level = t.level, top = t.top, solid = true }
+    elseif value then   -- a deck at that world height
+      local top = board.positionToLocal(Vector(pos.x, value.y, pos.z)).y
+      value = { level = (value.own and t) and t.level or levelAt(grid, top), top = top, solid = t and t.solid or false }
+    end
+    surf[i], rank[i] = value, k
+  end
+  local open = gatesOpen()
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Platform") then
+      local st = platformState(o)
+      if st.x then
+        local stops = platformStops(st)
+        local p = stops[st.at] or stops[1]
+        put(p, { y = p.y }, 2)
+      end
+    elseif o.hasTag("Bridge") then   -- a rope bridge stays where it is (up or down); a grass half lies open at x, y, z
+      local st, here = bridgeState(o), o.getPosition()
+      local ax, ay, az = st.x or here.x, st.y or here.y, st.z or here.z
+      for k = 1, st.tiles do
+        local w = o.positionToWorld(Vector((k - (st.tiles + 1) / 2) * st.tile, 0, 0))
+        local p = Vector(ax + w.x - here.x, ay, az + w.z - here.z)
+        if st.up then put(p, { y = ay }, 2) else put(p, false, 1) end
+      end
+    elseif o.hasTag("Gear") then   -- a square plate: it covers the same tiles however far it has turned
+      local st, c = gearState(o), o.getPosition()
+      local h = (st.size - 1) / 2
+      for a = 0, st.size - 1 do
+        for b = 0, st.size - 1 do
+          put(Vector(c.x + (a - h) * st.tile, c.y, c.z + (b - h) * st.tile), { y = c.y + GEAR_T, own = true }, 2)
+        end
+      end
+    elseif o.hasTag("Water") then
+      local st = memoTable(o)
+      if st.y and waterWet(st, open) then put(o.getPosition(), { y = st.y, own = true }, 2) end
+    elseif o.hasTag("Gate") then
+      if memoTable(o).open == false then put(o.getPosition(), "wall", 3) end
+    elseif o.hasTag("Door") then
+      local st = memoTable(o)
+      if st.open ~= true then put(st.x and Vector(st.x, st.y, st.z) or o.getPosition(), "wall", 3) end
+    else
+      for tag, t in pairs(PIECE_DECK) do
+        if o.hasTag(tag) then
+          local p = o.getPosition()
+          put(p, { y = p.y + t, own = true }, 2)
+        end
+      end
+    end
+  end
+  return surf
+end
+
+-- What can be stood on at a cell: boardSurfaces' answer if it has one, else the board's own tile (nil: nothing).
+local function cellAt(grid, surf, c, r)
+  if c < 1 or c > grid.cols or r < 1 or r > grid.rows then return nil end
+  local s = surf and surf[(r - 1) * grid.cols + c]
+  if s ~= nil then return s or nil end
+  return tileOf(grid, c, r) or nil
+end
+
 -- The tiles within `range` steps of a tile, as weather spreads: side to side, a level at a time, round walls and
--- gaps. { {col, row}, ... }, the starting tile first (if it is one a Pokémon can stand on).
-function spreadFrom(grid, c0, r0, range)
+-- gaps, onto and across the pieces that carry a standing spot as they are now (surf: boardSurfaces; nil = the
+-- board's tiles alone). { {col, row}, ... }, the starting tile first (if it is one a Pokémon can stand on).
+function spreadFrom(grid, c0, r0, range, surf)
   local out, seen, frontier = {}, { [(r0 - 1) * grid.cols + c0] = true }, { { c0, r0 } }
-  local start = tileOf(grid, c0, r0)
+  local start = cellAt(grid, surf, c0, r0)
   if start and not start.solid then out[1] = { c0, r0 } end
   for _ = 1, range do
     local nxt = {}
     for _, at in ipairs(frontier) do
-      local from = tileOf(grid, at[1], at[2])
+      local from = cellAt(grid, surf, at[1], at[2])
       for _, d in ipairs(SPREAD_STEPS) do
         local c, r = at[1] + d[1], at[2] + d[2]
-        local t = tileOf(grid, c, r)
+        local t = cellAt(grid, surf, c, r)
         local i = (r - 1) * grid.cols + c
-        -- (from a spot with no tile of its own, a platform over a gap, it reaches the tiles beside it)
+        -- (from a spot with nothing to stand on, a Pokémon held over a gap, it reaches what is beside it)
         if t and not t.solid and not seen[i] and (not from or math.abs(t.level - from.level) <= 1) then
           seen[i] = true
           out[#out + 1] = { c, r }
@@ -3602,7 +3729,7 @@ function setOverlay(board, grid, key, c, r, range)
   local def = WEATHER_BY_KEY[key]
   if not def then return false end
   local st = overlayState(board, grid)
-  for _, at in ipairs(spreadFrom(grid, c, r, range)) do
+  for _, at in ipairs(spreadFrom(grid, c, r, range, boardSurfaces(board, grid))) do
     st[def.layer][(at[2] - 1) * grid.cols + at[1]] = def.char
   end
   board.memo = JSON.encode({ weather = table.concat(st.weather), terrain = table.concat(st.terrain) })
@@ -3633,14 +3760,15 @@ local function tileCentre(grid, c, r)
   return (c - 0.5 - grid.cols / 2) * grid.tile, (grid.rows / 2 - r + 0.5) * grid.tile
 end
 
-local function weatherLines(board, grid, lines)
+-- (a place with nothing to stand on just now, or walled up, keeps what was set there, unseen)
+local function weatherLines(board, grid, lines, surf)
   local st = overlayState(board, grid)
   local size = grid.tile - 2 * OVERLAY.inset
   for r = 1, grid.rows do
     for c = 1, grid.cols do
       local i = (r - 1) * grid.cols + c
-      local w, t, tile = WEATHER_BY_CHAR[st.weather[i]], WEATHER_BY_CHAR[st.terrain[i]], tileOf(grid, c, r)
-      if tile and (w or t) then
+      local w, t, tile = WEATHER_BY_CHAR[st.weather[i]], WEATHER_BY_CHAR[st.terrain[i]], cellAt(grid, surf, c, r)
+      if tile and not tile.solid and (w or t) then
         local x, z = tileCentre(grid, c, r)
         local y = tile.top + OVERLAY.lift
         if w and t then   -- both: stripes, the weather's colour first
@@ -3663,10 +3791,11 @@ function moveOf(name)
   return s and s.move or nil
 end
 
--- The tiles a Pokémon's attack reaches from where it is: { {col, row, code}, ... } with the sheet's codes ("1" attack,
--- "2" move, "3" push, "4" optional attack, "5" optional move), and a signature of its tile and facing. The pattern is
--- the sheet's 6 rows of 3: four rows ahead of the Pokémon, its own row (it stands in the middle), and one behind.
-function attackTiles(board, grid, obj)
+-- The tiles a Pokémon's attack reaches from where it is: { {col, row, code, top}, ... } with the sheet's codes ("1"
+-- attack, "2" move, "3" push, "4" optional attack, "5" optional move) and the height of what stands there (surf:
+-- boardSurfaces, as for weather), and a signature of its tile and facing. The pattern is the sheet's 6 rows of 3:
+-- four rows ahead of the Pokémon, its own row (it stands in the middle), and one behind.
+function attackTiles(board, grid, obj, surf)
   local st = figureState(obj)
   local m = moveOf(st.pokemon)
   if not (m and m.pat) or st.seat then return {}, "" end   -- (benched: it isn't on the board)
@@ -3685,8 +3814,8 @@ function attackTiles(board, grid, obj)
     if code ~= "0" then
       local ahead, side = 4 - math.floor((i - 1) / 3), (i - 1) % 3 - 1
       local c, r = c0 + ahead * fc + side * rc, r0 + ahead * fr + side * rr
-      local tile = tileOf(grid, c, r)
-      if tile and not tile.solid then out[#out + 1] = { c, r, code } end
+      local tile = cellAt(grid, surf, c, r)
+      if tile and not tile.solid then out[#out + 1] = { c, r, code, tile.top } end
     end
   end
   return out, c0 .. "," .. r0 .. "," .. fc .. "," .. fr
@@ -3694,7 +3823,7 @@ end
 
 -- The attack tiles of every Pokémon showing them; returns a signature of what was drawn (who stands where, facing
 -- which way), so the watcher redraws only when one of them has moved.
-local function attackLines(board, grid, lines)
+local function attackLines(board, grid, lines, surf)
   local sig, size = { board.guid }, grid.tile - 2 * OVERLAY.inset
   local half = size / 2 - OVERLAY.frame / 2
   for guid in pairs(attackers) do
@@ -3702,12 +3831,12 @@ local function attackLines(board, grid, lines)
     if not obj then
       attackers[guid] = nil
     else
-      local tiles, where = attackTiles(board, grid, obj)
+      local tiles, where = attackTiles(board, grid, obj, surf)
       sig[#sig + 1] = guid .. ":" .. where
       for _, t in ipairs(tiles) do
-        local tile, color = tileOf(grid, t[1], t[2]), ATTACK_COLORS[t[3]] or ATTACK_COLORS["1"]
+        local color = ATTACK_COLORS[t[3]] or ATTACK_COLORS["1"]
         local x, z = tileCentre(grid, t[1], t[2])
-        local y = tile.top + OVERLAY.attackLift
+        local y = t[4] + OVERLAY.attackLift
         band(lines, x - size / 2, x + size / 2, y, z, size, rgba(color, OVERLAY.fill))
         lines[#lines + 1] = { points = { { x - half, y, z - half }, { x + half, y, z - half }, { x + half, y, z + half },
           { x - half, y, z + half } }, color = rgba(color, OVERLAY.edge), thickness = OVERLAY.frame,
@@ -3723,10 +3852,22 @@ function redrawOverlays()
   local board = currentBoard()
   local grid = board and boardGrid(board)
   if not grid then return end
-  local lines = {}
-  weatherLines(board, grid, lines)
-  attackDrawn = attackLines(board, grid, lines)
+  local lines, surf = {}, boardSurfaces(board, grid)
+  weatherLines(board, grid, lines, surf)
+  attackDrawn = attackLines(board, grid, lines, surf)
   board.setVectorLines(lines)
+end
+
+-- A piece that carries a standing spot or blocks one has moved, or is on its way (`delay`: once it is there): a
+-- platform glided, a bridge went up or down, the river filled or drained, blockers opened or closed. The overlays
+-- are drawn again and the tiles' buttons, if they are up, laid out again.
+function surfacesChanged(delay)
+  if delay then
+    Wait.time(function() surfacesChanged() end, delay)
+    return
+  end
+  redrawOverlays()
+  refreshTileButtons(true)
 end
 
 -- While any Pokémon shows its attack tiles: a few times a second, see whether one of them has moved or turned
@@ -3884,10 +4025,11 @@ function weatherClearAll(_, button)
 end
 
 -- The tiles' clear buttons: up while any player has a weather picked, gone otherwise. One for every tile a Pokémon
--- can stand on, at its own height just over anything drawn on it (a 3D button's x runs the other way from the
--- board's own, and its size is 500 to a world unit).
+-- can stand on now (a deck over a gap too), at its own height just over anything drawn on it (a 3D button's x runs
+-- the other way from the board's own, and its size is 500 to a world unit). `again`: lay them out afresh (what can
+-- be stood on has changed).
 TILE_BUTTON = { lift = 0.07, inset = 0.03, hover = { 1, 1, 1, 0.16 }, press = { 1, 1, 1, 0.3 } }
-function refreshTileButtons()
+function refreshTileButtons(again)
   local board = currentBoard()
   if not board then return end
   local wanted = false
@@ -3899,12 +4041,13 @@ function refreshTileButtons()
     if have then board.clearButtons() end
     return
   end
-  local grid = not have and boardGrid(board) or nil
+  local grid = (again or not have) and boardGrid(board) or nil
   if not grid then return end
-  local size = math.floor((grid.tile - 2 * TILE_BUTTON.inset) * 500)
+  if have then board.clearButtons() end
+  local size, surf = math.floor((grid.tile - 2 * TILE_BUTTON.inset) * 500), boardSurfaces(board, grid)
   for r = 1, grid.rows do
     for c = 1, grid.cols do
-      local t = tileOf(grid, c, r)
+      local t = cellAt(grid, surf, c, r)
       if t and not t.solid then
         local x, z = tileCentre(grid, c, r)
         board.createButton({ click_function = "tileClicked", function_owner = Global, label = "",

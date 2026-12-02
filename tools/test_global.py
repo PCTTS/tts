@@ -823,6 +823,7 @@ def main():
         end
         o.setPositionSmooth = function(p) o.pos = p end
         o.positionToLocal = function(v) return Vector(v.x - o.pos.x, v.y - o.pos.y, v.z - o.pos.z) end
+        o.positionToWorld = function(v) return Vector(o.pos.x + v.x, o.pos.y + v.y, o.pos.z + v.z) end
         o.getRotation = function() return o.rot end
         o.setLock = function(l) o.locked = l; o.lockLog = (o.lockLog or "") .. tostring(l) .. " " end
         o.getLock = function() return o.locked or false end
@@ -972,6 +973,7 @@ def main():
         b.getPosition = function() return b.pos end
         b.setPositionSmooth = function(p) b.pos = p end
         b.positionToLocal = function(v) return Vector(v.x - b.pos.x, v.y - b.pos.y, v.z - b.pos.z) end
+        b.positionToWorld = function(v) return Vector(b.pos.x + v.x, b.pos.y + v.y, b.pos.z + v.z) end
         b.getSnapPoints = function() return b.snaps end
         b.setSnapPoints = function(s) b.snaps = s end
         b.setDescription = function(d) b.desc = d end
@@ -2061,6 +2063,147 @@ def main():
           "a benched Pokémon shows none; the button again takes them off; a Pokémon whose attack reaches no tile has "
           "no button")
     lua.execute("for i = beforeOverlays + 1, #objects do objects[i].destroyed = true end; attackers = {}")
+
+    # weather and the arena pieces (the user's rules): it crosses a bridge only while the bridge is up, stays where
+    # it was set when a platform (or a gear, or the river) moves, never goes through a wall (Viperia's walls, a
+    # closed gate or blocker) or over a drop of more than a level (Pugilis's pit, above)
+    lua.execute(r"""
+      beforePieces = #objects
+      function onMap(name)
+        loadArena(name)
+        for _, o in ipairs(objects) do   -- (the stand-ins for TTS's objects can't glide smoothly: they jump)
+          if not o.setPositionSmooth then o.setPositionSmooth = function(p) o.setPosition(p) end end
+        end
+        pb = currentBoard()
+        pg = boardGrid(pb)
+        pb.memo = ""
+        return pb, pg
+      end
+      function rainOn(c, r, range)   -- rain round a tile; the board's letters after
+        weatherArmed.White, weatherRange.White = "rain", range
+        pointerSpot = pb.positionToWorld(Vector((c - 0.5 - pg.cols / 2) * pg.tile, 5, (pg.rows / 2 - r + 0.5) * pg.tile))
+        tileClicked(pb, "White", false)
+        weatherArmed.White = nil
+        return JSON.decode(pb.memo).weather
+      end
+      function drawnAt(c, r)   -- the height of the tint drawn on a tile (nil: none)
+        local x, z = (c - 0.5 - pg.cols / 2) * pg.tile, (pg.rows / 2 - r + 0.5) * pg.tile
+        for _, l in ipairs(pb.lines or {}) do
+          local a, b = l.points[1], l.points[2]
+          if math.abs((a[1] + b[1]) / 2 - x) < 0.01 and math.abs(a[3] - z) < 0.01 then return a[2] end
+        end
+      end
+      function tagged(tag) local t = {} for _, o in ipairs(getAllObjects()) do if o.hasTag(tag) then t[#t + 1] = o end end return t end
+
+      -- Greenleaf: the creek (one level below the lawn) only under the grass bridge, while it's open
+      onMap("Greenleaf")
+      creekShut = rainOn(4, 7, 2)
+      toggleBridges()
+      pb.memo = ""
+      creekOpen = rainOn(4, 7, 2)
+      creekOpenY = drawnAt(6, 7)
+      toggleBridges()
+      creekAfter, creekAfterY, lawnAfterY = JSON.decode(pb.memo).weather, drawnAt(6, 7), drawnAt(4, 7)
+
+      -- Avia: onto a platform from the land beside it; it glides off and leaves its rain behind
+      onMap("Avia")
+      plat = nil
+      for _, o in ipairs(tagged("Platform")) do
+        local c, r = tileAt(pb, pg, o.getPosition())
+        if c == 5 and r == 3 then plat = o end
+      end
+      weatherArmed.White = "rain"
+      refreshTileButtons()
+      aviaButtons = #pb.buttons
+      weatherArmed.White = nil
+      refreshTileButtons()
+      platRain, platY = rainOn(4, 3, 1), drawnAt(5, 3)
+      movePlatform(plat)
+      platAfter, platAfterY = JSON.decode(pb.memo).weather, drawnAt(5, 3)
+      endStop = { tileAt(pb, pg, plat.getPosition()) }
+      endY = drawnAt(endStop[1], endStop[2])
+      movePlatform(plat)   -- back: its rain is there again
+      backY = drawnAt(5, 3)
+      flipBoard()   -- turned round: the platform starts across the middle, the land beside it too
+      for _, o in ipairs(objects) do
+        if not o.setPositionSmooth then o.setPositionSmooth = function(p) o.setPosition(p) end end
+      end
+      pb = currentBoard()
+      pg = boardGrid(pb)
+      pb.memo = ""
+      flipRain, flipY = rainOn(pg.cols - 3, pg.rows - 2, 1), drawnAt(pg.cols - 4, pg.rows - 2)
+
+      -- Illusio: across a rope bridge only while it's up
+      onMap("Illusio")
+      ropeDown = rainOn(7, 4, 3)
+      toggleBridges()
+      pb.memo = ""
+      ropeUp, ropeY = rainOn(7, 4, 3), drawnAt(7, 5)
+      toggleBridges()
+      ropeDropped = JSON.decode(pb.memo).weather
+
+      -- Valora: a closed blocker is a wall; the gear plates carry the tint on their top
+      onMap("Valora")
+      shutDoor = rainOn(8, 4, 2)
+      setDoorsOpen(3, true)
+      pb.memo = ""
+      openDoor = rainOn(8, 4, 2)
+      gearRain, gearY = rainOn(12, 2, 0), drawnAt(12, 2)
+
+      -- Fontaine: the river's rain lies on the water while it's full, on the bed once drained; a closed gate is a wall
+      onMap("Fontaine")
+      riverOpen, wetY = rainOn(1, 5, 1), drawnAt(1, 5)
+      setGateOpen(1, false)
+      dryY = drawnAt(1, 5)
+      pb.memo = ""
+      riverShut = rainOn(1, 5, 1)
+
+      vg = arenas["Viperia"].grid
+      viperia = spreadFrom(vg, 4, 4, 2)
+    """)
+    at = lambda grid, c, r: (r - 1) * grid.cols + c - 1
+    lg = g.arenas["Greenleaf"].grid
+    creek = [(c, r) for r in (7, 8) for c in range(5, 10)]
+    lawn = lg.cells[7][4].top
+    check(all(g.creekShut[at(lg, c, r)] == "." for c, r in creek)
+          and g.creekOpen[at(lg, 5, 7)] == g.creekOpen[at(lg, 6, 7)] == g.creekOpen[at(lg, 5, 8)] == "r"
+          and abs(g.creekOpenY - (lawn + 0.03)) < 1e-3
+          and g.creekAfter[at(lg, 6, 7)] == "r" and g.creekAfterY is None and g.lawnAfterY is not None,
+          "Greenleaf: rain doesn't go down into the creek while the grass bridge is closed; open, it crosses onto the "
+          "bridge (drawn on the grass, level with the lawn); closed again, the bridge's tiles keep it unseen")
+    ag = g.arenas["Avia"].grid
+    aidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Avia"]
+    tiles = sum(1 for row in aidx["grid"]["cells"] for t in row if t and len(t) < 3)
+    deck = next(q for q in aidx["pieces"] if q["kind"] == "Platform")["pos"][1]
+    check(g.plat is not None and g.platRain[at(ag, 5, 3)] == "r" and abs(g.platY - (deck + 0.03)) < 1e-3
+          and g.platAfter[at(ag, 5, 3)] == "r" and g.platAfterY is None
+          and g.endStop[1] is not None and (g.endStop[1], g.endStop[2]) != (5, 3) and g.endY is None
+          and abs(g.backY - (deck + 0.03)) < 1e-3 and g.aviaButtons == tiles + 16
+          and g.flipRain[at(ag, 13, 15)] == "r" and abs(g.flipY - (deck + 0.03)) < 1e-3,
+          "Avia: rain reaches a floating platform from the land beside it (drawn on its deck); the platform glides off "
+          "and leaves it where it was (the far stop has none); back, it shows again. The tiles' buttons include one "
+          "on each platform; the same on the board turned round")
+    ig = g.arenas["Illusio"].grid
+    check(g.ropeDown[at(ig, 7, 7)] == "." and g.ropeDown[at(ig, 7, 5)] == "."
+          and all(g.ropeUp[at(ig, 7, r)] == "r" for r in (5, 6, 7)) and g.ropeY is not None
+          and g.ropeDropped[at(ig, 7, 5)] == "r",
+          "Illusio: rain crosses a rope bridge to the next island only while the bridge is up")
+    vg = g.arenas["Valora"].grid
+    check(g.shutDoor[at(vg, 9, 4)] == "." and g.shutDoor[at(vg, 10, 4)] == "."
+          and g.openDoor[at(vg, 9, 4)] == "r" and g.openDoor[at(vg, 10, 4)] == "r"
+          and g.gearRain[at(vg, 12, 2)] == "r" and abs(g.gearY - (vg.cells[2][12].top + 0.05 + 0.03)) < 1e-3,
+          "Valora: a closed blocker is a wall to the rain, an open one isn't; on a gear the tint lies on the plate")
+    fg = g.arenas["Fontaine"].grid
+    fidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Fontaine"]
+    water = next(q for q in fidx["pieces"] if q["kind"] == "Water")["pos"][1]
+    check(g.riverOpen[at(fg, 1, 4)] == "r" and g.riverShut[at(fg, 1, 4)] == "." and g.riverShut[at(fg, 1, 5)] == "r"
+          and abs(g.wetY - (water + 0.03)) < 1e-3 and abs(g.dryY - (fg.cells[5][1].top + 0.03)) < 1e-3,
+          "Fontaine: rain on the river lies on the water while it's full and on the bed once drained; a closed gate is "
+          "a wall to it")
+    vip = g.arenas["Viperia"].grid
+    check(len(g.viperia) > 1 and all(not vip.cells[t[2]][t[1]].solid for t in g.viperia.values()),
+          "Viperia: weather goes round the walls, never onto or through them")
+    lua.execute("for i = beforePieces + 1, #objects do objects[i].destroyed = true end; weatherArmed = {}")
 
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""
