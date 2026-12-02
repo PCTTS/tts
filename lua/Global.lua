@@ -36,6 +36,7 @@ BASE_URL = "https://pctts.github.io/tts/"
 ICONS = {
   pokeball = "ui/icons/pokeball-v3.png", map = "ui/icons/map-v3.png", status = "ui/icons/status-v3.png",
   item = "ui/icons/item-v3.png", skill = "ui/icons/skill-v3.png", ability = "ui/icons/ability-v3.png",
+  hide = "ui/icons/hide-v3.png",
 }
 PIECE_ICONS = { die = "ui/icons/die-v3.png", updown = "ui/icons/updown-v3.png",   -- buttons on arena pieces
   turnccw = "ui/icons/turnccw-v3.png", turncw = "ui/icons/turncw-v3.png", doors = "ui/icons/doors-v3.png",
@@ -52,6 +53,7 @@ TOOLS = {
   { kind = "skills", icon = "skill" },        -- Warrior skill cards
   { kind = "status", icon = "status" },       -- Give a status
   { kind = "maps", icon = "map" },            -- Choose the map
+  { kind = "hide", icon = "hide", action = "toggleHidden" },   -- Hidden zones for blind deployment (no panel)
 }
 -- The toolbar and its panels sit in a frame covering the top two-thirds of the screen, the toolbar at the frame's
 -- middle: a third of the way down the screen at any resolution. A panel's top stays level with the toolbar's.
@@ -247,8 +249,12 @@ READERS = {
     for _, f in ipairs(rows) do
       if f[1] == "arena" then
         cur = { mesh = f[3], texture = f[4], table = f[5] or "", depth = tonumber(f[6] or ""), turns = tonumber(f[7] or ""),
-          snaps = {}, pieces = {} }
+          width = tonumber(f[8] or ""), snaps = {}, spawns = {}, pieces = {} }
         t[f[2]] = cur
+      elseif f[1] == "spawns" and cur and (f[3] or "") ~= "" then   -- a player's spawn tiles (player "1" or "2")
+        local tiles = {}
+        for i, p in ipairs(splitPlain(f[3], ";")) do tiles[i] = numbers(p) end
+        cur.spawns[f[2]] = tiles
       elseif f[1] == "snaps" and cur and (f[2] or "") ~= "" then
         for i, p in ipairs(splitPlain(f[2], ";")) do cur.snaps[i] = numbers(p) end
       elseif f[1] == "piece" and cur then
@@ -664,6 +670,7 @@ function loadArena(name, entry, base)
   for _, o in ipairs(getAllObjects()) do
     if o.hasTag("Board3D") or o.hasTag("ArenaPiece") then o.destruct() end
   end
+  for _, z in ipairs(hiddenZones()) do z.destruct() end   -- (they were laid out for the old board)
   local snaps = {}
   for i, p in ipairs(a.snaps) do
     snaps[i] = { position = { p[1], p[2], p[3] }, rotation = { 0, 0, 0 }, rotation_snap = false }
@@ -860,6 +867,139 @@ function spawnArenaPiece(p, origin, base)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- Hidden zones for blind deployment (the toolbar's crossed-out eye): a click puts up the clicking player's own
+-- zones, in their seat colour, and another takes them down. They are TTS's ordinary hidden zones (what's inside is
+-- hidden from everyone but that colour), laid out from the table as it is: the strip the player's team stand is on,
+-- their half of the spectator stand and the table between the two, their spawn tiles, and the table beside the
+-- board that leads to spawn tiles on a side edge, so a Pokémon carried from the stand to any of them is never seen.
+-- Over the board and the spectator stand a zone starts just above the surface, so those stay in view (as does the
+-- turn track); the team stand itself is hidden with what's on it.
+----------------------------------------------------------------------------------------------------
+HIDDEN = { mark = "BlindZone ",   -- a zone's memo: this and its side (a tag would do it harm: TTS lets a tagged
+                                  -- zone act only on objects with the same tag)
+  top = 10,        -- how high the zones reach (world y): over a Pokémon held above the spectator stand
+  floor = 0.9,     -- a zone on the table starts just under its surface (0.96)
+  lift = 0.03,     -- a zone over tiles starts this far above them
+  seatLift = 0.015, -- and one over the spectator stand this far above its top: clear of the stand (0.004 still caught
+                    -- it, 0.01 doesn't) yet into a single card lying on it (0.027 thick; missed from 0.03 up)
+  margin = 0.6,    -- round the stands
+  lane = 7.0 }     -- the width of table beside the board that leads to spawn tiles on a side edge
+SIDE_PLAYER = { south = "1", north = "2" }   -- whose spawn tiles a side's are: the near player is player 1
+
+-- The boxes of a side's hidden zones, each { x0, x1, y0, z0, z1 } (up to HIDDEN.top).
+function hiddenBoxes(side)
+  local s = side == "south" and -1 or 1   -- the side's direction along z
+  local board, stand = currentBoard(), nil
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Stand") and (o.getPosition().z < 0) == (s < 0) then stand = o end
+  end
+  local a = board and arenas[boardArena(board)]
+  if not (stand and a) then return {} end
+  local M, T = HIDDEN.margin, BOARD_TILE
+  local bp, sb = board.getPosition(), stand.getBounds()
+  local edge, half = (a.depth or PLAY_DEPTH) / 2, (a.width or PLAY_DEPTH) / 2   -- the board's edges from its middle
+  local out = math.abs(sb.center.z) + sb.size.z / 2 + M                         -- past the stand's outer edge
+  local boxes = {}
+  -- d: how far toward this player from the board's middle (the far half is negative)
+  local function box(x0, x1, y0, d0, d1)
+    local z0, z1 = bp.z + s * d0, bp.z + s * d1
+    boxes[#boxes + 1] = { math.min(x0, x1), math.max(x0, x1), y0, math.min(z0, z1), math.max(z0, z1) }
+  end
+  local x0, x1 = sb.center.x - sb.size.x / 2 - M, sb.center.x + sb.size.x / 2 + M   -- the stand's strip
+
+  -- their half of the spectator stand (from the seats outward: the turn track stays in view), and the table from
+  -- there to their team stand
+  local spect = spectatorStand()
+  local pb = spect and spect.getBounds()
+  if pb then
+    local px0, px1 = pb.center.x - pb.size.x / 2, pb.center.x + pb.size.x / 2 + M
+    local deep = pb.size.z / 2
+    box(pb.center.x - 1.5, px1, pb.center.y + pb.size.y / 2 + HIDDEN.seatLift, 0, deep)
+    box(math.min(bp.x + half, px0 - M), px1, HIDDEN.floor, deep + 0.1, edge)   -- (touching the stand's end would catch it)
+    x1 = math.max(x1, px1)
+  end
+
+  -- their spawn tiles: a row on their own edge, a column on a side edge (with the lane of table beside it, as far
+  -- as the spectator stand), any others each on its own
+  local near, sides = nil, {}
+  for _, p in ipairs((a.spawns or {})[SIDE_PLAYER[side]] or {}) do
+    local x, y, d = bp.x + p[1], bp.y + p[2] + HIDDEN.lift, s * p[3]
+    if d > edge - T then
+      near = near or { x, x, y }
+      near[1], near[2], near[3] = math.min(near[1], x), math.max(near[2], x), math.min(near[3], y)
+    elseif math.abs(p[1]) > half - T then
+      local k = p[1] < 0 and -1 or 1
+      local g = sides[k] or { d, d, y }
+      g[1], g[2], g[3] = math.min(g[1], d), math.max(g[2], d), math.min(g[3], y)
+      sides[k] = g
+    else
+      box(x - T / 2, x + T / 2, y, d - T / 2, d + T / 2)
+    end
+  end
+  if near then box(near[1] - T / 2, near[2] + T / 2, near[3], edge - T, edge) end
+  for k, g in pairs(sides) do
+    local inner, outer = bp.x + k * half, bp.x + k * (half + HIDDEN.lane)
+    if pb and k > 0 then outer = math.min(outer, pb.center.x - pb.size.x / 2 - 0.1) end
+    box(inner - k * T, inner, g[3], g[1] - T / 2, g[2] + T / 2)
+    box(inner, outer, HIDDEN.floor, g[1] - T / 2, edge)
+    x0, x1 = math.min(x0, outer), math.max(x1, outer)
+  end
+  box(x0, x1, HIDDEN.floor, edge, out)
+  return boxes
+end
+
+-- The hidden zones a side has up.
+function hiddenZones(side)
+  local zones = {}
+  for _, o in ipairs(getAllObjects()) do
+    local memo = o.memo or ""
+    if memo:sub(1, #HIDDEN.mark) == HIDDEN.mark and (side == nil or memo == HIDDEN.mark .. side) then
+      zones[#zones + 1] = o
+    end
+  end
+  return zones
+end
+
+-- The toolbar's button: the player's own zones go up (in their colour), or come down if their side has any.
+function toggleHidden(color)
+  local side = SEAT_SIDE[color]
+  if not side then return false end
+  local zones = hiddenZones(side)
+  if #zones > 0 then
+    for _, z in ipairs(zones) do z.destruct() end
+    return true
+  end
+  for _, b in ipairs(hiddenBoxes(side)) do
+    local zone = spawnObject({ type = "FogOfWarTrigger",
+      position = { (b[1] + b[2]) / 2, (b[3] + HIDDEN.top) / 2, (b[4] + b[5]) / 2 }, rotation = { 0, 0, 0 },
+      scale = { b[2] - b[1], HIDDEN.top - b[3], b[5] - b[4] } })
+    zone.setValue(color)
+    zone.memo = HIDDEN.mark .. side
+  end
+  return true
+end
+
+-- The colour whose hidden zone a spot is in (nil if none).
+function hiddenOwner(pos)
+  for _, z in ipairs(hiddenZones()) do
+    local c, k = z.getPosition(), z.getScale()
+    if math.abs(pos.x - c.x) <= k.x / 2 and math.abs(pos.z - c.z) <= k.z / 2 and pos.y >= c.y - k.y / 2 - 0.5 then
+      return z.getValue()
+    end
+  end
+  return nil
+end
+
+-- Every seat but one (and the spectators): who a thing flying out of or into that colour's hidden zone is hidden from.
+function othersThan(color)
+  local others = { "Grey" }
+  for _, c in ipairs(COLORS) do
+    if c ~= color and c ~= "Grey" and c ~= "Black" then others[#others + 1] = c end
+  end
+  return others
+end
+
+----------------------------------------------------------------------------------------------------
 -- Interface: toolbar on the right, one panel per player colour (each visible only to that colour)
 ----------------------------------------------------------------------------------------------------
 local function barSize()
@@ -1025,7 +1165,7 @@ end
 
 local function show(c, kind)
   for _, t in ipairs(TOOLS) do
-    UI.setAttribute(t.kind .. "_" .. c, "active", (t.kind == kind) and "true" or "false")
+    if not t.action then UI.setAttribute(t.kind .. "_" .. c, "active", (t.kind == kind) and "true" or "false") end
   end
   for lk in pairs(LIST_KINDS) do   -- the full list shows while its panel is open and nothing is typed
     setListShown(c, lk, lk == kind and (queries[c .. lk] or "") == "")
@@ -1044,6 +1184,9 @@ end
 -- Every toolbar icon calls this; the element id says which tool ("tool_items", "toolIcon_items", ...).
 function toolClick(player, _, id)
   local c, kind = player.color, id:match("^tool%a*_(%a+)$")
+  for _, t in ipairs(TOOLS) do   -- a tool without a panel just acts
+    if t.kind == kind and t.action then return _G[t.action](c) end
+  end
   if openPanel[c] == kind then return show(c, nil) end
   if kind == "maps" then refreshMaps(c) end
   show(c, kind)
@@ -2384,6 +2527,8 @@ local function arcTo(obj, dest, rot, done)
   flying[obj.guid] = true
   obj.setLock(true)
   if rot then obj.setRotation(rot) end
+  local owner = hiddenOwner(from) or hiddenOwner(last)   -- out of or into a hidden zone: only its owner sees the flight
+  if owner then obj.setInvisibleTo(othersThan(owner)) end
   local clock = Time and Time.time and function() return Time.time end
   local k, t0 = 0, clock and clock()
   local function step()
@@ -2396,6 +2541,7 @@ local function arcTo(obj, dest, rot, done)
     if t < 1 then
       Wait.frames(step, 1)
     else
+      if owner then obj.setInvisibleTo({}) end
       obj.setLock(wasLocked)
       flying[obj.guid], frozen[obj.guid] = nil, nil
       if done then done() end

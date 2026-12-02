@@ -226,14 +226,14 @@ def main():
         check("tooltip" not in xml and "tooltip" not in (REPO / "lua" / "Global.lua").read_text(encoding="utf-8"),
               "no hover text on any button (toolbar or pieces)")
         bar = next(e for e in root.iter() if e.get("id") == "toolbar")
-        check((bar.get("width"), bar.get("height")) == ("38", "228"), f"toolbar is 38 x 228, six icons ({bar.get('width')} x {bar.get('height')})")
+        check((bar.get("width"), bar.get("height")) == ("38", "266"), f"toolbar is 38 x 266, seven icons ({bar.get('width')} x {bar.get('height')})")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
         dock = next(e for e in root.iter() if e.get("id") == "dock")
         panels = [e for e in dock if (e.get("id") or "").endswith("_White")]
         check(len(panels) == 6 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
-              and dock.get("height") == "228" and dock in list(hud),
+              and dock.get("height") == "266" and dock in list(hud),
               "White's six panels hang from the top of a dock the toolbar's height (so their top stays put)")
         check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
               "no paste tool or panel of its own")
@@ -263,11 +263,13 @@ def main():
         check(sw.get("color") == "#FF4421", "each status row has a full-colour square in its type's colour (Burned: Fire #FF4421)")
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
-    check(len(list(calls.assets.values())) == 6, "six toolbar icons registered")
+    check(len(list(calls.assets.values())) == 7, "seven toolbar icons registered")
     order = re.findall(r'<Button id="tool_(\w+)"', xml)
-    check(order == ["dex", "items", "abilities", "skills", "status", "maps"]
+    check(order == ["dex", "items", "abilities", "skills", "status", "maps", "hide"]
           and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
           f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
+    check(not [e for e in root.iter() if (e.get("id") or "").startswith("hide_")],
+          "the hidden-zone tool has no panel: its icon just acts")
     check(len(g.catalog.dex.list) == 704, "roster downloaded (704 names)")
     check(len(g.catalog["items"].list) == 248 and len(g.catalog.skills.list) == 67 and len(g.catalog.abilities.list) == 418,
           "cards downloaded (248 items, 67 warrior skills, 418 abilities)")
@@ -1671,6 +1673,84 @@ def main():
     hc = g.heldCard.pos
     check(abs(hc.x + 9.48) < 1e-6 and abs(hc.z + edge_z) < 1e-6, "a card Red was holding is put back into Red's moved hand")
     check(not g.placeHandZones(), "and they're left alone once they're there")
+
+    # hidden zones for blind deployment (Pugilis: player 1 spawns on the near edge and the right edge, player 2 on
+    # the far edge and the left edge): the toolbar's button puts up the clicking player's own zones and drops them
+    lua.execute(r"""
+      for _, o in ipairs(objects) do   -- (bare stand-ins from earlier checks can't be destroyed by a map pick)
+        if not o.destruct or not o.hasTag then o.destroyed = true end
+      end
+      beforeZones = #objects
+      loadArena("Pugilis")
+      local function bounds(cx, cy, cz, sx, sy, sz)
+        return function() return { center = Vector(cx, cy, cz), size = Vector(sx, sy, sz) } end
+      end
+      southStand.getBounds = bounds(0, 2.261, -31.8, 42.3, 2.6, 10.8)   -- as measured in TTS
+      northStand.getBounds = bounds(0, 2.261, 31.8, 42.3, 2.6, 10.8)
+      spectatorStand().getBounds = bounds(37, 2.261, 0, 8, 2.6, 31)
+      function spawnObject(t)
+        local z = stub({ type = "Fog", tags = {}, pos = Vector(t.position[1], t.position[2], t.position[3]),
+          scale = Vector(t.scale[1], t.scale[2], t.scale[3]) })
+        z.getPosition = function() return z.pos end
+        z.setValue = function(c) z.value = c end
+        z.getValue = function() return z.value end
+        z.addTag = function(tag) z.tagged = true end   -- (must not be used: a tagged zone only acts on objects with its tag)
+        return z
+      end
+      function zoneBoxes(side)   -- { x0, x1, y0, y1, z0, z1, colour } of each zone a side has up
+        local out = {}
+        for i, z in ipairs(hiddenZones(side)) do
+          out[i] = { z.pos.x - z.scale.x / 2, z.pos.x + z.scale.x / 2, z.pos.y - z.scale.y / 2, z.pos.y + z.scale.y / 2,
+            z.pos.z - z.scale.z / 2, z.pos.z + z.scale.z / 2, z.value }
+        end
+        return out
+      end
+      toolClick(Player.White, "-1", "tool_hide")
+    """)
+    boxes = lambda side: [list(b.values()) for b in g.zoneBoxes(side).values()]
+    inside = lambda bs, x, y, z: any(b[0] <= x <= b[1] and b[2] <= y <= b[3] and b[4] <= z <= b[5] for b in bs)
+    pidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Pugilis"]
+    top = 0.961 + 2.3502   # the spawn tiles' tops on the table
+    south, north = boxes("south"), boxes("north")
+    check(len(south) == 6 and not north and all(b[6] == "White" for b in south) and g.openPanel["White"] is None
+          and not any(z.tagged or z.tags[1] for z in g.hiddenZones("south").values()),
+          "the toolbar's hidden-zone button puts up the clicking player's own six zones, in their colour, untagged "
+          "(no panel opens)")
+    check(all(inside(south, x, top + 1, z) for x, _, z in pidx["spawns"]["1"])
+          and not any(inside(south, x, top + 1, z) for x, _, z in pidx["spawns"]["2"])
+          and not any(inside(south, x, top - 0.01, z) for x, _, z in pidx["spawns"]["1"]),
+          "they cover a Pokemon on each of player 1's spawn tiles (near edge and right edge), not the board under them "
+          "and none of player 2's tiles")
+    check(inside(south, 0, 3.6, -28) and inside(south, 0, 2.4, -33) and inside(south, -18.8, 1.2, -36)
+          and inside(south, 37.1, 3.6, -7.5) and inside(south, 39.75, 3.58, -12.5) and not inside(south, 37.1, 3.57, -7.5)
+          and not inside(south, 37, 2, -15.5)
+          and not inside(south, 34.3, 3.8, -14) and not inside(south, 37.1, 4, 7.5),
+          "and their team stand with its cards and pedestals, and their half of the spectator stand from just above its "
+          "top (seats and card piles; not the stand itself, the turn track or the other half)")
+    check(inside(south, 29, 2, -10) and inside(south, 29, 2, 4.87) and inside(south, 30, 2, -30) and inside(south, 38, 2, -20)
+          and not inside(south, 29, 2, 9) and not inside(south, 0, 4, 0) and not inside(south, -30, 2, -10)
+          and not inside(south, -35, 3, 0) and not inside(south, 0, 3, 28),
+          "and the table a Pokemon is carried over between them: beside the board up to the last right-edge spawn tile, "
+          "and round to the spectator stand; not the board's middle, the left side or the far stand")
+    lua.execute('toggleHidden("Green"); toggleHidden("Grey")')
+    north = boxes("north")
+    apart = all(a[1] <= b[0] or b[1] <= a[0] or a[5] <= b[4] or b[5] <= a[4] or a[3] <= b[2] or b[3] <= a[2]
+                for a in south for b in north)
+    check(len(north) == 6 and all(b[6] == "Green" for b in north) and len(boxes("south")) == 6
+          and all(inside(north, x, top + 1, z) for x, _, z in pidx["spawns"]["2"]) and inside(north, 0, 3.6, 28)
+          and inside(north, 37.1, 3.6, 7.5) and inside(north, -29, 2, 10) and inside(north, -29, 2, -4.87)
+          and not inside(north, 29, 2, 10) and not inside(north, -35, 3, 0) and apart,
+          "the far player's own zones mirror them (far edge, left edge, far half of the spectator stand) and never "
+          "overlap the near player's; a spectator's click does nothing")
+    check(g.hiddenOwner(g.Vector(0, 3, -30)) == "White" and g.hiddenOwner(g.Vector(-29, 5, 10)) == "Green"
+          and g.hiddenOwner(g.Vector(0, 4, 0)) is None
+          and sorted(g.othersThan("White").values()) == sorted(c for c in g.COLORS.values() if c not in ("White", "Black")),
+          "a flight out of or into a hidden zone is shown to its owner only (hidden from every other seat and spectators)")
+    lua.execute('toggleHidden("Red")')
+    check(not boxes("south") and len(boxes("north")) == 6, "another click from that side takes its zones down, the other side's stay")
+    lua.execute('loadArena("Pugilis")')
+    check(not boxes("north") and not boxes("south"), "picking a map takes every hidden zone down (they were laid out for the old board)")
+    lua.execute("for i = beforeZones + 1, #objects do objects[i].destroyed = true end")   # (this block's board and flags)
 
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""

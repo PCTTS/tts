@@ -206,7 +206,27 @@ def glide(arms):
     return shape
 
 
+def hidden_eye(d):
+    """Hidden zones: an eye, struck through."""
+    half, lid, steps = 56, 34, 60                          # the eye spans 8..120 x 30..98: centred
+    lids = []
+    for sign in (-1, 1):                                    # upper lid left to right, lower lid back
+        row = [(64 - sign * half * math.cos(math.pi * i / steps), 64 + sign * lid * math.sin(math.pi * i / steps) ** 1.4 * -1)
+               for i in range(steps + 1)]
+        lids += row
+    lids.append(lids[0])
+    d.line([v * K for q in lids for v in q], fill=255, width=round(STROKE * K), joint="curve")
+    d.ellipse(P(64 - 15, 64 - 15, 64 + 15, 64 + 15), fill=255)                      # the pupil
+    a, b = (24, 108), (104, 20)                             # the stroke through it, with a gap either side
+    d.line(P(*a, *b), fill=0, width=round((STROKE + 14) * K))
+    d.line(P(*a, *b), fill=255, width=round(STROKE * K))
+    r = STROKE * K / 2
+    for x, y in (a, b):                                     # round ends
+        d.ellipse([x * K - r, y * K - r, x * K + r, y * K + r], fill=255)
+
+
 SHAPES = {"pokeball": pokeball, "map": folded_map, "status": swirl, "item": potion, "skill": swords, "ability": sparkle,
+          "hide": hidden_eye,
           "die": die, "updown": updown, "turnccw": turn, "turncw": lambda d: turn(d, False), "doors": doors,
           "fling": fling, "spectate": spectate,
           **{f"glide-{a}": glide(a) for a in ("ne", "nw", "se", "sw")}}

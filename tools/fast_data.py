@@ -11,8 +11,9 @@ tabs, which Global.lua splits with plain text search in a fraction of a second (
   roster  name, front, back, standee, source
   cards   "back", kind, image  |  "card", kind, name, class, group, face, effect
   stats   name, hp, atk, def, spd, rng, types (comma-separated)
-  arenas  "arena", name, mesh, texture, table, depth, turns  |  "snaps", x,y,z;x,y,z;...  |  "piece", key=value, ...
-          (pos = x,y,z; convex/free = true/false; yaw/material/pair/tile/tiles = numbers)
+  arenas  "arena", name, mesh, texture, table, depth, turns, width  |  "snaps", x,y,z;x,y,z;...
+          |  "spawns", player (1 or 2), x,y,z;x,y,z;... (that player's spawn tiles, at the tile's top)
+          |  "piece", key=value, ...  (pos = x,y,z; convex/free = true/false; yaw/material/pair/tile/tiles = numbers)
 """
 import json
 from pathlib import Path
@@ -54,8 +55,11 @@ def arenas(d):
     rows = []
     for name, e in d.items():
         rows.append(["arena", name, e["mesh"], e["texture"], e.get("table", ""), num(e["depth"]) if "depth" in e else "",
-                     str(e.get("turns", ""))])
+                     str(e.get("turns", "")), num(e["width"]) if "width" in e else ""])
         rows.append(["snaps", ";".join(",".join(num(v) for v in p) for p in e["snaps"])])
+        for player, tiles in sorted(e.get("spawns", {}).items()):
+            if tiles:
+                rows.append(["spawns", player, ";".join(",".join(num(v) for v in p) for p in tiles)])
         for p in e["pieces"]:
             kv = []
             for k, v in p.items():

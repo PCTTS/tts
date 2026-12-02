@@ -3,8 +3,9 @@
 Usage:  python -I tools/build_arena_index.py
 For each arenas/<folder>/map.json with a "board" entry ({"mesh", "texture", "geometry"}: the published board
 files, from tools/build_board.py), the index has the arena's board files, its table image, a snap point over
-every tile except "solid" ones (walls) (at the tile's top, position only: players set a Pokemon's facing themselves) and its 3D pieces
-(legend entries with "piece": true, placed as tools/place_pieces.py does). Positions are in the board's frame
+every tile except "solid" ones (walls) (at the tile's top, position only: players set a Pokemon's facing themselves), its 3D pieces
+(legend entries with "piece": true, placed as tools/place_pieces.py does) and each player's spawn tiles (legend
+markers spawn1.../spawn2..., at the tile's top: the hidden zones for blind deployment go over them). Positions are in the board's frame
 (the board sits on the table with no rotation), and its depth front to back (a board deeper than the usual play
 area stretches the table: Global.lua setTableDepth). Global.lua downloads the index when the game loads.
 """
@@ -26,7 +27,7 @@ def arena_entry(folder):
     info = json.loads((folder / board["geometry"]).read_text(encoding="utf-8"))
     rel = folder.relative_to(REPO).as_posix()
     R, C, T = info["rows"], info["cols"], info["tile"]
-    snaps = []
+    snaps, spawns = [], {"1": [], "2": []}
     for r, row in enumerate(data["grid"]):
         for c, ch in enumerate(row):
             tile = data["legend"][ch]
@@ -36,12 +37,15 @@ def arena_entry(folder):
                 continue
             top = info["floor0"] + tile.get("level", 0) * info["level_height"] - tile.get("sink", 0.0) + SNAP_LIFT
             snaps.append([round((c + 0.5 - C / 2) * T, 4), round(top, 4), round((R / 2 - r - 0.5) * T, 4)])
+            player = str(tile.get("marker", ""))[:6]
+            if player in ("spawn1", "spawn2"):
+                spawns[player[5]].append([snaps[-1][0], round(top - SNAP_LIFT, 4), snaps[-1][2]])
     name, items = pieces(folder, info)
     out_pieces = [{**{k: v for k, v in p.items() if k != "model"}, "yaw": round(p["yaw"], 2),
                    "pos": [round(v, 4) for v in p["pos"]], **p["model"]} for p in items]   # (+ pair, tiles, tile)
     return name, {"mesh": f"{rel}/{board['mesh']}", "texture": f"{rel}/{board['texture']}",
-                  "table": data.get("table", ""), "depth": round(R * T, 4), "turns": data.get("turns", 10), "snaps": snaps,
-                  "pieces": out_pieces}
+                  "table": data.get("table", ""), "depth": round(R * T, 4), "width": round(C * T, 4),
+                  "turns": data.get("turns", 10), "snaps": snaps, "spawns": spawns, "pieces": out_pieces}
 
 
 def main():
