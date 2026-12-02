@@ -84,6 +84,8 @@ function stub(o)
   o.setDescription = o.setDescription or function(d) o.desc = d end
   o.setColorTint = o.setColorTint or function(c) o.tint = c end
   o.setVectorLines = o.setVectorLines or function(l) o.lines = l end
+  o.clearButtons = o.clearButtons or function() o.buttons = {} end
+  o.createButton = o.createButton or function(b) o.buttons = o.buttons or {}; o.buttons[#o.buttons + 1] = b end
   -- its own frame: TTS turns clockwise seen from above for a positive yaw
   local function turned(v, k)
     local a = math.rad(o.getRotation().y) * k
@@ -1983,25 +1985,30 @@ def main():
     # a Pokémon: its attack in its hover text, and the tiles it reaches from the button on its base
     mon = g.mon
     mxml = ET.fromstring("<root>" + mon.uiXml + "</root>")
-    mbuttons = [b for b in mxml.iter("Button")]
+    mparts = list(mxml)
+    press = list(mon.buttons.values())
     col = (REPO / "models" / "standee-collider-v1.obj").read_text(encoding="ascii")
     cv = [tuple(float(v) for v in l.split()[1:]) for l in col.splitlines() if l.startswith("v ")]
     collider_ok = (re.findall(r"^o (\w+)$", col, re.M) == ["base", "art"] and max(v[1] for v in cv[:48]) == 0.15
                    and max(abs(v[2]) for v in cv[48:]) == 0.04 and max(v[1] for v in cv) == 2.13)
     check(mon.desc.split("\n")[0] == "Flamethrower (Fire, Special)" and "Column 3" in mon.desc and "burned" in mon.desc
-          and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}"] and len(list(mxml.iter("Image"))) == 1
-          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "34" for b in mbuttons)
-          and [b.get("position") for b in mbuttons] == ["15 -42 -16"]
+          and [e.tag for e in mparts] == ["Panel", "Image"] and all(e.get("raycastTarget") == "false" for e in mparts)
+          and "onClick" not in mon.uiXml and "<Button" not in mon.uiXml
+          and mparts[0].get("position") == "15 -42 -16" and mparts[0].get("width") == "34"
+          and len(press) == 1 and press[0].click_function == "attackPressed" and press[0].width == 170
+          and [round(v, 2) for v in press[0].position.values()] == [-0.15, 0.18, -0.42]
+          and list(press[0].color.values())[3] == 0 and press[0].label == ""
           and max(math.hypot(0.15 + dx * 0.17, -0.42 + dz * 0.17) for dx in (-1, 1) for dz in (-1, 1)) < 0.7
           and collider_ok
-          and mon.assets[1].url.endswith("ui/icons/attack-v3.png") and all(b.get("audioVolume") == "0" for b in mbuttons),
+          and mon.assets[1].url.endswith("ui/icons/attack-v3.png"),
           "a spawned Pokémon's hover text is its attack, and one small target lies on its base left of the arrow, wholly "
-          "inside the rim; the standee's collider is two parts (base, art slab), so the base's top can be clicked")
+          "inside the rim: a picture that takes no clicks under a clear 3D button (as on Armada's ships: the scroll "
+          "wheel still zooms over it); the standee's collider is two parts, so the base's top can be clicked")
     lua.execute(r"""
       mon.setPosition(spot(8, 14))
-      attackClicked(nil, "-2", "atk_" .. mon.guid); attackClicked(nil, "-3", "atk_" .. mon.guid)
+      attackPressed(mon, "White", true)   -- the right button: nothing
       rightClicked = mon.memo
-      attackClicked(nil, "-1", "atk_" .. mon.guid)   -- facing the far side (its arrow: its own -x, at yaw 90)
+      attackPressed(mon, "White", false)   -- facing the far side (its arrow: its own -x, at yaw 90)
       far, farLines, farMemo, farXml = attackTiles(ob, og, mon), ob.lines, mon.memo, mon.uiXml
       mon.setRotation({ 0, 0, 0 })   -- turned to its left: the watcher draws them again
       watchAttacks()
@@ -2021,7 +2028,7 @@ def main():
       onObjectSpawn(plain)
     """)
     frame = g.farLines[2]
-    check('"attack"' not in g.rightClicked, "a right or middle click on a base's button doesn't toggle the attack tiles")
+    check('"attack"' not in g.rightClicked, "a right click on a Pokémon's target doesn't toggle the attack tiles")
     check([g.has(g.far, 8, r) for r in (13, 12, 11)] == ["1", "1", "1"] and len(g.far) == 3 and len(g.farLines) == 6
           and '"attack": true' in g.farMemo and g.ATTACK_BUTTON.on in g.farXml
           and frame.loop is True and len(frame.points) == 4 and abs(frame.points[1][2] - (og.cells[11][8].top + 0.05)) < 1e-6

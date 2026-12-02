@@ -3515,8 +3515,11 @@ NOT_LEFT = { ["-2"] = true, ["-3"] = true }   -- a UI element's onClick value fo
 -- The target lies on the base beside the arrow, on the Pokémon's left as it faces (the half of the base in front of
 -- the art), wholly inside the base's rim and clear of the arrow. It can be clicked there because the standee's
 -- collider leaves the base's top open (STANDEE_COLLIDER); on a Pokémon spawned before that, only the menu works.
-ATTACK_BUTTON = { x = 0.15, z = -0.42, y = 0.16, size = 34, icon = 28,
-  off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
+-- What is seen is a picture (object UI that takes no clicks); what is clicked is one of TTS's own 3D buttons over
+-- it, clear, as on Armada's ship bases: any UI element that takes clicks stops the scroll wheel zooming while the
+-- pointer is over it, a 3D button doesn't. `press` is the 3D button's size in its own units (500 to a world unit).
+ATTACK_BUTTON = { x = 0.15, z = -0.42, y = 0.16, size = 34, icon = 28, press = 170,
+  off = "#00000059", on = "#3DDC84D9" }
 
 -- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
 -- cells[row][col] = { level, top, solid } or false }, or nil before the arena list has come in.
@@ -3746,14 +3749,22 @@ function watchAttacks()
   end, 0.25, -1)
 end
 
-local function attackButtonXml(guid, on)
+local function attackButtonXml(on)
   local B = ATTACK_BUTTON
   local x, z = math.floor(B.x * 100 + 0.5), math.floor(B.z * 100 + 0.5)
-  -- (audioVolume 0: TTS gives every Button a click sound, played for any mouse button, the camera's too)
-  return string.format('<Button id="atk_%s" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" audioVolume="0" colors="%s"/>\n'
+  return string.format('<Panel position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="%s"/>\n'
     .. '<Image image="attack" position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="#FFFFFFE6" preserveAspect="true"/>\n',
-    guid, x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
+    x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
     x, z, math.floor(-B.y * 100 - 0.5), B.icon, B.icon)
+end
+
+-- The clear 3D button over the picture (a 3D button's x runs the other way from the object's own).
+local function attackButton(obj)
+  local B = ATTACK_BUTTON
+  obj.clearButtons()
+  obj.createButton({ click_function = "attackPressed", function_owner = Global, label = "",
+    position = { -B.x, B.y + 0.02, B.z }, rotation = { 0, 180, 0 }, width = B.press, height = B.press, font_size = 10,
+    color = { 0, 0, 0, 0 }, font_color = { 0, 0, 0, 0 }, hover_color = { 1, 1, 1, 0.3 }, press_color = { 1, 1, 1, 0.5 } })
 end
 
 -- What a figure's hover text says: its statuses, then its attack from the sheet.
@@ -3786,9 +3797,11 @@ function pokemonSetup(obj)
   paintFigure(obj, st)
   local m = moveOf(st.pokemon)
   obj.clearContextMenu()
+  obj.clearButtons()
   if m and m.pat then
     obj.UI.setCustomAssets({ { name = "attack", url = BASE_URL .. PIECE_ICONS.attack } })
-    obj.UI.setXml(attackButtonXml(obj.guid, st.attack))
+    obj.UI.setXml(attackButtonXml(st.attack))
+    attackButton(obj)
     obj.addContextMenuItem("Attack tiles", function() toggleAttack(obj) end)
     if st.attack then
       attackers[obj.guid] = true
@@ -3809,16 +3822,15 @@ function toggleAttack(obj)
   if not (m and m.pat) then return end
   st.attack = (not st.attack) or nil
   obj.memo = JSON.encode(st)
-  obj.UI.setXml(attackButtonXml(obj.guid, st.attack))
+  obj.UI.setXml(attackButtonXml(st.attack))
   attackers[obj.guid] = st.attack
   redrawOverlays()
   if st.attack then watchAttacks() end
 end
 
-function attackClicked(_, button, id)
-  if NOT_LEFT[button] then return end
-  local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)") or "")
-  if obj then toggleAttack(obj) end
+-- A click on a Pokémon's target (a 3D button tells its object, who clicked, and whether it was the right button).
+function attackPressed(obj, _, rightButton)
+  if obj and not rightButton then toggleAttack(obj) end
 end
 
 ----------------------------------------------------------------------------------------------------
