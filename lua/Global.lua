@@ -3506,7 +3506,7 @@ OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weath
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
 LEFT_CLICK = "-1"   -- what a UI button's onClick gets as its value for the left mouse button ("-2" right, "-3" middle)
 ATTACK_BUTTON = { x = 0.3, z = 0.34, y = 0.16, size = 34, icon = 28,   -- on the back of the base, either side of the art
-  off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
+  off = "#00000059", on = "#3DDC84D9" }
 
 -- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
 -- cells[row][col] = { level, top, solid } or false }, or nil before the arena list has come in.
@@ -3733,7 +3733,8 @@ local function attackButtonXml(guid, on)
   local B, out = ATTACK_BUTTON, {}
   for i, k in ipairs({ -1, 1 }) do   -- one each side of the art, so both players have one facing them
     local x, z = math.floor(B.x * 100 + 0.5), math.floor(k * B.z * 100 + 0.5)
-    out[i] = string.format('<Button id="atk_%s_%d" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" colors="%s"/>\n'
+    -- (a plain panel, not a Button: TTS plays a button's click sound for every mouse button, the camera's too)
+    out[i] = string.format('<Panel id="atk_%s_%d" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" color="%s"/>\n'
       .. '<Image image="attack" position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="#FFFFFFE6" preserveAspect="true"/>\n',
       guid, i, x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
       x, z, math.floor(-B.y * 100 - 0.5), B.icon, B.icon)
@@ -3826,7 +3827,9 @@ function refreshWeather(c)
   end
 end
 
--- The clear button over the board, for the players who have a weather picked (none: no button).
+-- The clear panel over the board that takes the clicks, for the players who have a weather picked (none: no panel).
+-- A panel, not a Button: a Button clicks out loud for every mouse button, and the right and middle ones are the
+-- camera's.
 function refreshCatcher()
   local board = currentBoard()
   if not board then return end
@@ -3846,8 +3849,8 @@ function refreshCatcher()
       if t and t.top > top then top = t.top end
     end
   end
-  board.UI.setXml(string.format('<Button id="boardCatch" visibility="%s" position="0 0 %d" width="%d" height="%d" '
-    .. 'onClick="Global/boardClicked" colors="#FFFFFF01|#FFFFFF01|#FFFFFF01|#FFFFFF01"/>', table.concat(who, "|"),
+  board.UI.setXml(string.format('<Panel id="boardCatch" visibility="%s" position="0 0 %d" width="%d" height="%d" '
+    .. 'onClick="Global/boardClicked" color="#FFFFFF01"/>', table.concat(who, "|"),
     math.floor(-(top + 0.3) * 100), math.floor(grid.cols * grid.tile * 100), math.floor(grid.rows * grid.tile * 100)))
 end
 

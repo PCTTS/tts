@@ -1904,8 +1904,10 @@ def main():
     g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
     catch = ET.fromstring(g.ob.uiXml)
     check(g.weatherArmed["White"] == "rain" and catch.get("visibility") == "White" and catch.get("onClick") == "Global/boardClicked"
+          and catch.tag == "Panel" and "<Button" not in g.ob.uiXml
           and catch.get("width") == str(int(16 * og.tile * 100)) and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"],
-          "picking Rain puts one clear button over the whole board, for that player only; the range starts at 2")
+          "picking Rain puts one clear panel over the whole board, for that player only (not a Button: those click out "
+          "loud for the camera's mouse buttons too); the range starts at 2")
     lua.execute(r"""
       clicker = { color = "White", getHoverObject = function() return nil end, getPointerPosition = function() return spot(4, 7) end }
       boardClicked(clicker, "-2"); boardClicked(clicker, "-3")   -- the right and middle buttons: nothing
@@ -1970,12 +1972,12 @@ def main():
     # a Pokémon: its attack in its hover text, and the tiles it reaches from the button on its base
     mon = g.mon
     mxml = ET.fromstring("<root>" + mon.uiXml + "</root>")
-    mbuttons = [b for b in mxml.iter("Button")]
+    mbuttons = [b for b in mxml.iter("Panel")]
     check(mon.desc.split("\n")[0] == "Flamethrower (Fire, Special)" and "Column 3" in mon.desc and "burned" in mon.desc
           and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}_1", f"atk_{mon.guid}_2"]
           and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "34" for b in mbuttons)
           and [b.get("position") for b in mbuttons] == ["30 -34 -16", "30 34 -16"]
-          and mon.assets[1].url.endswith("ui/icons/attack-v3.png"),
+          and mon.assets[1].url.endswith("ui/icons/attack-v3.png") and "<Button" not in mon.uiXml,
           "a spawned Pokémon's hover text is its attack, and the back of its base has a small button on each side of the art")
     lua.execute(r"""
       mon.setPosition(spot(8, 14))
