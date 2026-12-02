@@ -14,6 +14,8 @@ tabs, which Global.lua splits with plain text search in a fraction of a second (
   arenas  "arena", name, mesh, texture, table, depth, turns, width  |  "snaps", x,y,z;x,y,z;...
           |  "spawns", player (1 or 2), x,y,z;x,y,z;... (that player's spawn tiles, at the tile's top)
           |  "piece", key=value, ...  (pos = x,y,z; convex/free = true/false; yaw/material/pair/tile/tiles = numbers)
+          |  an arena's own board for when the map is turned half round (Yaksha), after its other rows:
+             "flip", mesh, texture  |  "fsnaps", x,y,z;...  |  "fpiece", key=value, ...
 """
 import json
 from pathlib import Path
@@ -60,18 +62,26 @@ def arenas(d):
         for player, tiles in sorted(e.get("spawns", {}).items()):
             if tiles:
                 rows.append(["spawns", player, ";".join(",".join(num(v) for v in p) for p in tiles)])
-        for p in e["pieces"]:
-            kv = []
-            for k, v in p.items():
-                if k == "pos":
-                    v = ",".join(num(x) for x in v)
-                elif isinstance(v, bool):
-                    v = "true" if v else "false"
-                elif isinstance(v, (int, float)):
-                    v = num(v)
-                kv.append(f"{k}={field(v)}")
-            rows.append(["piece"] + kv)
+        rows += [["piece"] + piece_fields(p) for p in e["pieces"]]
+        if "flip" in e:
+            f = e["flip"]
+            rows.append(["flip", f["mesh"], f["texture"]])
+            rows.append(["fsnaps", ";".join(",".join(num(v) for v in p) for p in f["snaps"])])
+            rows += [["fpiece"] + piece_fields(p) for p in f["pieces"]]
     return rows
+
+
+def piece_fields(p):
+    kv = []
+    for k, v in p.items():
+        if k == "pos":
+            v = ",".join(num(x) for x in v)
+        elif isinstance(v, bool):
+            v = "true" if v else "false"
+        elif isinstance(v, (int, float)):
+            v = num(v)
+        kv.append(f"{k}={field(v)}")
+    return kv
 
 
 def main():

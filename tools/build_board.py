@@ -54,11 +54,20 @@ def font(size, names=("arialbd.ttf", "seguibl.ttf")):
     return ImageFont.load_default(size)
 
 
+VARIANT = None   # the map.json "variants" entry being built instead of the map itself (--variant; see expand_regions)
+
+
 def expand_regions(data):
     """map.json "raise": [{"rows": [r0, r1], "cols": [c0, c1], "by": n}] lifts every tile in those rows and columns
     by n levels: one legend serves several boards at different heights (Terrera's floors). Returns the map data with
     each raised tile given its own legend entry (a private-use character), so everything after this sees plain
-    tiles. Every tool that reads a map.json calls it."""
+    tiles. Every tool that reads a map.json calls it.
+    map.json "variants": {name: {...}}: with VARIANT set to a name, that entry's keys replace the map's own first
+    (its "grid", its "board" files). Yaksha's "flip" is the board the game puts down turned half round when the
+    players swap sides: on it the surprise boxes sit on the other side, so that turned round they are back by the
+    spectator stand, each with the other player's passages."""
+    if VARIANT and VARIANT in data.get("variants", {}):
+        data = {**data, **data["variants"][VARIANT]}
     regions = data.get("raise")
     if not regions:
         return data
@@ -1829,6 +1838,9 @@ def main(argv):
     folder = Path(argv[0])
     out = Path(argv[argv.index("--out") + 1]) if "--out" in argv else folder
     tag = argv[argv.index("--tag") + 1] if "--tag" in argv else "v1"
+    if "--variant" in argv:   # build a map.json "variants" entry (give it its own --tag, e.g. flip-v1)
+        global VARIANT
+        VARIANT = argv[argv.index("--variant") + 1]
     if "--tile" in argv:
         set_tile(float(argv[argv.index("--tile") + 1]))
     out.mkdir(parents=True, exist_ok=True)

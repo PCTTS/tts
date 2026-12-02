@@ -258,7 +258,11 @@ READERS = {
         cur.spawns[f[2]] = tiles
       elseif f[1] == "snaps" and cur and (f[2] or "") ~= "" then
         for i, p in ipairs(splitPlain(f[2], ";")) do cur.snaps[i] = numbers(p) end
-      elseif f[1] == "piece" and cur then
+      elseif f[1] == "flip" and cur then   -- its own board for when the map is turned half round (loadArena)
+        cur.flip = { mesh = f[2], texture = f[3], snaps = {}, pieces = {} }
+      elseif f[1] == "fsnaps" and cur and cur.flip and (f[2] or "") ~= "" then
+        for i, p in ipairs(splitPlain(f[2], ";")) do cur.flip.snaps[i] = numbers(p) end
+      elseif (f[1] == "piece" or (f[1] == "fpiece" and cur and cur.flip)) and cur then
         local p = {}
         for k = 2, #f do
           local eq = f[k]:find("=", 1, true)
@@ -268,7 +272,8 @@ READERS = {
           elseif NUM[key] then p[key] = tonumber(v)
           else p[key] = v end
         end
-        cur.pieces[#cur.pieces + 1] = p
+        local into = f[1] == "fpiece" and cur.flip.pieces or cur.pieces
+        into[#into + 1] = p
       end
     end
     return t
@@ -664,11 +669,14 @@ end
 
 -- Put an arena on the table: the old board and its pieces go, the new board comes with its snap points and
 -- pieces, and the table gets the arena's image. (entry and base: a preview from local files, tools only.)
--- flip: the board comes turned half round with its pieces, so player 1's side is the far one (flipBoard).
+-- flip: the board comes turned half round with its pieces, so player 1's side is the far one (flipBoard). An arena
+-- may have a board of its own for that (a.flip: its files, snap points and pieces): Yaksha's, where the surprise
+-- boxes must stay by the spectator stand, so on that board they are on the other side with each other's passages.
 function loadArena(name, entry, base, flip)
   local a = entry or arenas[name]
   if not a then return false end
   base = base or BASE_URL
+  local b = flip and a.flip or a   -- the board that goes down
   local old = currentBoard()
   local same = old ~= nil and boardArena(old) == name   -- the same map again (turned round): the hidden zones still fit
   for _, o in ipairs(getAllObjects()) do
@@ -678,7 +686,7 @@ function loadArena(name, entry, base, flip)
     for _, z in ipairs(hiddenZones()) do z.destruct() end   -- (they were laid out for the old board)
   end
   local snaps = {}
-  for i, p in ipairs(a.snaps) do
+  for i, p in ipairs(b.snaps) do
     snaps[i] = { position = { p[1], p[2], p[3] }, rotation = { 0, 0, 0 }, rotation_snap = false }
   end
   local spot = Vector(BOARD_SPOT[1], BOARD_SPOT[2], BOARD_SPOT[3])
@@ -686,8 +694,8 @@ function loadArena(name, entry, base, flip)
     data = {
       Name = "Custom_Model", Nickname = name, Tags = { "Board3D" }, Locked = true,
       Transform = { posX = 0, posY = 0, posZ = 0, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 },
-      CustomMesh = { MeshURL = base .. a.mesh, DiffuseURL = base .. a.texture, NormalURL = "",
-        ColliderURL = base .. a.mesh, Convex = false, MaterialIndex = 3, TypeIndex = 0, CastShadows = true,
+      CustomMesh = { MeshURL = base .. b.mesh, DiffuseURL = base .. b.texture, NormalURL = "",
+        ColliderURL = base .. b.mesh, Convex = false, MaterialIndex = 3, TypeIndex = 0, CastShadows = true,
         CustomShader = BOARD_SHADER },
     },
     position = spot, rotation = { 0, flip and 180 or 0, 0 },   -- (its snap points are its own: they turn with it)
@@ -696,7 +704,7 @@ function loadArena(name, entry, base, flip)
       board.interactable = false
     end,
   })
-  for _, p in ipairs(a.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
+  for _, p in ipairs(b.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
   if a.table and a.table ~= "" then setBackdrop(base .. a.table, base, tableLayout(a.depth)) end
   setTableDepth(a.depth)
   setTurnTrack(a.turns)

@@ -1818,6 +1818,23 @@ def main():
           and all(abs(m["sx"] + q.get("sx", 0)) < 1e-3 and abs(m["sz"] + q.get("sz", 0)) < 1e-3   # (the text data keeps 4 decimals)
                   and abs(m["x"] + q["pos"][0] - 0.01) < 1e-6 for (s, m), q in zip(got, doors)),
           "a blocker slides open the other way (Valora)")
+    # Yaksha has a board of its own for it: the surprise boxes stay by the spectator stand (the user's wish) and
+    # trade passages, so its gift boxes come down exactly where they always are
+    place = lambda new, kind: sorted((round(s.position.x, 3), round(s.position.z, 3)) for s in new if s.data.Tags[1] == kind)
+    n = len(calls.spawned)
+    g.loadArena("Yaksha")
+    usual = spawned_after(n)
+    n = len(calls.spawned)
+    g.loadArena("Yaksha", None, None, True)
+    new = spawned_after(n)
+    yflip = full["Yaksha"]["flip"]
+    check(new[0].rotation[2] == 180 and new[0].data.CustomMesh.MeshURL.endswith("arenas/yaksha/board-flip-v1.obj")
+          and new[0].data.CustomMesh.DiffuseURL.endswith("arenas/yaksha/board-flip-v1.jpg")
+          and usual[0].data.CustomMesh.MeshURL.endswith(board("yaksha", "mesh")) and len(yflip["snaps"]) == len(full["Yaksha"]["snaps"])
+          and place(new, "Gift") == place(usual, "Gift") and len(place(new, "Gift")) == 14 and min(x for x, _ in place(new, "Gift")) > 30
+          and place(new, "Tree") == sorted((round(0.02 - x, 3), round(-0.02 - z, 3)) for x, z in place(usual, "Tree")),
+          "Yaksha turned round uses its own board (boxes on its other side, so they stay on the right): the 14 gift "
+          "boxes come down where they always are, and the trees mirrored through the middle with the arena")
     n = len(calls.spawned)
     lua.execute('toggleHidden("White"); loadArena("Violight")')
     check(spawned_after(n)[0].rotation[2] == 0 and not g.boardFlipped() and not boxes("south"),

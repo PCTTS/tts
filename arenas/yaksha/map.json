@@ -87,6 +87,30 @@
     "walls": { "image": "textures/slate-edge.png", "outer": true
     }
   },
+  "_variants": "Other boards of this arena (tools/build_board.py --variant <name>; each entry's keys replace the map's own). flip: the board the game puts down turned half round when the players swap sides (the toolbar's turn-round button). The 16x16 arena is the same; the two surprise boxes are on the left here, so that turned round they are back on the right by the spectator stand (the user's wish), the far one now player 1's with passages 1 and 2 and the near one player 2's with 3 and 4.",
+  "variants": {
+    "flip": {
+      "grid": [
+        "GGf#.......22..~~~..####",
+        "GGG#.2...2^..^2~~~2.####",
+        "GGe#...b..^^^^......####",
+        "####..a~~~..........####",
+        "####...~~..^^....~~~####",
+        "####...~~Y^^^^Y..~~~####",
+        "####t....^ZZZZ^...~~####",
+        "####zz..^^ZZZZ^^..zz####",
+        "####zz..^^ZZZZ^^..zz####",
+        "####~~...^ZZZZ^~~..t####",
+        "####~~~..Y^^^^Y~~...####",
+        "####~~~....^^.~~~c..####",
+        "####............d...####",
+        "GGg#......^^^^......####",
+        "GGG#.1~~~1^..^1...1.####",
+        "GGh#..~~~..11.......####"
+      ],
+      "board": { "mesh": "board-flip-v1.obj", "texture": "board-flip-v1.jpg", "geometry": "board-flip-v1.json" }
+    }
+  },
   "palette": {
     "floor": "#323A38",
     "high": "#3A3440",
