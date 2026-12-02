@@ -4433,7 +4433,7 @@ function calcXml()
   local function box(key, w, placeholder)   -- a text box in a frame of its own (see pasteBody)
     return string.format('<Panel preferredWidth="%d" flexibleWidth="%d"><InputField id="calcIn_%s" onEndEdit="calcEdited" '
       .. 'width="100%%" height="100%%" fontSize="14" characterLimit="30" text="%s"%s/></Panel>', w or 0, w and 0 or 1, key,
-      xmlText(v.text["calcIn_" .. key]), placeholder and (' placeholder="' .. placeholder .. '"') or "")
+      xmlText(v.text["calcIn_" .. key]), ' placeholder="' .. (placeholder or " ") .. '"')   -- (TTS's own: "Enter text...")
   end
   local function choice(group, id, text, w)
     local eid = "calc_" .. group .. "_" .. id

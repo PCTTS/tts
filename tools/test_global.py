@@ -2227,6 +2227,8 @@ def main():
     short = [(e.get("id"), box_height(e), e.get("fontSize")) for e in root.iter("InputField")
              if box_height(e) is not None and int(e.get("fontSize") or 14) + 14 > box_height(e)]
     check(not short, f"every text box is tall enough to show its text (at least 14 taller than its font) {short[:3]}")
+    check(all(e.get("placeholder") is not None for e in root.iter("InputField") if e.get("id")),
+          "every text box has its own placeholder (TTS's default, \"Enter text...\", shows cut off in a small box)")
     lua.execute(r"""
       calcState = {}
       toolClick({ color = "White" }, "-1", "tool_calc")
