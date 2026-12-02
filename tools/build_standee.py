@@ -2,12 +2,18 @@
 
 Usage:  python -I tools/build_standee.py <figure image> --out DIR --tag TAG
         python -I tools/build_standee.py --mesh models/standee-v2.obj     (the mesh with the HP sign)
+        python -I tools/build_standee.py --collider models/standee-collider-v1.obj
 Writes DIR/<TAG>.obj and DIR/<TAG>.png (the artwork plus a strip for the base).
 
 Why a model instead of TTS's figurine: a custom model's colour tint recolours its whole texture (a figurine's
 tint only reaches its stand), so statuses can tint the artwork. Seen from behind, the same texture shows
 mirrored, so no separate back image is needed. The front faces -z (towards a seat with rotation 0); the
 base's arrow points to the art's left, which counts as the Pokemon's facing.
+
+The collider (--collider) is the standee in two convex parts, the base and a thin slab for the art: Tabletop Simulator
+makes a convex collider of each object in a collider file. With the mesh itself as the collider it took the hull of
+the whole thing, a tent from the base's rim to the art's top, so the base's top lay inside it and a click on a
+button there (the attack target) picked the Pokemon up instead.
 """
 import math, sys
 from pathlib import Path
@@ -99,7 +105,36 @@ def mesh(plate=False):
     return m
 
 
+SLAB = 0.08       # the art's thickness in the collider
+COLLIDER_SEGMENTS = 24
+
+
+def collider():
+    """The collider file's text: object "base" (the cylinder) and object "art" (the slab the art stands in)."""
+    out, n = [], 0
+
+    def part(name, verts, faces):
+        nonlocal n
+        out.append(f"o {name}")
+        out.extend(f"v {x:.5f} {y:.5f} {z:.5f}" for x, y, z in verts)
+        out.extend("f " + " ".join(str(n + i + 1) for i in f) for f in faces)
+        n += len(verts)
+
+    S = COLLIDER_SEGMENTS
+    ring = [(BASE_R * math.cos(2 * math.pi * i / S), BASE_R * math.sin(2 * math.pi * i / S)) for i in range(S)]
+    part("base", [(x, 0.0, z) for x, z in ring] + [(x, BASE_H, z) for x, z in ring],
+         [list(range(S - 1, -1, -1)), list(range(S, 2 * S))] + [[i, (i + 1) % S, S + (i + 1) % S, S + i] for i in range(S)])
+    h, y0, y1, d = SIZE / 2, BASE_H - 0.02, BASE_H - 0.02 + SIZE, SLAB / 2
+    part("art", [(-h, y0, -d), (h, y0, -d), (h, y1, -d), (-h, y1, -d), (-h, y0, d), (h, y0, d), (h, y1, d), (-h, y1, d)],
+         [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]])
+    return "\n".join(out) + "\n"
+
+
 def main(argv):
+    if argv[:1] == ["--collider"]:
+        Path(argv[1]).write_text(collider(), encoding="ascii", newline="\n")
+        print("wrote", argv[1])
+        return
     if argv[:1] == ["--mesh"]:   # just the mesh with the HP sign: python -I tools/build_standee.py --mesh models/standee-v2.obj
         mesh(plate=True).write(argv[1])
         print("wrote", argv[1])

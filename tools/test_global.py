@@ -7,7 +7,7 @@ right images; the map picker lists the arenas and puts a board with its flags on
 toolbar's frame, status colour squares and full card lists (who sees them, picking from them); a flag gets its
 Capture menu and takes the capturing player's colour. (TTS's own Lua, MoonSharp, has quirks real Lua doesn't — still test in TTS.)
 """
-import json, re, sys, xml.etree.ElementTree as ET
+import json, math, re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 
 import lupa
@@ -357,7 +357,7 @@ def main():
           "a Pokemon is spawned with two tags: Pokemon, and the one the hidden zones over the board look for")
     check(spawned is not None and spawned.data.Nickname == "Charizard" and spawned.data.Name == "Custom_Model"
           and spawned.data.CustomMesh.MeshURL.endswith("models/standee-v1.obj")
-          and spawned.data.CustomMesh.ColliderURL.endswith("models/standee-v1.obj")
+          and spawned.data.CustomMesh.ColliderURL.endswith("models/standee-collider-v1.obj")
           and spawned.data.CustomMesh.DiffuseURL.endswith("standees/v3/charizard.webp") and spawned.data.CustomMesh.TypeIndex == 1,
           "clicking row 1 spawns Charizard as a standee (art on an arrowed base)")
     memo = json.loads(spawned.data.Memo)
@@ -1984,18 +1984,24 @@ def main():
     mon = g.mon
     mxml = ET.fromstring("<root>" + mon.uiXml + "</root>")
     mbuttons = [b for b in mxml.iter("Button")]
+    col = (REPO / "models" / "standee-collider-v1.obj").read_text(encoding="ascii")
+    cv = [tuple(float(v) for v in l.split()[1:]) for l in col.splitlines() if l.startswith("v ")]
+    collider_ok = (re.findall(r"^o (\w+)$", col, re.M) == ["base", "art"] and max(v[1] for v in cv[:48]) == 0.15
+                   and max(abs(v[2]) for v in cv[48:]) == 0.04 and max(v[1] for v in cv) == 2.13)
     check(mon.desc.split("\n")[0] == "Flamethrower (Fire, Special)" and "Column 3" in mon.desc and "burned" in mon.desc
-          and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}_1", f"atk_{mon.guid}_2"]
-          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "44" for b in mbuttons)
-          and [b.get("position") for b in mbuttons] == ["0 -98 -8", "0 98 -8"]
+          and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}"] and len(list(mxml.iter("Image"))) == 1
+          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "34" for b in mbuttons)
+          and [b.get("position") for b in mbuttons] == ["15 -42 -16"]
+          and max(math.hypot(0.15 + dx * 0.17, -0.42 + dz * 0.17) for dx in (-1, 1) for dz in (-1, 1)) < 0.7
+          and collider_ok
           and mon.assets[1].url.endswith("ui/icons/attack-v3.png") and all(b.get("audioVolume") == "0" for b in mbuttons),
-          "a spawned Pokémon's hover text is its attack, and a small target lies just off its base in front of and behind "
-          "the art (outside its collider, which covers the base: a click on the base picks the Pokémon up)")
+          "a spawned Pokémon's hover text is its attack, and one small target lies on its base left of the arrow, wholly "
+          "inside the rim; the standee's collider is two parts (base, art slab), so the base's top can be clicked")
     lua.execute(r"""
       mon.setPosition(spot(8, 14))
-      attackClicked(nil, "-2", "atk_" .. mon.guid .. "_1"); attackClicked(nil, "-3", "atk_" .. mon.guid .. "_1")
+      attackClicked(nil, "-2", "atk_" .. mon.guid); attackClicked(nil, "-3", "atk_" .. mon.guid)
       rightClicked = mon.memo
-      attackClicked(nil, "-1", "atk_" .. mon.guid .. "_1")   -- facing the far side (its arrow: its own -x, at yaw 90)
+      attackClicked(nil, "-1", "atk_" .. mon.guid)   -- facing the far side (its arrow: its own -x, at yaw 90)
       far, farLines, farMemo, farXml = attackTiles(ob, og, mon), ob.lines, mon.memo, mon.uiXml
       mon.setRotation({ 0, 0, 0 })   -- turned to its left: the watcher draws them again
       watchAttacks()

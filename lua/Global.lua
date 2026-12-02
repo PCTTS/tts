@@ -28,7 +28,7 @@ Water gates (Fontaine): click the arrows on a gate (or right-click it) to open o
 drains or fills.
 Gears (Valora): click the turning arrow on a gear (or right-click it) to turn it 270 degrees, carrying what stands
 on it round; a numbered gear's doors button opens or closes its blockers.
-Attack: a Pokémon's hover text is its attack from the sheet; the small target beside its base (or its
+Attack: a Pokémon's hover text is its attack from the sheet; the small target on its base, left of the arrow (or its
 right-click menu) shows the tiles the attack reaches from where it stands, the way its arrow points.
 HP: the sign above each pedestal shows "current/max" HP of its Pokémon (wherever it is); click the number and type 120 (set), -35 or +20.
 
@@ -114,6 +114,9 @@ end
 STATUS_ROWS[#STATUS_ROWS + 1] = { key = "clear", label = "Clear status", color = "#9E9E9E" }
 
 STANDEE_MESH = "models/standee-v1.obj"  -- a Pokémon: art on a round base with a facing arrow (build_standee.py)
+-- Its collider: the base and a thin slab for the art, two convex parts. (The mesh as its own collider became the
+-- convex hull of the whole standee, a tent over the base: a button on the base couldn't be clicked.)
+STANDEE_COLLIDER = "models/standee-collider-v1.obj"
 FRONT_YAW = 0        -- added to the seat's rotation so the figure's front faces its player
 RESULTS = 8          -- search results shown at once
 MAX_MAPS = 16        -- rows in the map panel
@@ -622,7 +625,7 @@ function spawnPokemon(name, color, at)
     Name = "Custom_Model",
     ColorDiffuse = { r = 1, g = 1, b = 1 },
     CustomMesh = { MeshURL = BASE_URL .. STANDEE_MESH, DiffuseURL = BASE_URL .. files.standee, NormalURL = "",
-      ColliderURL = BASE_URL .. STANDEE_MESH, Convex = true, MaterialIndex = 3, TypeIndex = 1, CastShadows = true },  -- matte (cardboard): plastic glare washed out the base
+      ColliderURL = BASE_URL .. STANDEE_COLLIDER, Convex = true, MaterialIndex = 3, TypeIndex = 1, CastShadows = true },  -- matte (cardboard): plastic glare washed out the base
   }
   return spawnObjectData({ data = data, position = pos, rotation = Vector(0, yaw, 0) })
 end
@@ -3481,7 +3484,7 @@ end
 -- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
 -- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
 --
--- Attack tiles: the target beside a Pokémon's base (one each side; or its right-click menu) shows the tiles its attack
+-- Attack tiles: the target on a Pokémon's base, left of its arrow (or its right-click menu) shows the tiles its attack
 -- reaches from where it stands and the way it faces (its base's arrow, to the nearest quarter turn), in the colours
 -- of the sheet's move grid: attack, move, push, optional attack, optional move. They follow the Pokémon as it is
 -- carried and turned. The figure's memo keeps `attack = true` while they show.
@@ -3509,10 +3512,10 @@ OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weath
   attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
 NOT_LEFT = { ["-2"] = true, ["-3"] = true }   -- a UI element's onClick value for the right and the middle mouse button
--- The two targets lie flat just off the base, one in front of the art and one behind it, a little above the tile.
--- Not on the base: a standee's collider is the convex hull of its base and its art (a tent from the base's rim up to
--- the art's top edge), so anything on the base is inside it and a click there picks the Pokémon up instead.
-ATTACK_BUTTON = { x = 0, z = 0.98, y = 0.08, size = 44, icon = 36,
+-- The target lies on the base beside the arrow, on the Pokémon's left as it faces (the half of the base in front of
+-- the art), wholly inside the base's rim and clear of the arrow. It can be clicked there because the standee's
+-- collider leaves the base's top open (STANDEE_COLLIDER); on a Pokémon spawned before that, only the menu works.
+ATTACK_BUTTON = { x = 0.15, z = -0.42, y = 0.16, size = 34, icon = 28,
   off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
 
 -- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
@@ -3744,16 +3747,13 @@ function watchAttacks()
 end
 
 local function attackButtonXml(guid, on)
-  local B, out = ATTACK_BUTTON, {}
-  for i, k in ipairs({ -1, 1 }) do   -- one each side of the art, so both players have one on their side
-    local x, z = math.floor(B.x * 100 + 0.5), math.floor(k * B.z * 100 + 0.5)
-    -- (audioVolume 0: TTS gives every Button a click sound, played for any mouse button, the camera's too)
-    out[i] = string.format('<Button id="atk_%s_%d" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" audioVolume="0" colors="%s"/>\n'
-      .. '<Image image="attack" position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="#FFFFFFE6" preserveAspect="true"/>\n',
-      guid, i, x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
-      x, z, math.floor(-B.y * 100 - 0.5), B.icon, B.icon)
-  end
-  return table.concat(out)
+  local B = ATTACK_BUTTON
+  local x, z = math.floor(B.x * 100 + 0.5), math.floor(B.z * 100 + 0.5)
+  -- (audioVolume 0: TTS gives every Button a click sound, played for any mouse button, the camera's too)
+  return string.format('<Button id="atk_%s" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" audioVolume="0" colors="%s"/>\n'
+    .. '<Image image="attack" position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="#FFFFFFE6" preserveAspect="true"/>\n',
+    guid, x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
+    x, z, math.floor(-B.y * 100 - 0.5), B.icon, B.icon)
 end
 
 -- What a figure's hover text says: its statuses, then its attack from the sheet.
@@ -3817,7 +3817,7 @@ end
 
 function attackClicked(_, button, id)
   if NOT_LEFT[button] then return end
-  local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)_") or "")
+  local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)") or "")
   if obj then toggleAttack(obj) end
 end
 
