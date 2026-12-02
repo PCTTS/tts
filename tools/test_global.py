@@ -1852,6 +1852,7 @@ def main():
       pPillar = obj({ "Pillar" })
       pStatue = obj({ "Statue", "ArenaPiece" })
       pFlower = obj({ "Flower", "ArenaPiece" })
+      pBook = obj({ "Rulebook" })
       pieceSetup(pBoard)
       pieceSetup(pPillar)
       delFlag = onPlayerAction(nil, Player.Action.Delete, { pCard, pFlag })
@@ -1862,12 +1863,18 @@ def main():
       delStatue = onPlayerAction(nil, Player.Action.Delete, { pStatue })
       pickStatue = onPlayerAction(nil, Player.Action.PickUp, { pStatue })
       delFlower = onPlayerAction(nil, Player.Action.Delete, { pFlower })
+      pieceSetup(pBook)
+      delBook = onPlayerAction(nil, Player.Action.Delete, { pBook })
+      cutBook = onPlayerAction(nil, Player.Action.Cut, { pCard, pBook })
+      pickBook = onPlayerAction(nil, Player.Action.Select, { pBook })
     """)
     check(g.pBoard.interactable is False and g.pPillar.interactable is False,
           "the board and the pillars can't be clicked, selected or deleted (not interactive)")
     check(g.delFlag is False and g.cutStand is False and g.delFlower is False,
           "deleting a flag or a flower, or cutting a stand, is refused")
     check(g.delStatue is False and g.pickStatue is True, "a statue can be picked up and moved, not deleted")
+    check(g.delBook is False and g.cutBook is False and g.pickBook is True and g.pBook.interactable is not False,
+          "a rulebook can't be deleted or cut, and stays clickable (its pages turn)")
     check(g.delTree is True and g.pickCard is True and g.pickTree is True,
           "a tree or a card can still be deleted; other actions aren't blocked")
 

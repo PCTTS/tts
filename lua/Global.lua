@@ -328,9 +328,10 @@ end
 
 -- The board, its backdrop and the pillars aren't interactive at all (pieceSetup). The team stands and the map's fixed
 -- pieces still need clicks (HP signs, flags, buttons), so players just can't delete or cut them; the map picker
--- replaces them by script, which isn't a player action.
+-- replaces them by script, which isn't a player action. The same goes for the two rulebooks standing on the table's
+-- rim (TTS's own PDF objects, part of the saved table: their pages are turned by clicking).
 PROTECTED_TAGS = { "Stand", "Flag", "Portal", "Bridge", "Zone", "Bell", "BellStand", "GateFrame", "Gate", "Water",
-  "Fountain", "Statue", "Gear", "Door", "Flower", "Pedestal", "SpectatorStand", "Platform" }
+  "Fountain", "Statue", "Gear", "Door", "Flower", "Pedestal", "SpectatorStand", "Platform", "Rulebook" }
 
 function onPlayerAction(player, action, targets)
   if action == Player.Action.Select or action == Player.Action.PickUp then
