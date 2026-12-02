@@ -3504,6 +3504,7 @@ SPREAD_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }   -- a tile's neighb
 OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weather and terrain tints
   attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
+LEFT_CLICK = "-1"   -- what a UI button's onClick gets as its value for the left mouse button ("-2" right, "-3" middle)
 ATTACK_BUTTON = { x = 0.3, z = 0.34, y = 0.16, size = 34, icon = 28,   -- on the back of the base, either side of the art
   off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
 
@@ -3799,7 +3800,8 @@ function toggleAttack(obj)
   if st.attack then watchAttacks() end
 end
 
-function attackClicked(_, _, id)
+function attackClicked(_, button, id)
+  if button ~= LEFT_CLICK then return end
   local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)_") or "")
   if obj then toggleAttack(obj) end
 end
@@ -3878,7 +3880,8 @@ function weatherAt(color, pos)
   return setOverlay(board, grid, key, c, r, weatherRange[color] or WEATHER_RANGE)
 end
 
-function boardClicked(player)
+function boardClicked(player, button)
+  if button ~= LEFT_CLICK then return end   -- (the right and middle buttons turn and move the camera)
   local ok, pos = pcall(function()
     local over = player.getHoverObject()
     if over and over.hasTag("Pokemon") then return over.getPosition() end   -- its tile, wherever on it the pointer is

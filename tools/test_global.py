@@ -1908,11 +1908,14 @@ def main():
           "picking Rain puts one clear button over the whole board, for that player only; the range starts at 2")
     lua.execute(r"""
       clicker = { color = "White", getHoverObject = function() return nil end, getPointerPosition = function() return spot(4, 7) end }
-      boardClicked(clicker)
+      boardClicked(clicker, "-2"); boardClicked(clicker, "-3")   -- the right and middle buttons: nothing
+      otherButtons = ob.memo or ""
+      boardClicked(clicker, "-1")
       wetMemo, wetLines = JSON.decode(ob.memo), ob.lines
     """)
     wet = g.wetMemo.weather
     line = g.wetLines[1]
+    check(g.otherButtons == "", "only a left click sets it: the right and middle buttons (the camera's) do nothing")
     check(len(wet) == 256 and wet.count("r") == len(g.near2) == len(g.wetLines) and wet[(7 - 1) * 16 + 4 - 1] == "r"
           and wet[(7 - 1) * 16 + 5 - 1] == "." and set(g.wetMemo.terrain) == {"."}
           and abs(line.thickness - (og.tile - 0.08)) < 1e-6 and line.square is True
@@ -1923,7 +1926,7 @@ def main():
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_grassy")
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
-      boardClicked(clicker)
+      boardClicked(clicker, "-1")
       bothMemo, bothLines = JSON.decode(ob.memo), #ob.lines
       stripeColors = {}
       for _, l in ipairs(ob.lines) do
@@ -1936,7 +1939,7 @@ def main():
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_noweather")
       weatherRangePick(clicker, "-1", "weatherRange_White_1")
-      boardClicked(clicker)
+      boardClicked(clicker, "-1")
       dryMemo = JSON.decode(ob.memo)
       weatherPick(clicker, "-1", "weatherRes_White_sun")
       mon = spawnPokemon("Charizard", "White")
@@ -1945,7 +1948,7 @@ def main():
       clicker.getHoverObject = function() return mon end   -- pointing at a Pokémon: its tile, wherever the pointer is
       clicker.getPointerPosition = function() return spot(1, 1) end
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
-      boardClicked(clicker)
+      boardClicked(clicker, "-1")
       sunMemo = JSON.decode(ob.memo)
       weatherPick(clicker, "-1", "weatherRes_White_snow")
       mon.setPosition(spot(8, 13))
@@ -1976,7 +1979,9 @@ def main():
           "a spawned Pokémon's hover text is its attack, and the back of its base has a small button on each side of the art")
     lua.execute(r"""
       mon.setPosition(spot(8, 14))
-      attackClicked(nil, nil, "atk_" .. mon.guid .. "_1")   -- facing the far side (its arrow: its own -x, at yaw 90)
+      attackClicked(nil, "-2", "atk_" .. mon.guid .. "_1"); attackClicked(nil, "-3", "atk_" .. mon.guid .. "_1")
+      rightClicked = mon.memo
+      attackClicked(nil, "-1", "atk_" .. mon.guid .. "_1")   -- facing the far side (its arrow: its own -x, at yaw 90)
       far, farLines, farMemo, farXml = attackTiles(ob, og, mon), ob.lines, mon.memo, mon.uiXml
       mon.setRotation({ 0, 0, 0 })   -- turned to its left: the watcher draws them again
       watchAttacks()
@@ -1996,6 +2001,7 @@ def main():
       onObjectSpawn(plain)
     """)
     frame = g.farLines[2]
+    check('"attack"' not in g.rightClicked, "a right or middle click on a base's button doesn't toggle the attack tiles")
     check([g.has(g.far, 8, r) for r in (13, 12, 11)] == ["1", "1", "1"] and len(g.far) == 3 and len(g.farLines) == 6
           and '"attack": true' in g.farMemo and g.ATTACK_BUTTON.on in g.farXml
           and frame.loop is True and len(frame.points) == 4 and abs(frame.points[1][2] - (og.cells[11][8].top + 0.05)) < 1e-6
