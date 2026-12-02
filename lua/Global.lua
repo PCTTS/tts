@@ -2,13 +2,16 @@
 Source: https://github.com/PCTTS/tts (lua/Global.lua). Edit there, not in TTS.
 
 Toolbar (right edge, a third of the way down the screen), one panel open at a time, each player gets their own:
-  * Pokéball: search the roster, click a result and that figure goes on your next free pedestal.
+  * Pokéball: search the roster, click a result and that figure goes on your next free pedestal. Below the search,
+              paste a team list (the sheet's TTS Export cell, or typed: one Pokémon a line, "Pokémon | Item | Warrior
+              Skill | Ability"); Spawn puts row i's Pokémon on pedestal i of your stand and its cards in column i,
+              Clear takes all of your side's Pokémon and cards away.
   * Potion:   scroll through (or search) the item cards, click one and it goes in the next free item slot.
-  * Swords:   scroll through (or search) the warrior skill cards, click one and it goes in the next free skill slot.
-  * Sparkle:  the same for Pokémon ability cards (the bottom row of the stand).
+  * Sparkle:  the same for Pokémon ability cards (the middle row of the stand).
+  * Swords:   the same for warrior skill cards (the bottom row).
 Team stands (tagged "Stand") sit on the two long sides: pedestals on top (9 for a whole team; once 3 have been
 sent to the spectator stand with the bench button in front of their pedestals, the other 6 slide apart), an item,
-a warrior skill and an ability card on the slope under each. Which stand is yours depends on your seat colour
+an ability and a warrior skill card on the slope under each. Which stand is yours depends on your seat colour
 (SEAT_SIDE). A Pokémon taken off its pedestal leaves a phantom of itself there; picking a map brings everyone back
 to their stands (9 slots again). The spectator stand at the table's right end carries the turn track (1-15, the
 arena's last turn in gold) and its Poké Ball token.
@@ -45,8 +48,8 @@ BAR_ICON, BAR_MARGIN, BAR_GAP = 32, 3, 6
 TOOLS = {
   { kind = "dex", icon = "pokeball" },        -- Spawn a Pokémon
   { kind = "items", icon = "item" },          -- Item cards
-  { kind = "skills", icon = "skill" },        -- Warrior skill cards
   { kind = "abilities", icon = "ability" },   -- Pokémon ability cards
+  { kind = "skills", icon = "skill" },        -- Warrior skill cards
   { kind = "status", icon = "status" },       -- Give a status
   { kind = "maps", icon = "map" },            -- Choose the map
 }
@@ -54,8 +57,8 @@ TOOLS = {
 -- middle: a third of the way down the screen at any resolution. A panel's top stays level with the toolbar's.
 HUD_HEIGHT = "66.667%"
 -- Searchable catalogues behind the search panels.
-SEARCH_KINDS = { "dex", "items", "skills", "abilities" }
-CARD_KINDS = { "items", "skills", "abilities" }   -- the stand's card rows, top to bottom
+SEARCH_KINDS = { "dex", "items", "abilities", "skills" }
+CARD_KINDS = { "items", "abilities", "skills" }   -- the stand's card rows, top to bottom
 -- Panels that also list every name to scroll through (shown while the search box is empty), LIST_ROWS rows tall.
 LIST_KINDS = { items = true, skills = true, abilities = true }
 LIST_ROWS = 10
@@ -114,19 +117,18 @@ NO_SEAT_SPOT = { -35, 4, 22 }  -- where things appear for players without a seat
 SEAT_SIDE = { White = "south", Brown = "south", Red = "south", Orange = "south", Pink = "south",
   Green = "north", Teal = "north", Blue = "north", Yellow = "north", Purple = "north" }
 -- Team stand geometry, in the stand's own frame (from tools/build_props.py, props/stand-v1.json): six columns,
--- each a pedestal on top with an item card, a warrior skill card and an ability card below it on the slope.
+-- each a pedestal on top with an item card, an ability card and a warrior skill card below it on the slope.
 STAND = {
   x = { -17.625, -10.575, -3.525, 3.525, 10.575, 17.625 },
   pedestal = { y = 2.6, z = -1.6 },
   cards = { items = { y = 2.2198, z = -4.5856 },
-            skills = { y = 1.5272, z = -6.9252 },
-            abilities = { y = 0.8345, z = -9.2648 } },
+            abilities = { y = 1.5272, z = -6.9252 },
+            skills = { y = 0.8345, z = -9.2648 } },
   tilt = 16.492, length = 42.3,
   -- The card's scale. TTS shapes a one-card custom deck to its image, and the card images are 400 x 840 (narrower
   -- than TTS's standard card), so at scale 1 a card is 1.46 x 3.06: scaled evenly by 1.5 it's 2.19 x 4.59, short
   -- enough for three rows. (Scaling (1.0, 1.5) stretched the art 1.5x along the card.)
   cardScale = { 1.5, 1.5 },
-  snapLift = 0.55,  -- card snap points float this far off the slope, so a card held flat clears the rising slope
 }
 -- The pedestal columns along a stand (its frame): a whole team of 9 packed close (the cards in their columns
 -- almost touch), or the 6 that play at the stand's first spacing.
@@ -137,7 +139,7 @@ PEDESTAL_TOP = 0.25  -- a pedestal's height above the stand top
 COLORS = { "White", "Brown", "Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "Grey", "Black" }
 
 catalog = {}         -- kind -> { index = name -> data, list = sorted search entries, keys = name -> deck id }
-for _, k in ipairs(SEARCH_KINDS) do catalog[k] = { index = {}, list = {}, keys = {} } end
+for _, k in ipairs(SEARCH_KINDS) do catalog[k] = { index = {}, list = {}, keys = {}, lookup = {} } end
 roster = catalog.dex.index
 cardBacks = {}       -- kind -> back image path
 stats = {}           -- Pokémon name -> { hp, atk, def, spd, rng, types } (data/pokemon.json)
@@ -460,15 +462,18 @@ local function norm(s)
 end
 
 function setCatalog(kind, index)
-  local list, keys = {}, {}
+  local list, keys, lookup = {}, {}, {}
   for name in pairs(index) do
     local words = {}
     for w in name:gmatch("[^%s%-%(%)]+") do words[#words + 1] = norm(w) end
     list[#list + 1] = { name = name, key = norm(name), words = words }
   end
   table.sort(list, function(a, b) return a.name < b.name end)
-  for i, e in ipairs(list) do keys[e.name] = (CATALOGS[kind].deckBase or 0) + i end
-  catalog[kind] = { index = index, list = list, keys = keys }
+  for i, e in ipairs(list) do
+    keys[e.name] = (CATALOGS[kind].deckBase or 0) + i
+    lookup[e.key] = lookup[e.key] or e.name   -- a name however it's written (case, spaces, punctuation)
+  end
+  catalog[kind] = { index = index, list = list, keys = keys, lookup = lookup }
   if kind == "dex" then roster = index end
   -- the scrolling lists are part of the UI: rebuild it if this catalogue's names changed since it was built
   if LIST_KINDS[kind] and builtLists[kind] and builtLists[kind] ~= listSignature(kind) then buildUI() end
@@ -551,15 +556,23 @@ local function slopeLift(d)
   return d * math.cos(a), -d * math.sin(a)  -- (y, z)
 end
 
--- The stand's card snap points (one per card slot, n columns), a little above the slope, rotation snapping to the slope.
+-- Where a card rests in a slot (column x, row kind), in the stand's frame: just where a spawned card settles
+-- (measured in TTS: 0.015 below the row's line and 0.048 down the slope).
+CARD_SEAT = { off = -0.015, along = -0.048 }
+function seatLocal(x, kind)
+  local a, c = math.rad(STAND.tilt), STAND.cards[kind]
+  return Vector(x, c.y + CARD_SEAT.off * math.cos(a) + CARD_SEAT.along * math.sin(a),
+    c.z - CARD_SEAT.off * math.sin(a) + CARD_SEAT.along * math.cos(a))
+end
+
+-- The stand's card snap points (one per card slot, n columns): plain ones (position only, no orientation), each
+-- at its slot's resting spot, so the preview shows where the card will lie.
 function standSnapPoints(n)
-  local dy, dz = slopeLift(STAND.snapLift)
-  local tilt = STAND.tilt * (CARD_YAW == 270 and 1 or -1)
   local snaps = {}
   for _, x in ipairs(SLOTS[n or 6]) do
     for _, kind in ipairs(CARD_KINDS) do
-      local c = STAND.cards[kind]
-      snaps[#snaps + 1] = { position = { x, c.y + dy, c.z + dz }, rotation = { 0, CARD_YAW, tilt }, rotation_snap = true }
+      local p = seatLocal(x, kind)
+      snaps[#snaps + 1] = { position = { p.x, p.y, p.z } }
     end
   end
   return snaps
@@ -595,10 +608,12 @@ function freeSpot(color, kind)
   return stand.positionToWorld(Vector(STAND.length / 2 + 3, 3, -5)), stand, true
 end
 
-function spawnPokemon(name, color)
+-- at (optional): { spot = where it goes, stand = whose } instead of the next free pedestal (a pasted list).
+function spawnPokemon(name, color, at)
   local files = roster[name]
   if not files then return nil end
-  local spot, stand = freeSpot(color or "Grey", "dex")
+  local spot, stand
+  if at then spot, stand = at.spot, at.stand else spot, stand = freeSpot(color or "Grey", "dex") end
   local pos = spot and Vector(spot.x, spot.y + 0.5, spot.z) or Vector(NO_SEAT_SPOT[1], NO_SEAT_SPOT[2], NO_SEAT_SPOT[3])
   local yaw = (stand and stand.getRotation().y or 0) + FRONT_YAW  -- front faces the stand's player
   local data = {
@@ -625,18 +640,20 @@ function spawnPokemon(name, color)
 end
 
 -- A single landscape card (its own one-card deck sheet) on the next free slot of the player's stand:
--- items in the top row, warrior skills in the middle, abilities at the bottom. The effect is its hover description.
-function spawnCard(kind, name, color)
+-- items in the top row, abilities in the middle, warrior skills at the bottom. The effect is its hover description.
+-- at (optional): { spot = the slot on the slope, stand = whose } instead of the next free one (a pasted list). The
+-- memo keeps whose side it was spawned for, so Clear finds it anywhere.
+function spawnCard(kind, name, color, at)
   local card, key = catalog[kind].index[name], catalog[kind].keys[name]
   if not (card and key and cardBacks[kind]) then return nil end
   local deck = {}
   deck[tostring(key)] = { FaceURL = BASE_URL .. card.face, BackURL = BASE_URL .. cardBacks[kind], NumWidth = 1, NumHeight = 1,
     BackIsHidden = true, UniqueBack = false, Type = 0 }
-  local spot, stand, full = freeSpot(color or "Grey", kind)
+  local spot, stand, full
+  if at then spot, stand = at.spot, at.stand else spot, stand, full = freeSpot(color or "Grey", kind) end
   local pos, rot
   if spot and not full then
-    local dy, dz = slopeLift(0.15)
-    pos, rot = stand.positionToWorld(stand.positionToLocal(spot) + Vector(0, dy, dz)), cardRotation(stand)
+    pos, rot = stand.positionToWorld(seatLocal(stand.positionToLocal(spot).x, kind)), cardRotation(stand)
   else
     pos = spot and Vector(spot.x, spot.y + 1, spot.z) or Vector(NO_SEAT_SPOT[1], NO_SEAT_SPOT[2], NO_SEAT_SPOT[3])
     rot = Vector(0, (stand and stand.getRotation().y or 0) + CARD_YAW, 0)
@@ -649,6 +666,7 @@ function spawnCard(kind, name, color)
       Nickname = name,
       Description = card.effect or "",
       Tags = { CATALOGS[kind].tag },
+      Memo = teamColor(color) and JSON.encode({ owner = teamColor(color) }) or nil,
       CardID = key * 100,
       CustomDeck = deck,
       SidewaysCard = true,
@@ -996,7 +1014,7 @@ function buildUI()
   local assets = {}
   for name, path in pairs(ICONS) do assets[#assets + 1] = { name = name, url = BASE_URL .. path } end
   UI.setCustomAssets(assets)
-  openPanel, armed, queries = {}, {}, {}
+  openPanel, armed, queries, pastes, dexShown = {}, {}, {}, {}, {}
   listViewers = { items = {}, skills = {}, abilities = {} }
 
   local xml = { [[
@@ -1020,7 +1038,8 @@ function buildUI()
       for i = 1, RESULTS do
         rows[#rows + 1] = string.format('<Button id="%sRes_%s_%d" class="row" active="false" onClick="searchPick" text=" "/>', kind, c, i)
       end
-      xml[#xml + 1] = panelXml(kind, c, cat.title, panelHeight(kind, 0), table.concat(rows, "\n  "))
+      if kind == "dex" then rows[#rows + 1] = pasteBody(c) end   -- the paste list, below the search results
+      xml[#xml + 1] = panelXml(kind, c, cat.title, panelHeight(kind, 0, c), table.concat(rows, "\n  "))
     end
 
     local rows = {}
@@ -1047,9 +1066,11 @@ function buildUI()
   UI.setXml(table.concat(xml))
 end
 
--- A search panel's height with n result rows. Panels with a full list stay one size: the list's.
-function panelHeight(kind, n)
+-- A search panel's height with n result rows. Panels with a full list stay one size: the list's. The Pokéball's
+-- panel also holds player c's paste list below its results.
+function panelHeight(kind, n, c)
   if LIST_KINDS[kind] then return SEARCH_BASE + LIST_ROWS * ROW_STEP + LIST_HBAR end
+  if kind == "dex" then return SEARCH_BASE + n * ROW_STEP + pasteHeight(c) end
   return SEARCH_BASE + n * ROW_STEP
 end
 
@@ -1108,7 +1129,8 @@ function searchChanged(player, value, id)
     end
     UI.setAttribute(rid, "active", names[i] and "true" or "false")
   end
-  UI.setAttribute(kind .. "_" .. c, "height", panelHeight(kind, #names))
+  if kind == "dex" then dexShown[c] = #names end
+  UI.setAttribute(kind .. "_" .. c, "height", panelHeight(kind, #names, c))
   setListShown(c, kind, value == "" and openPanel[c] == kind)
 end
 
@@ -1148,6 +1170,7 @@ function mapPick(player, _, id)
   local c = player.color
   local m = mapRows[c] and mapRows[c][tonumber(id:match("_(%d+)$"))]
   if not m or m.current then return end
+  freezeBoardPokemon()
   if not loadArena(m.name) then return end
   resetStands()
   Wait.frames(function()
@@ -2088,6 +2111,9 @@ pedestalUI = {}      -- pedestal guid -> { assets, xml } it shows (set again onl
 flying = {}          -- Pokémon guid -> true while it flies to or from the spectator stand
 seatTaken = {}       -- spectator pedestal guid -> true while a Pokémon flies to it
 sliding = {}         -- team stand guid -> true while its pedestals slide
+pendingReset = {}    -- team stand guid -> true: a map was picked while it slid; its reset runs once the slide ends
+bound = {}           -- team pedestal guid -> the guid of the Pokémon flying home to it
+frozen = {}          -- Pokémon guid -> the map change that locked it on the board, until it flies home
 
 function maxHp(name)
   local s = stats[name]
@@ -2192,9 +2218,25 @@ end
 
 -- The phantom: the Pokémon's picture standing on the pedestal, see-through, facing the pedestal's player (seen
 -- mirrored from behind, like a standee).
-local function phantomXml()
-  return string.format([[<Image image="phantom" position="0 0 %d" rotation="-90 0 0" width="%d" height="%d" color="%s" raycastTarget="false"/>
-]], math.floor(-PHANTOM.y * 100 + 0.5), PHANTOM.size, PHANTOM.size, PHANTOM.color)
+local function phantomXml(name)
+  return string.format([[<Image image="%s" position="0 0 %d" rotation="-90 0 0" width="%d" height="%d" color="%s" raycastTarget="false"/>
+]], name, math.floor(-PHANTOM.y * 100 + 0.5), PHANTOM.size, PHANTOM.size, PHANTOM.color)
+end
+
+-- A phantom picture's asset name, one per picture ("ph_charizard" for figures/charizard.webp). TTS shares object UI
+-- asset names between objects: with one name ("phantom") for every pedestal, all the phantoms showed whichever
+-- picture was set last (every one at once when the whole team was deployed), and flashed others as they changed.
+function phantomName(path)
+  local i = 0
+  while true do
+    local j = path:find("/", i + 1, true)
+    if not j then break end
+    i = j
+  end
+  local stem = path:sub(i + 1)
+  local dot = stem:find(".", 1, true)
+  if dot then stem = stem:sub(1, dot - 1) end
+  return "ph_" .. stem
 end
 
 -- The bench button: standing beside the sign, facing the pedestal's player.
@@ -2213,12 +2255,12 @@ function updatePedestal(ped, st, mon, resting, stand)
   local hp = mon and hpState(mon)
   if hp and not hp.maxHp then hp = nil end
   local parts = { signLabelXml(ped, "F", "-90 0 0", -SIGN.face, hp), signLabelXml(ped, "B", "90 0 180", SIGN.face, hp) }
-  local link
+  local link, pic = nil, nil
   if mon and resting ~= mon then
     local files = roster[figureState(mon).pokemon] or roster[mon.getName()]
     if files and files.front then
-      link = BASE_URL .. files.front
-      parts[#parts + 1] = phantomXml()
+      link, pic = BASE_URL .. files.front, phantomName(files.front)
+      parts[#parts + 1] = phantomXml(pic)
     end
   end
   local bench = stand ~= nil and standSlots(stand) == 9 and not st.benched and not sliding[stand.guid]
@@ -2228,7 +2270,7 @@ function updatePedestal(ped, st, mon, resting, stand)
   if fresh then
     local list = {}
     if bench then list[#list + 1] = { name = "bench", url = BASE_URL .. PIECE_ICONS.bench } end
-    if link then list[#list + 1] = { name = "phantom", url = link } end
+    if link then list[#list + 1] = { name = pic, url = link } end
     ped.UI.setCustomAssets(list)
     ui.assets, ui.xml = assets, nil
   end
@@ -2351,7 +2393,9 @@ function setupStand(stand)
     stand.memo = JSON.encode(st)
   end
   local n = standSlots(stand)
-  if #(stand.getSnapPoints() or {}) ~= #SLOTS[n] * #CARD_KINDS then stand.setSnapPoints(standSnapPoints(n)) end   -- card slots
+  straightenStand(stand)
+  stand.setSnapPoints({})                      -- card slots: a clean slate (older ones snapped rotation and sat
+  stand.setSnapPoints(standSnapPoints(n))      -- higher than the cards rest), then the plain ones
   refreshPedestals()
 end
 
@@ -2371,7 +2415,11 @@ SPECTATORS = { mesh = "props/spectators-v3.obj", tex = "props/spectators-v3.jpg"
   top = 2.6,
   z = { 12.5, 7.5, 2.5 },    -- seat i: z = -z[i] on the near half, +z[i] on the far half (each player's end first)
   seatX = 0.1, cardX = 2.65, -- across the stand (from its middle, toward the table's end): the pedestals, the card stacks
-  cardYaw = 0 }               -- the stacked cards lie along the stand, reading from the board side
+  cardYaw = 0,                -- the stacked cards lie along the stand, reading from the board side
+  -- Every benched Pokémon, whichever player's, looks at the board: a standee looks to its art's left (its base
+  -- arrow), which at yaw 0 is -x, toward the board from the table's right end. (Turned like its own team stand,
+  -- the far player's looked away from the board.)
+  monYaw = 0 }
 SLIDE_TIME, SLIDE_FRAMES = 1.0, 60
 ARC_TIME, ARC_FRAMES, ARC_PEAK = 1.2, 72, 3.0
 
@@ -2459,9 +2507,10 @@ function spectatorSeats(stand)
   return out
 end
 
--- Move objects together to where they're going over SLIDE_TIME (locked meanwhile), then done().
--- moves: { { obj, from = Vector, to = Vector } }
-local function slideAll(moves, done)
+-- Move objects along a stand together over SLIDE_TIME (locked meanwhile), then done(). moves: { { obj, from = Vector,
+-- to = Vector } } in the stand's own frame, so they keep up with the stand if it moves meanwhile (a new map
+-- stretching the table): with world positions, a slide running then left pedestals out of line.
+local function slideAll(stand, moves, done)
   for _, m in ipairs(moves) do
     m.locked = m.obj.getLock()
     m.obj.setLock(true)
@@ -2473,13 +2522,16 @@ local function slideAll(moves, done)
     local t = math.min(1, clock and (clock() - t0) / SLIDE_TIME or k / SLIDE_FRAMES)
     local e = t * t * (3 - 2 * t)
     for _, m in ipairs(moves) do
-      if m.obj ~= nil then m.obj.setPosition(m.from + (m.to - m.from) * e) end
+      if m.obj ~= nil and stand ~= nil then m.obj.setPosition(stand.positionToWorld(m.from + (m.to - m.from) * e)) end
     end
     if t < 1 then
       Wait.frames(step, 1)
     else
       for _, m in ipairs(moves) do
-        if m.obj ~= nil then m.obj.setLock(m.locked) end
+        if m.obj ~= nil then
+          m.obj.setLock(m.locked)
+          if m.obj.type == "Card" then seatSoon(m.obj) end   -- (TTS lets a card slip a little as it's unlocked)
+        end
       end
       if done then done() end
     end
@@ -2487,12 +2539,20 @@ local function slideAll(moves, done)
   step()
 end
 
--- Fly a Pokémon (or a card) along an arc to dest (locked meanwhile, turned to rot if given), then done().
+-- Fly a Pokémon (or a card) along an arc to dest (locked meanwhile, turned to rot if given), then done(). dest is a
+-- position, or a function giving it: asked again every frame, so the flight follows a pedestal that moves meanwhile.
+-- A Pokémon a map change froze on the board is unlocked when it lands.
 local function arcTo(obj, dest, rot, done)
   local from = obj.getPosition()
-  local dx, dy, dz = dest.x - from.x, dest.y - from.y, dest.z - from.z
-  local peak = ARC_PEAK + 0.1 * math.sqrt(dx * dx + dz * dz)
-  local wasLocked = obj.getLock()
+  local where = type(dest) == "function" and dest or function() return dest end
+  local last = where()
+  local function target()
+    local ok, v = pcall(where)
+    if ok and v then last = v end
+    return last
+  end
+  local peak = ARC_PEAK + 0.1 * math.sqrt((last.x - from.x) ^ 2 + (last.z - from.z) ^ 2)
+  local wasLocked = obj.getLock() and not frozen[obj.guid]
   flying[obj.guid] = true
   obj.setLock(true)
   if rot then obj.setRotation(rot) end
@@ -2502,35 +2562,85 @@ local function arcTo(obj, dest, rot, done)
     if obj == nil then return end
     k = k + 1
     local t = math.min(1, clock and (clock() - t0) / ARC_TIME or k / ARC_FRAMES)
-    obj.setPosition({ from.x + dx * t, from.y + dy * t + 4 * peak * t * (1 - t), from.z + dz * t })
+    local d = target()
+    obj.setPosition({ from.x + (d.x - from.x) * t, from.y + (d.y - from.y) * t + 4 * peak * t * (1 - t),
+      from.z + (d.z - from.z) * t })
     if t < 1 then
       Wait.frames(step, 1)
     else
       obj.setLock(wasLocked)
-      flying[obj.guid] = nil
+      flying[obj.guid], frozen[obj.guid] = nil, nil
       if done then done() end
     end
   end
   step()
 end
 
--- Each pedestal of a stand with what rides along when it slides: the Pokémon resting on it, the cards in its column.
+-- Each pedestal of a stand with what rides along when it slides (the Pokémon resting on it, the cards in its
+-- column), in the stand's frame: the pedestal to exactly its new slot, its riders by the same amount.
 local function slideMoves(stand, peds, xs, half)
   local moves = {}
   for i, p in ipairs(peds) do
     local x = xs[i]
     if x then
-      local d = stand.positionToWorld(Vector(x, 0, 0)) - stand.positionToWorld(Vector(p.x, 0, 0))
+      local from = stand.positionToLocal(p.obj.getPosition())
+      local to = Vector(x, STAND.pedestal.y, STAND.pedestal.z)
+      moves[#moves + 1] = { obj = p.obj, from = from, to = to }
       local riders = columnCards(stand, p.x, half)
-      riders[#riders + 1] = p.obj
       riders[#riders + 1] = restingOn(p.obj)
       for _, o in ipairs(riders) do
-        local from = o.getPosition()
-        moves[#moves + 1] = { obj = o, from = from, to = from + d }
+        local lf = stand.positionToLocal(o.getPosition())
+        moves[#moves + 1] = { obj = o, from = lf, to = lf + (to - from) }
       end
     end
   end
   return moves
+end
+
+-- A stand's pedestals exactly in their slots, each with the Pokémon resting on it (one knocked out of line goes
+-- back). Its team pedestals are the ones on its side of the table, off the spectator stand, sorted along it.
+function straightenStand(stand)
+  if sliding[stand.guid] then return end
+  local xs, near_ = SLOTS[standSlots(stand)], stand.getPosition().z < 0
+  local peds = {}
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Pedestal") and not memoTable(o).spect and (o.getPosition().z < 0) == near_ then
+      local lp = stand.positionToLocal(o.getPosition())
+      if math.abs(lp.x) <= STAND.length / 2 + 1 and lp.z > -STAND_DEPTH - 1 and lp.z < 4 then
+        peds[#peds + 1] = { obj = o, x = lp.x }
+      end
+    end
+  end
+  table.sort(peds, function(a, b) return a.x < b.x end)
+  for i, p in ipairs(peds) do
+    local best = xs[i]
+    if #peds ~= #xs then   -- (not one per slot: each to its nearest)
+      best = xs[1]
+      for _, x in ipairs(xs) do
+        if math.abs(x - p.x) < math.abs(best - p.x) then best = x end
+      end
+    end
+    if best then
+      local want = slotSpot(stand, best)
+      local d = want - p.obj.getPosition()
+      if math.abs(d.x) + math.abs(d.y) + math.abs(d.z) > 0.01 then
+        local mon = restingOn(p.obj)
+        p.obj.setPosition(want)
+        if mon and not mon.getLock() then
+          local q = mon.getPosition()
+          mon.setPosition({ q.x + d.x, q.y + d.y, q.z + d.z })
+        end
+      end
+    end
+  end
+end
+
+-- A slide has ended: a reset asked for meanwhile (a map picked) runs now.
+local function afterSlide(stand)
+  if pendingReset[stand.guid] then
+    pendingReset[stand.guid] = nil
+    expandStand(stand, function() returnTeam(stand) end)
+  end
 end
 
 -- Which slot (1-9) of a stand's 9 a pedestal stands in (the nearest).
@@ -2574,10 +2684,11 @@ function compactStand(stand)
   stand.memo = JSON.encode(st)
   sliding[stand.guid] = true
   refreshPedestals()   -- the bench buttons go
-  slideAll(slideMoves(stand, keep, SLOTS[6], half), function()
+  slideAll(stand, slideMoves(stand, keep, SLOTS[6], half), function()
     stand.setSnapPoints(standSnapPoints(6))
     sliding[stand.guid] = nil
     refreshPedestals()
+    afterSlide(stand)
   end)
   return true
 end
@@ -2612,9 +2723,9 @@ function benchFrom(ped)
       arcTo(c, seatCardSpot(seat, i - 1), { 0, SPECTATORS.cardYaw, 0 })
     end
     fst.cards = #guids > 0 and guids or nil
-    fst.home = slotIndex(stand, ped)
+    fst.home, fst.seat = slotIndex(stand, ped), seat.guid
     mon.memo = JSON.encode(fst)
-    arcTo(mon, seat.getPosition() + Vector(0, PEDESTAL_TOP + 0.02, 0), { 0, stand.getRotation().y + FRONT_YAW, 0 }, function()
+    arcTo(mon, seat.getPosition() + Vector(0, PEDESTAL_TOP + 0.02, 0), { 0, SPECTATORS.monYaw + FRONT_YAW, 0 }, function()
       seatTaken[seat.guid] = nil
       after()
     end)
@@ -2634,6 +2745,7 @@ end
 -- A stand back to 9 pedestals (sliding its 6 along and adding 3), then done(); with 9 already, nobody is sat out.
 function expandStand(stand, done)
   if sliding[stand.guid] then return false end
+  straightenStand(stand)
   local peds = standPedestals(stand)
   if standSlots(stand) == 9 then
     for _, p in ipairs(peds) do
@@ -2663,7 +2775,7 @@ function expandStand(stand, done)
     xs[i] = SLOTS[9][homes[i]]
   end
   sliding[stand.guid] = true
-  slideAll(slideMoves(stand, peds, xs, (SLOTS[6][2] - SLOTS[6][1]) / 2), function()
+  slideAll(stand, slideMoves(stand, peds, xs, (SLOTS[6][2] - SLOTS[6][1]) / 2), function()
     for i, x in ipairs(SLOTS[9]) do
       if not used[i] then spawnPedestal(slotSpot(stand, x), stand.getRotation().y) end
     end
@@ -2678,70 +2790,198 @@ function expandStand(stand, done)
     sliding[stand.guid] = nil
     refreshPedestals()
     if done then done() end
+    afterSlide(stand)
   end)
   return true
 end
 
--- Everyone back to a stand: each Pokémon to its own pedestal, then the ones on its player's half of the spectator
--- stand to the slot they left (or, if that's taken, the first free one).
+-- The play area between the stands, right of the pillars: where the board is. (The spectator stand is in it too: what
+-- rests on its pedestals isn't on the board.)
+BOARD_AREA = { xMin = -32, xMax = 44 }
+
+-- Is this Pokémon on the board: in the play area, resting on no pedestal, not in a hand or flying?
+local function onBoard(o, peds)
+  if o.held_by_color or flying[o.guid] then return false end
+  local p, edge = o.getPosition(), 26.4
+  for _, s in ipairs(teamStands()) do edge = math.min(edge, math.abs(s.getPosition().z)) end
+  if math.abs(p.z) >= edge or p.x <= BOARD_AREA.xMin or p.x >= BOARD_AREA.xMax then return false end
+  for _, ped in ipairs(peds) do
+    if restingOn(ped, { o }) then return false end
+  end
+  return true
+end
+
+-- A map change: every Pokémon on the board is locked where it is before the board goes (the new one takes a moment
+-- to load, and its ground may be higher or lower), until it flies home. Any not sent home within a few seconds is
+-- let go again.
+function freezeBoardPokemon()
+  local peds, token = piecesTagged("Pedestal"), {}
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Pokemon") and not o.getLock() and onBoard(o, peds) then
+      frozen[o.guid] = token
+      o.setLock(true)
+    end
+  end
+  Wait.time(function()
+    for guid, t in pairs(frozen) do
+      if t == token and not flying[guid] then
+        frozen[guid] = nil
+        local o = getObjectFromGUID(guid)
+        if o then o.setLock(false) end
+      end
+    end
+  end, 8)
+end
+
+-- A stand's side's Pokémon on the board that belong to no pedestal (its owner's side, or for one without an owner,
+-- the half of the table it's on).
+local function strayPokemon(stand)
+  local peds, linked, out = piecesTagged("Pedestal"), {}, {}
+  for _, ped in ipairs(peds) do
+    local g = memoTable(ped).mon
+    if g then linked[g] = true end
+  end
+  local near_ = stand.getPosition().z < 0
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Pokemon") and not linked[o.guid] and onBoard(o, peds) then
+      local owner = memoTable(o).owner
+      local side = owner and SEAT_SIDE[owner]
+      local south = side and side == "south" or (not side and o.getPosition().z < 0)
+      if south == near_ then out[#out + 1] = o end
+    end
+  end
+  return out
+end
+
+-- Is this (a card, or the deck a pile became) in a pile by one of these spectator seats?
+local function inPile(o, seats)
+  local p = o.getPosition()
+  for _, s in ipairs(seats) do
+    local spot = seatCardSpot(s, 0)
+    if near(p, spot, 1.2) and math.abs(p.y - spot.y) < 1.5 then return true end
+  end
+  return false
+end
+
+-- Take these cards (guids) out of a deck, each to done(card). When one card is left, TTS lets it out as a card of
+-- its own (the deck's remainder) and the deck goes.
+local function takeFromDeck(deck, guids, done)
+  for _, g in ipairs(guids) do
+    if deck == nil then return end
+    local rem = deck.remainder
+    if rem ~= nil then
+      if rem.guid == g then done(rem) end
+      return
+    end
+    local p = deck.getPosition()
+    deck.takeObject({ guid = g, position = { p.x, p.y + 1, p.z }, smooth = false, callback_function = done })
+  end
+end
+
+-- Everyone back to a stand: each Pokémon to its own pedestal; the ones on its player's half of the spectator stand
+-- to the slot they left (or, if that's taken, the first free one), their cards flying with them; and any other
+-- Pokémon of that side on the board (one whose pedestal is gone) to the first free pedestal, or past the stand's
+-- end if none is free. Every flight aims at its pedestal as it is now, so a stand moved meanwhile still gets them.
 function returnTeam(stand)
-  local free, rot = {}, { 0, stand.getRotation().y + FRONT_YAW, 0 }
+  local rot = { 0, stand.getRotation().y + FRONT_YAW, 0 }
+  local function fly(mon, ped)
+    bound[ped.guid] = mon.guid
+    arcTo(mon, function() return ped.getPosition() + Vector(0, PEDESTAL_TOP + 0.02, 0) end, rot, function()
+      if bound[ped.guid] == mon.guid then bound[ped.guid] = nil end
+      refreshPedestals()
+    end)
+  end
+  local free = {}
   for _, p in ipairs(standPedestals(stand)) do
     local st = memoTable(p.obj)
     local mon, resting = pedestalMon(p.obj, st), restingOn(p.obj)
     if mon and resting ~= mon and not flying[mon.guid] then
-      arcTo(mon, p.obj.getPosition() + Vector(0, PEDESTAL_TOP + 0.02, 0), rot, refreshPedestals)
-    elseif not mon and not resting then
+      fly(mon, p.obj)
+    elseif not mon and not resting and not bound[p.obj.guid] then
       free[#free + 1] = p.obj
     end
   end
   local taken = {}
+  local function take(home)   -- a free pedestal: the one in slot `home` if that's free, else the first
+    local to = nil
+    for _, f in ipairs(free) do
+      if not to and not taken[f.guid] and home and slotIndex(stand, f) == home then to = f end
+    end
+    for _, f in ipairs(free) do
+      if not to and not taken[f.guid] then to = f end
+    end
+    if to then taken[to.guid] = true end
+    return to
+  end
   for _, seat in ipairs(spectatorSeats(stand)) do
     local mon = restingOn(seat)
     if mon then
-      local home, to = figureState(mon).home, nil
-      for _, f in ipairs(free) do
-        if not to and not taken[f.guid] and home and slotIndex(stand, f) == home then to = f end
-      end
-      for _, f in ipairs(free) do
-        if not to and not taken[f.guid] then to = f end
-      end
+      local to = take(memoTable(mon).home)
       if to then
-        taken[to.guid] = true
-        arcTo(mon, to.getPosition() + Vector(0, PEDESTAL_TOP + 0.02, 0), rot, refreshPedestals)
+        restoreCards(mon, to, stand)   -- its cards fly with it
+        fly(mon, to)
       end
+    end
+  end
+  for _, mon in ipairs(strayPokemon(stand)) do
+    local to = take(nil)
+    if to then
+      fly(mon, to)
+    else
+      arcTo(mon, stand.positionToWorld(Vector(STAND.length / 2 + 3, 3, -5)), rot)
     end
   end
 end
 
--- A Pokémon that went to the spectator stand with its cards, now back on a team pedestal: its cards fly back to
--- that pedestal's column, each to its own row.
+-- A benched Pokémon back on a team pedestal (put there, or flying there): the cards still in its pile by its seat
+-- fly to that pedestal's column, each to its own row (following the pedestal if it moves). TTS merges a pile into a
+-- deck as its cards settle on each other: they're taken out of it. A card a player has taken from the pile since
+-- stays where they put it.
 function restoreCards(mon, ped, stand)
-  local st = figureState(mon)
-  if type(st.cards) ~= "table" and not st.home then return end
-  local guids = type(st.cards) == "table" and st.cards or {}
-  st.cards, st.home = nil, nil
+  local st = memoTable(mon)
+  if type(st.cards) ~= "table" and not st.home and not st.seat then return end
+  local wanted, order = {}, type(st.cards) == "table" and st.cards or {}
+  for _, g in ipairs(order) do wanted[g] = true end
+  local seat = st.seat and getObjectFromGUID(st.seat)
+  local seats = seat and { seat } or spectatorSeats(stand)   -- (one benched by an older version: its side's seats)
+  st.cards, st.home, st.seat = nil, nil, nil
   mon.memo = JSON.encode(st)
-  local x, rot = stand.positionToLocal(ped.getPosition()).x, cardRotation(stand)
-  local dy, dz = slopeLift(0.15)
-  for _, g in ipairs(guids) do
+  local rot = cardRotation(stand)
+  local function home(c)
+    local kind = nil
+    for _, k in ipairs(CARD_KINDS) do
+      if c.hasTag(CATALOGS[k].tag) then kind = k end
+    end
+    if kind then
+      arcTo(c, function()
+        return stand.positionToWorld(seatLocal(stand.positionToLocal(ped.getPosition()).x, kind))
+      end, rot, function() seatSoon(c) end)
+    end
+  end
+  for _, g in ipairs(order) do
     local c = getObjectFromGUID(g)
-    if c and c.type == "Card" then
-      local kind
-      for _, k in ipairs(CARD_KINDS) do
-        if c.hasTag(CATALOGS[k].tag) then kind = k end
+    if c and c.type == "Card" and not c.held_by_color and inPile(c, seats) then home(c) end
+  end
+  for _, deck in ipairs(getAllObjects()) do
+    if deck.type == "Deck" and not deck.held_by_color and inPile(deck, seats) then
+      local inside = {}
+      for _, e in ipairs(deck.getObjects() or {}) do
+        if wanted[e.guid] then inside[#inside + 1] = e.guid end
       end
-      if kind then
-        arcTo(c, stand.positionToWorld(Vector(x, STAND.cards[kind].y + dy, STAND.cards[kind].z + dz)), rot)
-      end
+      if #inside > 0 then takeFromDeck(deck, inside, home) end
     end
   end
 end
 
--- A new map: both stands back to 9 with their whole teams.
+-- A new map: both stands back to 9 with their whole teams. A stand still sliding (a bench, or the last map change)
+-- does it as soon as the slide ends.
 function resetStands()
   for _, stand in ipairs(teamStands()) do
-    expandStand(stand, function() returnTeam(stand) end)
+    if sliding[stand.guid] then
+      pendingReset[stand.guid] = true
+    else
+      expandStand(stand, function() returnTeam(stand) end)
+    end
   end
 end
 
@@ -2875,6 +3115,8 @@ function onObjectDrop(color, obj)
     Wait.time(refreshPedestals, 0.5)
     Wait.time(refreshZones, 0.5)
     Wait.time(function() flagTaken(obj) end, 0.5)
+  elseif obj.type == "Card" then
+    seatSoon(obj, 0.4)   -- dropped in a stand's slot: set square into it
   end
 end
 
@@ -2915,4 +3157,269 @@ function hpEdited(player, value, id)
   pedestalUI[ped.guid] = nil   -- shows the result, or puts back the number if the entry wasn't one
   refreshPedestals()
   refreshZones()               -- a fainted Pokémon no longer holds a zone
+end
+
+----------------------------------------------------------------------------------------------------
+-- Paste list (in the Pokéball's panel, below the search): a pasted team list fills the player's stand: row i's
+-- Pokémon on pedestal i, its item, warrior skill and ability cards in column i (from the player's left). The sheet's
+-- TTS list cell gives one ("TTS Export", then "Pokémon | Item | Warrior Skill | Ability" a row, "-" for an empty
+-- slot); a copied range of the sheet (tab-separated, any column order) and a typed list work too: each name is looked
+-- up in the roster and the three card lists (they share no names), its column only breaking a tie. A line with no
+-- separator that isn't a Pokémon is a title and is skipped. The panel shows what it read, names it doesn't know in red.
+-- Spawn doesn't clear first: what's there stays, and new things may land on it. Clear takes away everything of the
+-- player's side: their Pokémon wherever they are, the cards on their stand and their half of the
+-- spectator stand (and cards spawned for them anywhere), and their stand goes back to 9 empty pedestals.
+----------------------------------------------------------------------------------------------------
+PASTE_FIELDS = { "dex", "items", "skills", "abilities" }   -- a row's columns: Pokémon | Item | Warrior Skill | Ability
+PASTE_INPUT_H = 110      -- the text box's height
+PASTE_ROW_H = 40         -- a preview row (the Pokémon, its cards below) with the gap after it
+PASTE_EXTRA = PASTE_INPUT_H + 4 + 34 + 4 + 8   -- what it adds to the Pokéball's panel with no rows: box, buttons
+-- (and a little spare: the layout squeezes every row a few pixels if it's exactly full, and TTS then cuts off a
+-- row's second line)
+PASTE_BAD = "#FF6B6B"    -- a name that's in none of the lists
+pastes = {}              -- [colour] = the rows that player's pasted text reads as
+dexShown = {}            -- [colour] = how many search results that player's Pokéball panel shows
+
+-- The paste list's height in player c's Pokéball panel: the box, the buttons and a row for each Pokémon read.
+function pasteHeight(c)
+  return PASTE_EXTRA + math.min(#((c and pastes[c]) or {}), #SLOTS[9]) * PASTE_ROW_H
+end
+
+-- Its part of the panel: the text box, a preview row for each Pokémon read, then Spawn and Clear at the bottom.
+-- The text box sits in a frame of its own: on its own in the layout, TTS sizes a text box to the text in it, so a
+-- long list grew the box and squeezed the buttons and rows below it. The buttons and rows have a minimum height,
+-- and a row's text may overflow its box (it never squeezes to one line).
+function pasteBody(c)
+  local parts = {
+    string.format('<Panel preferredHeight="%d" minHeight="%d" flexibleHeight="0">'
+      .. '<InputField id="pasteIn_%s" onValueChanged="pasteChanged" lineType="MultiLineNewline" width="100%%" height="100%%" '
+      .. 'fontSize="13" characterLimit="0" placeholder="Paste a team list..."/></Panel>', PASTE_INPUT_H, PASTE_INPUT_H, c),
+  }
+  for i = 1, #SLOTS[9] do
+    parts[#parts + 1] = string.format('<Text id="pasteRow_%s_%d" active="false" preferredHeight="%d" minHeight="%d" '
+      .. 'flexibleHeight="0" fontSize="13" color="#FFFFFF" alignment="UpperLeft" verticalOverflow="Overflow"> </Text>',
+      c, i, PASTE_ROW_H - 4, PASTE_ROW_H - 4)
+  end
+  parts[#parts + 1] = string.format('<HorizontalLayout preferredHeight="34" minHeight="34" flexibleHeight="0" spacing="6">'
+    .. '<Button id="pasteSpawn_%s" onClick="pasteSpawn" text="Spawn" fontSize="15" fontStyle="Bold" textColor="#FFFFFF" '
+    .. 'colors="#2E7D32|#3C9A41|#25652A|#2E7D32"/>'
+    .. '<Button id="pasteClear_%s" onClick="pasteClear" text="Clear" fontSize="15" fontStyle="Bold" textColor="#FFFFFF" '
+    .. 'colors="#8E2A20|#B0352A|#73211A|#8E2A20"/></HorizontalLayout>', c, c)
+  return table.concat(parts, "\n  ")
+end
+
+-- Pasted text is read with plain find/sub/byte only: TTS's Lua (MoonSharp) fails "pattern too complex" on Lua
+-- patterns over text this long (a whole team list from the sheet did).
+local function isSpace(b) return b == 32 or (b >= 9 and b <= 13) end
+
+local function trimmed(s)
+  local i, j = 1, #s
+  while i <= j and isSpace(s:byte(i)) do i = i + 1 end
+  while j >= i and isSpace(s:byte(j)) do j = j - 1 end
+  return s:sub(i, j)
+end
+
+-- One row's fields (a line split at "|" or tabs) -> { dex =, items =, skills =, abilities = (names as the lists spell
+-- them), bad = { { text =, pos = its column's kind } } }, or nil if the line is empty. Names only one list knows go
+-- first; a name more than one knows goes to its own column's list if that's free.
+function parseTeamRow(fields)
+  local row, bad, entries = {}, {}, {}
+  for i, f in ipairs(fields) do
+    local s = trimmed(f)
+    local key = norm(s)
+    if key ~= "" then   -- (an empty cell, or "-": nothing in that slot)
+      local hits = {}
+      for _, kind in ipairs(PASTE_FIELDS) do
+        local name = (catalog[kind].lookup or {})[key]
+        if name then hits[#hits + 1] = { kind = kind, name = name } end
+      end
+      entries[#entries + 1] = { text = s, pos = PASTE_FIELDS[i], hits = hits, done = false }
+    end
+  end
+  if #entries == 0 then return nil end
+  for pass = 1, 2 do
+    for _, e in ipairs(entries) do
+      if not e.done and (pass == 2 or #e.hits == 1) then
+        e.done = true
+        local pick = nil
+        for _, h in ipairs(e.hits) do
+          if not row[h.kind] and (not pick or h.kind == e.pos) then pick = h end
+        end
+        if pick then row[pick.kind] = pick.name else bad[#bad + 1] = { text = e.text, pos = e.pos } end
+      end
+    end
+  end
+  row.bad = bad
+  return row
+end
+
+-- A pasted list -> its rows, in order (only the first 9 fit a stand).
+function parseTeamList(text)
+  text = trimmed(table.concat(splitPlain(tostring(text or ""), "\r"), ""))   -- (Windows line ends: \r\n)
+  if #text >= 2 and text:sub(1, 1) == '"' and text:sub(-1) == '"' then
+    -- a cell copied from the sheet comes in quotes, its own quotes doubled
+    text = table.concat(splitPlain(text:sub(2, -2), '""'), '"')
+  end
+  local rows = {}
+  for _, line in ipairs(splitPlain(text, "\n")) do
+    local sep = (line:find("|", 1, true) and "|") or (line:find("\t", 1, true) and "\t") or nil
+    local row = parseTeamRow(sep and splitPlain(line, sep) or { line })
+    if row and not sep and not row.dex and #row.bad > 0 then row = nil end   -- a title ("TTS Export")
+    if row then rows[#rows + 1] = row end
+  end
+  return rows
+end
+
+-- A preview row: "3   Tyranitar" over its cards; names none of the lists know in red with a "?". TTS keeps a Text's
+-- value inside the panel's XML and parses it again whenever the UI is rebuilt, so the row must stay valid XML: TTS's
+-- own <textcolor> tag (Unity's <color=#...> broke every later rebuild), and no < > & from what was typed.
+function pasteRowText(i, row)
+  local function red(s)
+    return '<textcolor color="' .. PASTE_BAD .. '">' .. s:gsub("[<>&]", "") .. "?</textcolor>"
+  end
+  local head, cards = row.dex and ("<b>" .. row.dex .. "</b>") or nil, {}
+  for _, kind in ipairs(CARD_KINDS) do
+    if row[kind] then cards[#cards + 1] = row[kind] end
+  end
+  for _, b in ipairs(row.bad) do
+    if not head and b.pos == "dex" then head = red(b.text) else cards[#cards + 1] = red(b.text) end
+  end
+  return i .. "   " .. (head or "-") .. "\n       " .. (#cards > 0 and table.concat(cards, "  ·  ") or "-")
+end
+
+function showPaste(c)
+  local rows = pastes[c] or {}
+  local n = math.min(#rows, #SLOTS[9])
+  for i = 1, #SLOTS[9] do
+    local id = "pasteRow_" .. c .. "_" .. i
+    UI.setValue(id, i <= n and pasteRowText(i, rows[i]) or " ")   -- (a hidden row keeps nothing old in the XML)
+    UI.setAttribute(id, "active", i <= n and "true" or "false")
+  end
+  UI.setAttribute("dex_" .. c, "height", panelHeight("dex", dexShown[c] or 0, c))
+end
+
+function pasteChanged(player, value)
+  pastes[player.color] = parseTeamList(value)
+  showPaste(player.color)
+end
+
+-- The rows on a player's stand: back to 9 pedestals first (nobody sat out), then each row's Pokémon and cards in
+-- its slot, whatever is there already.
+function spawnTeam(color, rows)
+  local stand = standFor(color)
+  if not stand or sliding[stand.guid] or not rows or #rows == 0 then return false end
+  return expandStand(stand, function()
+    for i, x in ipairs(SLOTS[9]) do
+      local row = rows[i]
+      if row then
+        if row.dex then
+          spawnPokemon(row.dex, color, { spot = slotSpot(stand, x) + Vector(0, PEDESTAL_TOP, 0), stand = stand })
+        end
+        for _, kind in ipairs(CARD_KINDS) do
+          if row[kind] then
+            local c = STAND.cards[kind]
+            spawnCard(kind, row[kind], color, { spot = stand.positionToWorld(Vector(x, c.y, c.z)), stand = stand })
+          end
+        end
+      end
+    end
+  end)
+end
+
+function pasteSpawn(player)
+  spawnTeam(player.color, pastes[player.color])
+end
+
+-- Is this (a card or a stack of them) on a stand's card slope?
+local function onSlope(stand, o)
+  local lp = stand.positionToLocal(o.getPosition())
+  return math.abs(lp.x) <= STAND.length / 2 + 1 and lp.z < STAND.pedestal.z - 1.2 and lp.z > -STAND_DEPTH - 0.5
+    and lp.y > -0.5 and lp.y < STAND.pedestal.y + 1
+end
+
+-- Everything of a player's side off the table: their Pokémon (wherever they are, and any without an owner on their
+-- pedestals or spectator seats), the cards on their stand and their half of the spectator stand, and cards spawned
+-- for their side anywhere. Their stand goes back to 9 empty pedestals.
+function clearTeam(color)
+  local side, stand = SEAT_SIDE[color], standFor(color)
+  if not side or not stand or sliding[stand.guid] then return false end
+  local seats = spectatorSeats(stand)
+  local resting = {}
+  for _, p in ipairs(standPedestals(stand)) do
+    local m = restingOn(p.obj)
+    if m then resting[m.guid] = true end
+  end
+  for _, s in ipairs(seats) do
+    local m = restingOn(s)
+    if m then resting[m.guid] = true end
+  end
+  local function ours(owner) return owner ~= nil and SEAT_SIDE[owner] == side end
+  local function bySeat(o)
+    local p = o.getPosition()
+    for _, s in ipairs(seats) do
+      local spot = seatCardSpot(s, 0)
+      if near(p, spot, 1.2) and math.abs(p.y - spot.y) < 1.5 then return true end
+    end
+    return false
+  end
+  local gone = {}
+  for _, o in ipairs(getAllObjects()) do
+    if o.hasTag("Pokemon") then
+      local owner = memoTable(o).owner
+      if ours(owner) or (owner == nil and resting[o.guid]) then gone[#gone + 1] = o end
+    elseif o.type == "Card" or o.type == "Deck" then
+      if onSlope(stand, o) or bySeat(o) or (o.type == "Card" and ours(memoTable(o).owner)) then gone[#gone + 1] = o end
+    end
+  end
+  for _, o in ipairs(gone) do
+    flying[o.guid] = nil
+    o.destruct()
+  end
+  Wait.frames(function()   -- once they're gone (TTS removes them at the end of the frame)
+    expandStand(stand, function()
+      refreshPedestals()
+      refreshZones()
+    end)
+  end, 2)
+  return true
+end
+
+-- Clear: everything of the player's side goes, at once.
+function pasteClear(player)
+  clearTeam(player.color)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Card seats: a card in a stand's slot rests in one exact spot (seatLocal), square to the slope. A card moved there
+-- by the script (a flight or a slide: TTS lets it slip a little when it's unlocked again) or dropped there by a
+-- player is set into that spot once it's down, in the column and row it's nearest.
+----------------------------------------------------------------------------------------------------
+-- The stand, column and row a card lies in (its nearest), or nil.
+function cardSlot(card)
+  for _, stand in ipairs(teamStands()) do
+    if onSlope(stand, card) then
+      local lp = stand.positionToLocal(card.getPosition())
+      local x, kind = nil, nil
+      for _, sx in ipairs(SLOTS[standSlots(stand)]) do
+        if math.abs(sx - lp.x) < 1.6 then x = sx end
+      end
+      for _, k in ipairs(CARD_KINDS) do
+        if math.abs(STAND.cards[k].z - lp.z) < 1.2 then kind = k end
+      end
+      if x and kind then return stand, x, kind end
+    end
+  end
+  return nil
+end
+
+function seatCard(card)
+  if card == nil or card.type ~= "Card" or card.held_by_color or flying[card.guid] or card.getLock() then return end
+  local stand, x, kind = cardSlot(card)
+  if not stand or sliding[stand.guid] then return end
+  card.setRotation(cardRotation(stand))
+  card.setPosition(stand.positionToWorld(seatLocal(x, kind)))
+end
+
+function seatSoon(card, delay)
+  Wait.time(function() seatCard(card) end, delay or 0.5)
 end

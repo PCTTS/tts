@@ -581,7 +581,7 @@ def slots():
     ux, uy = -RUN / length, -(TOP_H - LOW_H) / length          # down the slope: (z, y) per unit
     first = 0.35 + CARD_ALONG / 2
     cards = {}
-    for i, kind in enumerate(("items", "skills", "abilities")):
+    for i, kind in enumerate(("items", "abilities", "skills")):   # top to bottom
         t = first + i * (CARD_ALONG + CARD_GAP)
         cards[kind] = {"z": round(-TOP_D + ux * t, 4), "y": round(TOP_H + uy * t + 0.03, 4)}
     return {"x": [round((i - (SLOTS - 1) / 2) * SLOT_W, 4) for i in range(SLOTS)],

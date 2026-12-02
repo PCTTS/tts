@@ -66,6 +66,7 @@ function stub(o)
   if not o.guid then guids = guids + 1; o.guid = string.format("g%05d", guids) end
   o.hasTag = o.hasTag or function(tag) for _, t in ipairs(o.tags or {}) do if t == tag then return true end end return false end
   o.getLock = o.getLock or function() return o.locked or false end
+  o.getName = o.getName or function() return o.nickname or "" end   -- every real TTS object has a name
   o.getStates = o.getStates or function() return nil end            -- every real TTS object has these
   o.getCustomObject = o.getCustomObject or function() return {} end
   o.getRotation = o.getRotation or function() return Vector(0, 0, 0) end
@@ -212,6 +213,22 @@ def main():
         check(len(panels) == 6 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
               and dock.get("height") == "228" and dock in list(hud),
               "White's six panels hang from the top of a dock the toolbar's height (so their top stays put)")
+        check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
+              "no paste tool or panel of its own")
+        dexp = next(e for e in root.iter() if e.get("id") == "dex_White")
+        kids = list(dexp)
+        ids_ = [k.get("id") or (k[0].get("id") if len(k) else None) or k.tag for k in kids]
+        rows = [e for e in dexp.iter("Text") if (e.get("id") or "").startswith("pasteRow_White_")]
+        box = next(e for e in dexp.iter() if e.get("id") == "pasteIn_White")
+        check(dexp.get("visibility") == "White" and box.get("lineType") == "MultiLineNewline"
+              and box.get("onValueChanged") == "pasteChanged" and box.get("characterLimit") == "0"
+              and ids_.index("dexIn_White") < ids_.index("dexRes_White_8") < ids_.index("pasteIn_White")
+              < ids_.index("pasteRow_White_1") < ids_.index("pasteRow_White_9") < ids_.index("pasteSpawn_White") == len(kids) - 2
+              and [b.get("onClick") for b in kids[-2]] == ["pasteSpawn", "pasteClear"]
+              and len(rows) == 9 and all(r.get("active") == "false" for r in rows)
+              and int(dexp.get("height")) == 86 + g.PASTE_EXTRA,
+              f"the Pokéball's panel (White's only): the search and its results, then the paste box, 9 hidden preview "
+              f"rows, and Spawn and Clear at the bottom ({ids_[:2]}…{ids_[-3:]})")
         lists = {k: next(e for e in root.iter() if e.get("id") == k + "List") for k in ("items", "skills")}
         counts = {k: len([b for b in v.iter("Button")]) for k, v in lists.items()}
         check(counts == {"items": 246, "skills": 67}, f"scrolling lists hold every item and warrior skill ({counts})")
@@ -225,6 +242,10 @@ def main():
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
     check(len(list(calls.assets.values())) == 6, "six toolbar icons registered")
+    order = re.findall(r'<Button id="tool_(\w+)"', xml)
+    check(order == ["dex", "items", "abilities", "skills", "status", "maps"]
+          and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
+          f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
     check(len(g.catalog.dex.list) == 704, "roster downloaded (704 names)")
     check(len(g.catalog["items"].list) == 246 and len(g.catalog.skills.list) == 67,
           "cards downloaded (246 items, 67 warrior skills)")
@@ -558,10 +579,18 @@ def main():
       tableObj.setScale = function(v) tableObj.scale = Vector(v[1], v[2], v[3]) end
       tableObj.getBounds = function() return { size = Vector(110.3, 1, 75.246 * tableObj.scale.z) } end
       Tables.getTableObject = function() return tableObj end
-      for _, st in ipairs({ southStand, northStand }) do   -- stands that can move
-        local pz = st.getPosition().z
+      for _, st in ipairs({ southStand, northStand }) do   -- stands that can move (their frame moves with them)
+        local pz, yaw = st.getPosition().z, st.getRotation().y
         st.getPosition = function() return Vector(0, 0.961, pz) end
         st.setPosition = function(v) pz = v[3] or v.z end
+        st.positionToWorld = function(v)
+          if yaw == 0 then return Vector(v.x, 0.961 + v.y, pz + v.z) end
+          return Vector(-v.x, 0.961 + v.y, pz - v.z)
+        end
+        st.positionToLocal = function(v)
+          if yaw == 0 then return Vector(v.x, v.y - 0.961, v.z - pz) end
+          return Vector(-v.x, v.y - 0.961, pz - v.z)
+        end
       end
       local function loose(name, pos, locked)
         local o = { tags = {}, pos = pos, locked = locked }
@@ -705,7 +734,7 @@ def main():
 
     # Avia: 5 flags and 16 floating platforms on their first tiles (picked before Greenleaf: Avia is deeper than the
     # play area and stretches the table; Greenleaf puts it back for the stand checks further on)
-    lua.execute('for _, o in ipairs(objects) do if o.hasTag("ArenaPiece") then o.destroyed = true end end')
+    lua.execute('for _, o in ipairs(objects) do if o.hasTag("ArenaPiece") or o.hasTag("Pokemon") then o.destroyed = true end end')
     n = len(calls.spawned)
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Avia"))
@@ -1025,7 +1054,10 @@ def main():
     check(card is not None and card.data.Name == "CardCustom" and card.data.Nickname == "Sitrus Berry"
           and "/cards/items/sitrus-berry-" in entry.FaceURL and "cards/back-items-v" in entry.BackURL
           and card.data.CardID == int(next(iter(deck.keys()))) * 100, "clicking it spawns the Sitrus Berry card")
-    lift_z = 0.15 * __import__("math").sin(__import__("math").radians(16.492))
+    # a card in a slot rests 0.015 below its row's line and 0.048 down the slope (CARD_SEAT, measured in TTS)
+    _a = __import__("math").radians(16.492)
+    lift_y = -0.015 * __import__("math").cos(_a) - 0.048 * __import__("math").sin(_a)
+    lift_z = -0.015 * __import__("math").sin(_a) + 0.048 * __import__("math").cos(_a)
     check(abs(card.position.x - (-18.8)) < 0.01 and abs(card.position.z - (-26.4 - 4.5856 - lift_z)) < 0.01
           and card.rotation.y == 270 and abs(card.rotation.z - 16.492) < 0.01 and card.data.SidewaysCard
           and (card.data.Transform.scaleX, card.data.Transform.scaleZ) == (1.5, 1.5),
@@ -1044,14 +1076,14 @@ def main():
     g.searchPick(player, "-1", "skillsRes_White_1")
     sk = calls.spawned[n + 2]
     check(sk.data.Nickname == "Belief" and sk.data.Tags[1] == "WarriorSkill"
-          and abs(sk.position.x - (-18.8)) < 0.01 and abs(sk.position.z - (-26.4 - 6.9252 - lift_z)) < 0.01,
-          "the warrior skill card goes in the first skill slot (below the item)")
+          and abs(sk.position.x - (-18.8)) < 0.01 and abs(sk.position.z - (-26.4 - 9.2648 - lift_z)) < 0.01,
+          "the warrior skill card goes in the first skill slot (the bottom row)")
     g.searchChanged(player, "levitate", "abilitiesIn_White")
     g.searchPick(player, "-1", "abilitiesRes_White_1")
     ab = calls.spawned[n + 3]
     check(ab.data.Nickname == "Levitate" and ab.data.Tags[1] == "Ability" and "/cards/abilities/levitate-" in next(iter(ab.data.CustomDeck.values())).FaceURL
-          and abs(ab.position.z - (-26.4 - 9.2648 - lift_z)) < 0.01,
-          "the ability card goes in the first ability slot (the bottom row)")
+          and abs(ab.position.z - (-26.4 - 6.9252 - lift_z)) < 0.01,
+          "the ability card goes in the first ability slot (the middle row, below the item)")
     n = n + 1
     g.searchPick(player, "-1", "itemsRes_White_1")
     check(len(calls.spawned) == n + 2, "a stale click on the other panel's rows does nothing")
@@ -1063,9 +1095,42 @@ def main():
           "a far-side seat (Green) uses the far stand, starting from its own left")
     snaps = g.standSnapPoints(6)
     first = snaps[1].position
-    check(len(snaps) == 18 and len(g.standSnapPoints(9)) == 27 and abs(first[2] - (2.2198 + 0.55 * 0.9589)) < 0.01
-          and abs(first[1] - (-17.625)) < 1e-9 and abs(g.standSnapPoints(9)[1].position[1] - (-18.8)) < 1e-9 and snaps[1].rotation_snap,
-          "card snap points per stand: 3 rows of 6 (or 9), lifted off the slope, snapping rotation")
+    check(len(snaps) == 18 and len(g.standSnapPoints(9)) == 27 and abs(first[2] - (2.2198 + lift_y)) < 1e-6
+          and abs(first[3] - (-4.5856 - lift_z)) < 1e-6
+          and abs(first[1] - (-17.625)) < 1e-9 and abs(g.standSnapPoints(9)[1].position[1] - (-18.8)) < 1e-9
+          and not snaps[1].rotation_snap and snaps[1].rotation is None,
+          "card snap points per stand: 3 rows of 6 (or 9), plain (no orientation), at the spot a card rests in")
+    lua.execute(r"""
+      local old = {}
+      for i = 1, 27 do old[i] = { position = { 0, 3, -5 }, rotation = { 0, 270, 16.5 }, rotation_snap = true } end
+      southStand.snaps = old
+      setupStand(southStand)
+      dropped = stub({ type = "Card", tags = { "WarriorSkill" } })
+      dropped.pos = southStand.positionToWorld(Vector(SLOTS[standSlots(southStand)][2] + 0.6, STAND.cards.skills.y + 0.5, STAND.cards.skills.z + 0.4))
+      dropped.rot = Vector(0, 0, 0)
+      dropped.getPosition = function() return dropped.pos end
+      dropped.setPosition = function(v) dropped.pos = Vector(v[1] or v.x, v[2] or v.y, v[3] or v.z) end
+      dropped.getRotation = function() return dropped.rot end
+      onObjectDrop("White", dropped)
+      onBoardCard = stub({ type = "Card", tags = { "Item" } })
+      onBoardCard.pos = Vector(3, 1.5, -4)
+      onBoardCard.getPosition = function() return onBoardCard.pos end
+      onBoardCard.setPosition = function(v) onBoardCard.pos = Vector(v[1] or v.x, v[2] or v.y, v[3] or v.z) end
+      onObjectDrop("White", onBoardCard)
+    """)
+    sn = g.southStand.snaps
+    n_ = int(json.loads(g.southStand.memo or "{}").get("slots", 6))
+    xs_ = {6: [-17.625, -10.575, -3.525, 3.525, 10.575, 17.625], 9: [-18.8, -14.1, -9.4, -4.7, 0, 4.7, 9.4, 14.1, 18.8]}[n_]
+    check(len(sn) == n_ * 3 and all(not s.rotation_snap and s.rotation is None for s in sn.values())
+          and abs(sn[2].position[2] - (1.5272 + lift_y)) < 1e-6,
+          "setting up a stand wipes its snap points (older ones snapped rotation and sat above the cards) and lays plain ones")
+    dl = g.southStand.positionToLocal(g.dropped.pos)
+    check(abs(dl.x - xs_[1]) < 1e-6 and abs(dl.y - (0.8345 + lift_y)) < 1e-6 and abs(dl.z - (-9.2648 - lift_z)) < 1e-6
+          and g.dropped.rot.y == 270 and abs(g.dropped.rot.z - 16.492) < 1e-3
+          and g.onBoardCard.pos.x == 3 and g.onBoardCard.pos.z == -4,
+          "a card dropped a little off a slot is set square into its resting spot (where spawned cards lie); one dropped "
+          "on the board is left alone")
+    lua.execute("dropped.destroyed = true; onBoardCard.destroyed = true")
     g.spawnPokemon("Gengar", "Grey")
     check(abs(calls.spawned[n + 5].position.x - (-35)) < 0.01, "a spectator's Pokemon appears in the left strip")
 
@@ -1133,8 +1198,8 @@ def main():
     assets = {a.name: a.url for a in peds[1].assets.values()}
     check(bench is not None and bench.get("onClick") == "Global/benchClicked" and bench.get("position") == "120 -4 -280"
           and bench.get("rotation") == "-90 0 0" and bench.get("tooltip") is None
-          and assets.get("bench", "").endswith("ui/icons/spectate-v3.png") and "phantom" not in assets
-          and not any(e.get("image") == "phantom" for e in root.iter("Image")),
+          and assets.get("bench", "").endswith("ui/icons/spectate-v3.png") and not any(k.startswith("ph_") for k in assets)
+          and not any((e.get("image") or "").startswith("ph_") for e in root.iter("Image")),
           "while the stand holds 9, a bench button stands beside the sign, facing its player; no phantom while Gengar stands on it")
 
     def hp():
@@ -1153,10 +1218,10 @@ def main():
 
     lua.execute("hpFig.pos = Vector(0, 3.3, 0); refreshPedestals()")   # deployed on the board
     ids, panels, root = ui(1)
-    ph = [e for e in root.iter("Image") if e.get("image") == "phantom"]
+    ph = [e for e in root.iter("Image") if e.get("image") == "ph_gengar"]
     assets = {a.name: a.url for a in peds[1].assets.values()}
     check(len(ph) == 1 and ph[0].get("rotation") == "-90 0 0" and ph[0].get("position") == "0 0 -138"
-          and ph[0].get("raycastTarget") == "false" and assets.get("phantom", "").endswith("figures/gengar.webp")
+          and ph[0].get("raycastTarget") == "false" and assets.get("ph_gengar", "").endswith("figures/gengar.webp")
           and panels[0].get("active") == "true" and ids[f"hpIn_{p1}_F"].get("text") == "0"
           and json.loads(peds[1].memo)["mon"] == "abc123",
           "taken to the board, Gengar leaves a see-through phantom of its picture on its pedestal, and the sign keeps its HP")
@@ -1167,7 +1232,7 @@ def main():
     lua.execute("hpFig.pos = south[3].getPosition() + Vector(0, 0.25, 0); refreshPedestals()")   # onto pedestal 3
     check(ui(3)[1][0].get("active") == "true" and json.loads(peds[3].memo)["mon"] == "abc123"
           and "mon" not in json.loads(peds[1].memo) and ui(1)[1][0].get("active") == "false"
-          and not any(e.get("image") == "phantom" for e in ui(1)[2].iter("Image")),
+          and not any((e.get("image") or "").startswith("ph_") for e in ui(1)[2].iter("Image")),
           "put on another pedestal, that one takes it over (its sign shows the HP); the first is empty again")
     lua.execute("hpFig.pos = south[1].getPosition() + Vector(0, 0.25, 0); refreshPedestals()")
     lua.execute("other = mon('Abra', 'abra01', nil); hpFig.pos = Vector(0, 3.3, 0); refreshPedestals()")
@@ -1211,6 +1276,18 @@ def main():
           and json.loads(g.south[1].memo).get("benched") and "mon" not in json.loads(g.south[1].memo)
           and g.gen.locked is False and not g.flying["gen001"] and f"bench_{p1}" not in (peds[1].uiXml or ""),
           "the bench button flies Gengar to the near half's first spectator seat (the player's end); its pedestal is sat out")
+    lua.execute(r"""
+      north = {}
+      for _, p in ipairs(standPedestals(northStand)) do north[#north + 1] = p.obj end
+      farMon = mon("Onix", "onix77", north[1])
+      farMon.rot = Vector(0, 180, 0)   -- turned to its player, like everything on the far stand
+      refreshPedestals()
+      benchClicked(nil, nil, "bench_" .. north[1].guid)
+    """)
+    fp = g.farMon.pos
+    check(g.gen.rot.y == 0 and g.farMon.rot.y == 0 and fp.z > 0 and abs(fp.x - 37.1) < 1e-6,
+          "benched Pokemon of both players look at the board (yaw 0: a standee looks to its art's left, -x), "
+          "not the far player's away from it")
     lua.execute('benchClicked(nil, nil, "bench_" .. south[2].guid)')   # an empty pedestal is just sat out
     check(json.loads(g.south[2].memo).get("benched") and len(list(g.pedsOf(g.southStand).values())) == 9,
           "an empty pedestal can be sat out too; with 2 out the stand still holds 9")
@@ -1239,12 +1316,256 @@ def main():
           and "home" not in json.loads(g.gen.memo),
           "picking a map: the stand goes back to 9 just as it was: Abra (and its card) slides back to slot 3, the sat-out "
           "pedestals reappear in slots 1, 2 and 4, and Gengar flies home to slot 1")
-    lift_y, lift_z = 0.15 * __import__("math").cos(__import__("math").radians(16.492)), 0.15 * __import__("math").sin(__import__("math").radians(16.492))
+    # (lift_y, lift_z: a slot's resting spot, from the spawning checks above)
     gi, gs = g.genItem.pos, g.genSkill.pos
     check(abs(gi.x - (-18.8)) < 1e-6 and abs(gi.z - (-26.4 - 4.5856 - lift_z)) < 0.01 and abs(gi.y - (0.961 + 2.2198 + lift_y)) < 0.01
-          and abs(gs.x - (-18.8)) < 1e-6 and abs(gs.z - (-26.4 - 6.9252 - lift_z)) < 0.01 and g.genItem.rot.y == 270
+          and abs(gs.x - (-18.8)) < 1e-6 and abs(gs.z - (-26.4 - 9.2648 - lift_z)) < 0.01 and g.genItem.rot.y == 270
           and "cards" not in json.loads(g.gen.memo),
           "and its cards fly back with it, each to its own row in its old column")
+
+    # paste list: the sheet's TTS list cell (copied, it comes in quotes), a copied range of the sheet (tabs, the
+    # sheet's column order) or a typed list; names however they're written; unknown ones in red. Spawn fills the
+    # stand's slots in order (over whatever is there); Clear, clicked twice, takes the side's Pokemon and cards away.
+    lua.execute(r"""
+      for _, o in ipairs(objects) do if o.hasTag("Pokemon") or o.type == "Card" then o.destroyed = true end end
+      pasteText = '"TTS Export\nAurorus | Weather Stone | - | Snow Warning\nIron Bundle | Dumbell | Mighty Blow | Quark Drive\n'
+        .. 'tyranitar | TYRANITARITE | bustle | sand-stream\nPikachuu | Dumbel | - | Levitate\n"'
+      pasted = parseTeamList(pasteText)
+      ranged = parseTeamList("Mighty Blow\tDumbell\tQuark Drive\tIron Bundle\n\tWeather Stone\tSnow Warning\tAurorus\n")
+      typed = parseTeamList("My Friday team\r\nCharizard\r\n\r\n")
+    """)
+    rows = from_lua(g.pasted)
+    check(len(rows) == 4 and rows[0] == {"dex": "Aurorus", "items": "Weather Stone", "abilities": "Snow Warning", "bad": {}}
+          and rows[1] == {"dex": "Iron Bundle", "items": "Dumbell", "skills": "Mighty Blow", "abilities": "Quark Drive", "bad": {}}
+          and rows[2] == {"dex": "Tyranitar", "items": "Tyranitarite", "skills": "Bustle", "abilities": "Sand Stream", "bad": {}},
+          f"the sheet's list cell reads as its rows: the title and the quotes skipped, '-' an empty slot, names in any case ({rows[:3]})")
+    check(rows[3].get("abilities") == "Levitate" and "dex" not in rows[3]
+          and rows[3]["bad"] == [{"text": "Pikachuu", "pos": "dex"}, {"text": "Dumbel", "pos": "items"}],
+          f"names in none of the lists are kept as unknown, with their column ({rows[3]})")
+    rows = from_lua(g.ranged)
+    check(rows == [{"dex": "Iron Bundle", "items": "Dumbell", "skills": "Mighty Blow", "abilities": "Quark Drive", "bad": {}},
+                   {"dex": "Aurorus", "items": "Weather Stone", "abilities": "Snow Warning", "bad": {}}],
+          "a range copied from the sheet (tabs; Skill, Item, Ability, Pokemon) reads the same: each name finds its own list")
+    check(from_lua(g.typed) == [{"dex": "Charizard", "bad": {}}], "a typed list: one Pokemon a line, a title line skipped")
+    crlf = from_lua(g.parseTeamList('  "TTS Export\r\nAurorus | ""Weather Stone"" | - | Snow Warning\r\n"  '))
+    check(crlf == [{"dex": "Aurorus", "items": "Weather Stone", "abilities": "Snow Warning", "bad": {}}],
+          f"Windows line ends, spaces round the copied cell and its doubled quotes are all handled ({crlf})")
+    reader = src[src.index("local function isSpace(b)"):src.index("-- A preview row:")]
+    reader = reader[:reader.index("function parseTeamRow")] + reader[reader.index("function parseTeamList"):]
+    check(not re.search(r"g?match\(|gsub\(|:find\([^)]*\)(?<!true\))", reader),
+          "the pasted text is read with plain find/sub/byte only (TTS: 'pattern too complex' on a whole list)")
+
+    g.searchChanged(player, "", "dexIn_White")   # nothing searched: no result rows
+    g.pasteChanged(player, g.pasteText)
+    v = calls["values"]
+    check(v["pasteRow_White_1"] == "1   <b>Aurorus</b>\n       Weather Stone  ·  Snow Warning"
+          and v["pasteRow_White_4"] == ('4   <textcolor color="#FF6B6B">Pikachuu?</textcolor>\n'
+                                         '       Levitate  ·  <textcolor color="#FF6B6B">Dumbel?</textcolor>')
+          and calls.attrs["pasteRow_White_4.active"] == "true" and calls.attrs["pasteRow_White_5.active"] == "false"
+          and calls.attrs["dex_White.height"] == 86 + g.PASTE_EXTRA + 4 * 40,
+          "the panel shows the 4 rows it read (each Pokemon over its cards, unknown names in red) and grows to fit them")
+    g.searchChanged(player, "char", "dexIn_White")
+    hits = len([i for i in range(1, 9) if calls.attrs[f"dexRes_White_{i}.active"] == "true"])
+    check(hits > 0 and calls.attrs["dex_White.height"] == 86 + hits * 32 + g.PASTE_EXTRA + 4 * 40,
+          f"searching as well: the panel holds the results ({hits}) and the paste list together")
+    g.searchChanged(player, "", "dexIn_White")
+    rows_xml = "".join(f"<Text>{v[f'pasteRow_White_{i}']}</Text>" for i in range(1, 10))
+    ET.fromstring("<root>" + rows_xml + "</root>")   # TTS re-parses a Text's value as XML on every UI rebuild
+    g.pasteChanged(player, "Absol | <Leftovers> & Co")
+    check(v["pasteRow_White_1"] == '1   <b>Absol</b>\n       <textcolor color="#FF6B6B">Leftovers  Co?</textcolor>'
+          and all(v[f"pasteRow_White_{i}"] == " " for i in range(2, 10)),
+          "the rows stay valid XML (TTS's <textcolor>, no < > & from the typed text), and a shorter list blanks the rest")
+    g.pasteChanged(player, g.pasteText)
+
+    def spawned_since(n):
+        return [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
+    n = len(calls.spawned)
+    g.pasteSpawn(player)
+    new = spawned_since(n)
+    mons = [(x.data.Nickname, round(x.position.x, 3), round(x.position.y, 3), round(x.position.z, 3), json.loads(x.data.Memo)["owner"])
+            for x in new if x.data.Tags[1] == "Pokemon"]
+    cards = {(x.data.Nickname, round(x.position.x, 3), round(x.position.z - (-26.4 - lift_z), 4), json.loads(x.data.Memo)["owner"])
+             for x in new if x.data.Name == "CardCustom"}
+    top = round(0.961 + 2.6 + 0.25 + 0.5, 3)
+    check(mons == [("Aurorus", -18.8, top, -28.0, "White"), ("Iron Bundle", -14.1, top, -28.0, "White"),
+                   ("Tyranitar", -9.4, top, -28.0, "White")],
+          f"Spawn puts each row's Pokemon on its own pedestal, in order from the player's left ({mons})")
+    check(cards == {("Weather Stone", -18.8, -4.5856, "White"), ("Snow Warning", -18.8, -6.9252, "White"),
+                    ("Dumbell", -14.1, -4.5856, "White"), ("Mighty Blow", -14.1, -9.2648, "White"), ("Quark Drive", -14.1, -6.9252, "White"),
+                    ("Tyranitarite", -9.4, -4.5856, "White"), ("Bustle", -9.4, -9.2648, "White"), ("Sand Stream", -9.4, -6.9252, "White"),
+                    ("Levitate", -4.7, -6.9252, "White")},
+          f"and its cards in that column, each in its row (row 4's Levitate too, though its Pokemon is unknown) ({sorted(cards)})")
+    n = len(calls.spawned)
+    g.pasteSpawn(player)
+    check(len(calls.spawned) == n + 12, "Spawn again without Clear: the same again, on top of what's there")
+    n = len(calls.spawned)
+    g.pasteChanged(green, "Charizard | Sitrus Berry")
+    g.pasteSpawn(green)
+    far = spawned_since(n)
+    check([(x.data.Nickname, round(x.position.x, 3), round(x.position.z, 3)) for x in far]
+          == [("Charizard", 18.8, 28.0), ("Sitrus Berry", 18.8, round(26.4 + 4.5856 + lift_z, 3))],
+          "a far-side player's list fills the far stand, from that player's left")
+
+    lua.execute(r"""
+      loose = mon("Abra", "abra77", standPedestals(southStand)[5].obj)   -- no owner, on a near pedestal
+      redMon = mon("Onix", "onix01", nil)                                  -- Red's (the near side too), on the board
+      redMon.memo = JSON.encode({ pokemon = "Onix", owner = "Red" })
+      blueMon = mon("Absol", "absol1", nil)                                -- Blue's (the far side), on the board
+      blueMon.memo = JSON.encode({ pokemon = "Absol", owner = "Blue" })
+      pileCard = stub({ type = "Card", tags = { "Item" } })               -- a benched Pokemon's card by its seat
+      pileCard.pos = seatCardSpot(spectatorSeats(southStand)[2], 1)
+      pileCard.getPosition = function() return pileCard.pos end
+      pileCard.getName = function() return "Leftovers" end
+      function census()
+        local m, c = {}, {}
+        for _, o in ipairs(getAllObjects()) do
+          if o.hasTag("Pokemon") then m[#m + 1] = o.getName() elseif o.type == "Card" then c[#c + 1] = o.getName() end
+        end
+        table.sort(m); table.sort(c)
+        return { mons = m, cards = c }
+      end
+      before = census()
+    """)
+    g.pasteClear(player)
+    after = from_lua(g.census())
+    check(after == {"mons": ["Absol", "Charizard"], "cards": ["Sitrus Berry"]}
+          and len(from_lua(g.before)["mons"]) > 2
+          and len(list(g.pedsOf(g.southStand).values())) == 9
+          and not any(json.loads(p.obj.memo or "{}").get("mon") or json.loads(p.obj.memo or "{}").get("benched")
+                      for p in g.standPedestals(g.southStand).values()),
+          f"one click on Clear clears the near side: White's and Red's Pokemon, the ownerless one on its pedestal, its cards "
+          f"(and the one by its spectator seat); the far side's stay; 9 empty pedestals ({after})")
+
+    # map changes mid-slide (the user's reports): the third sit-out starts the stand sliding to 6, and while it slides
+    # a deeper map is picked (the table stretches, the stands move). Pokemon on the board are frozen before the board
+    # goes; the stand's reset waits for its slide and then runs; pedestals end exactly in their slots at the stand's
+    # new place; everyone flies home, benched ones with the cards still in their piles (a skill given away stays);
+    # a Pokemon of no pedestal goes to its side's first free one. Phantoms of different Pokemon have different names.
+    g.refreshMaps("White")
+    lua.execute(r"""
+      for _, o in ipairs(objects) do
+        if o.hasTag and (o.hasTag("Pokemon") or o.type == "Card" or o.hasTag("ArenaPiece")) then o.destroyed = true end
+      end
+      realFrames, realTime = Wait.frames, Wait.time
+      queue, timers = {}, {}
+      function pump(n) for _ = 1, n do local q = queue; queue = {}; for _, f in ipairs(q) do f() end end end
+      function pumpAll() local k = 0 while #queue > 0 and k < 5000 do pump(1) k = k + 1 end end
+      south = {}
+      for _, p in ipairs(standPedestals(southStand)) do south[#south + 1] = p.obj end
+      gengar, abra, onix = mon("Gengar", "gen900", south[1]), mon("Golem", "abr900", south[2]), mon("Steelix", "onx900", south[3])
+      function cardAt(tag, row, x)
+        local c = stub({ type = "Card", tags = { tag } })
+        c.pos = southStand.positionToWorld(Vector(x, STAND.cards[row].y, STAND.cards[row].z))
+        c.getPosition = function() return c.pos end
+        c.setPosition = function(v) c.pos = Vector(v[1] or v.x, v[2] or v.y, v[3] or v.z) end
+        return c
+      end
+      gItem, gSkill = cardAt("Item", "items", SLOTS[9][1]), cardAt("WarriorSkill", "skills", SLOTS[9][1])
+      aItem, aAbility = cardAt("Item", "items", SLOTS[9][2]), cardAt("Ability", "abilities", SLOTS[9][2])
+      -- TTS merges a pile of cards into a deck as they settle: a deck stand-in that gives its cards back (the last one
+      -- as its remainder, the deck gone)
+      function makeDeck(cards, pos)
+        local d = stub({ type = "Deck", tags = {} })
+        d.pos, d.inner = pos, {}
+        for _, c in ipairs(cards) do d.inner[#d.inner + 1] = { guid = c.guid, tags = c.tags }; c.destroyed = true end
+        d.getPosition = function() return d.pos end
+        d.getObjects = function() local out = {} for i, e in ipairs(d.inner) do out[i] = { guid = e.guid } end return out end
+        local function card(e, at)
+          local c = stub({ type = "Card", tags = e.tags, guid = e.guid })
+          c.pos = at
+          c.getPosition = function() return c.pos end
+          c.setPosition = function(v) c.pos = Vector(v[1] or v.x, v[2] or v.y, v[3] or v.z) end
+          return c
+        end
+        d.takeObject = function(t)
+          local idx = nil
+          for i, e in ipairs(d.inner) do if e.guid == t.guid then idx = i end end
+          local c = card(table.remove(d.inner, idx), Vector(t.position[1], t.position[2], t.position[3]))
+          if #d.inner == 1 then d.remainder = card(d.inner[1], d.pos); d.inner = {}; d.destroyed = true end
+          if t.callback_function then t.callback_function(c) end
+          return c
+        end
+        return d
+      end
+      refreshPedestals()
+      benchClicked(nil, nil, "bench_" .. south[1].guid)   -- Gengar and its two cards to the spectator stand
+      benchClicked(nil, nil, "bench_" .. south[2].guid)   -- Golem and its item and ability
+      aItemGuid, aAbilityGuid = aItem.guid, aAbility.guid
+      golemDeck = makeDeck({ aItem, aAbility }, seatCardSpot(getObjectFromGUID(JSON.decode(abra.memo).seat), 0))
+      gSkill.pos = Vector(0, 1.5, 0)                      -- a player gives Gengar's skill to someone on the board
+      onix.pos = Vector(5, 1.4, -5)                       -- Steelix deployed (its pedestal keeps it)
+      abra.pos = abra.pos                                 -- (Golem stays on its seat)
+      stray = mon("Absol", "abs900", nil); stray.pos = Vector(-5, 1.4, -8)
+      stray.memo = JSON.encode({ pokemon = "Absol", owner = "White" })   -- White's, but no pedestal's
+      farStray = mon("Charizard", "eev900", nil); farStray.pos = Vector(8, 1.4, 6)   -- nobody's, on the far half
+      refreshPedestals()
+      phantomNames = {}
+      for _, p in ipairs(standPedestals(southStand)) do
+        for _, a in ipairs(p.obj.assets or {}) do if a.name:sub(1, 3) == "ph_" then phantomNames[#phantomNames + 1] = a.name end end
+      end
+      Wait.frames = function(f) queue[#queue + 1] = f end   -- from here, frames and timers run when pumped
+      Wait.time = function(f) timers[#timers + 1] = f end
+      benchClicked(nil, nil, "bench_" .. south[4].guid)   -- the third sat out: the stand starts sliding to 6
+      pump(20)
+      midSlide = sliding[southStand.guid] == true
+    """)
+    check(g.midSlide and sorted(from_lua(g.phantomNames)) == ["ph_steelix"],
+          "(set-up: Steelix's pedestal shows its phantom under Steelix's own name; the stand is mid-slide)")
+    g.mapPick(player, "-1", row("Nixtorm"))
+    froze = all(o.locked and g.frozen[o.guid] for o in (g.onix, g.stray)) and g.pendingReset[g.southStand.guid]
+    lua.execute("pumpAll(); for _, f in ipairs(timers) do f() end; timers = {}")
+    stand_z = 58.4775 / 2 + 0.4095
+    peds = list(g.standPedestals(g.southStand).values())
+    local_ = [g.southStand.positionToLocal(p.obj.getPosition()) for p in peds]
+    check(froze, "picking a map freezes the Pokemon on the board where they are (the board goes), and a stand still "
+                 "sliding is reset once its slide ends")
+    check(abs(g.southStand.getPosition().z + stand_z) < 1e-6 and json.loads(g.southStand.memo)["slots"] == 9 and len(peds) == 9
+          and all(abs(l.x - x) < 1e-6 and abs(l.y - 2.6) < 1e-6 and abs(l.z + 1.6) < 1e-6 for l, x in zip(local_, [-18.8, -14.1, -9.4, -4.7, 0, 4.7, 9.4, 14.1, 18.8]))
+          and not g.sliding[g.southStand.guid] and not any(json.loads(p.obj.memo or "{}").get("benched") for p in peds),
+          "the stand that was sliding when the map changed ends with its 9 pedestals exactly in their slots where the "
+          "stand now is (no zigzag), nobody sat out")
+
+    def on(mon, i):
+        q, t = mon.getPosition(), peds[i - 1].obj.getPosition()
+        return abs(q.x - t.x) < 1e-6 and abs(q.z - t.z) < 1e-6 and abs(q.y - (t.y + 0.27)) < 1e-6
+    check(on(g.gengar, 1) and on(g.abra, 2) and on(g.onix, 3) and on(g.stray, 4)
+          and not any(o.locked for o in (g.gengar, g.abra, g.onix, g.stray, g.farStray)) and not list(g.frozen.keys()),
+          "everyone flies home and is let go: the benched to the slots they left, Steelix from the board to its own pedestal, "
+          "White's Absol (no pedestal) to the first free one")
+    gi = g.southStand.positionToLocal(g.gItem.getPosition())
+    ai = g.southStand.positionToLocal(g.getObjectFromGUID(g.aItemGuid).getPosition())
+    ab = g.southStand.positionToLocal(g.getObjectFromGUID(g.aAbilityGuid).getPosition())
+    lift_y_, lift_z_ = lift_y, lift_z
+    check(abs(gi.x + 18.8) < 1e-6 and abs(gi.y - (2.2198 + lift_y_)) < 1e-3 and abs(gi.z - (-4.5856 - lift_z_)) < 1e-3
+          and abs(ai.x + 14.1) < 1e-6 and abs(ai.y - (2.2198 + lift_y_)) < 1e-3
+          and abs(ab.x + 14.1) < 1e-6 and abs(ab.y - (1.5272 + lift_y_)) < 1e-3 and abs(ab.z - (-6.9252 - lift_z_)) < 1e-3
+          and g.golemDeck.destroyed and g.gSkill.pos.x == 0 and g.gSkill.pos.z == 0
+          and not any(k in json.loads(g.gengar.memo) for k in ("cards", "home", "seat")),
+          "benched Pokemon's cards fly home with them to their columns, where the stand now is, also out of a pile "
+          "TTS merged into a deck; the skill a player gave away stays where they put it")
+    np_ = g.standPedestals(g.northStand)[1].obj.getPosition()
+    fq = g.farStray.getPosition()
+    check(abs(fq.x - np_.x) < 1e-6 and abs(fq.z - np_.z) < 1e-6,
+          "a Pokemon of nobody's on the far half goes to the far stand's first free pedestal")
+    lua.execute("Wait.frames, Wait.time = realFrames, realTime")
+    g.mapPick(player, "-1", row("Greenleaf"))   # (16 tiles: the stands back where they were)
+    lua.execute(r"""
+      for _, o in ipairs(objects) do if o.hasTag and (o.hasTag("Pokemon") or o.type == "Card") then o.destroyed = true end end
+      refreshPedestals()
+      local s = standPedestals(southStand)
+      a1, a2 = mon("Gengar", "gen901", nil), mon("Golem", "abr901", nil)
+      s[1].obj.memo = JSON.encode({ mon = "gen901" }); s[2].obj.memo = JSON.encode({ mon = "abr901" })
+      refreshPedestals()
+      names = {}
+      for i = 1, 2 do for _, a in ipairs(s[i].obj.assets or {}) do if a.name ~= "bench" then names[i] = a.name .. "=" .. a.url end end end
+      xmlImg = {}
+      for i = 1, 2 do xmlImg[i] = (s[i].obj.uiXml or ""):match('image="(ph_[^"]+)"') end
+    """)
+    nm, xi = from_lua(g.names), from_lua(g.xmlImg)
+    check(nm[0].startswith("ph_gengar=") and nm[0].endswith("figures/gengar.webp") and nm[1].startswith("ph_golem=")
+          and xi == ["ph_gengar", "ph_golem"],
+          f"two Pokemon off their pedestals: each phantom has its own picture name, so they can't show each other ({xi})")
+    lua.execute("for _, o in ipairs(objects) do if o.hasTag and o.hasTag('Pokemon') then o.destroyed = true end end; refreshPedestals()")
 
     # Pokemon on the old model with its own sign go back to the plain standee
     lua.execute(r"""
