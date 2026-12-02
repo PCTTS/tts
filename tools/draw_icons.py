@@ -225,8 +225,28 @@ def hidden_eye(d):
         d.ellipse([x * K - r, y * K - r, x * K + r, y * K + r], fill=255)
 
 
+def turn_round(d):
+    """Turn the map round: two arrows chasing each other round a circle (half a turn each)."""
+    r, w, sweep = 42, STROKE, 128                           # each arc's angle; the rest is the gap to the other's head
+    for start in (25, 205):                                 # maths angles (y up), counter-clockwise
+        pts = []
+        for k in range(0, sweep + 1, 4):
+            a = math.radians(start + k)
+            pts.append((64 + r * math.cos(a), 64 - r * math.sin(a)))
+        d.line([v * K for q in pts for v in q], fill=255, width=round(w * K), joint="curve")
+        rr = w * K / 2
+        d.ellipse([pts[0][0] * K - rr, pts[0][1] * K - rr, pts[0][0] * K + rr, pts[0][1] * K + rr], fill=255)   # round tail
+        a = math.radians(start + sweep)
+        ex, ey = 64 + r * math.cos(a), 64 - r * math.sin(a)                      # the arc's end
+        tx, ty = -math.sin(a), -math.cos(a)                                       # counter-clockwise tangent (screen)
+        nx, ny = math.cos(a), -math.sin(a)                                        # outward
+        tip = (ex + tx * 24, ey + ty * 24)
+        b1, b2 = (ex + nx * 18 - tx * 3, ey + ny * 18 - ty * 3), (ex - nx * 18 - tx * 3, ey - ny * 18 - ty * 3)
+        d.polygon(P(*[v for q in (tip, b1, b2) for v in q]), fill=255)
+
+
 SHAPES = {"pokeball": pokeball, "map": folded_map, "status": swirl, "item": potion, "skill": swords, "ability": sparkle,
-          "hide": hidden_eye,
+          "hide": hidden_eye, "flip": turn_round,
           "die": die, "updown": updown, "turnccw": turn, "turncw": lambda d: turn(d, False), "doors": doors,
           "fling": fling, "spectate": spectate,
           **{f"glide-{a}": glide(a) for a in ("ne", "nw", "se", "sw")}}

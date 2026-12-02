@@ -36,7 +36,7 @@ BASE_URL = "https://pctts.github.io/tts/"
 ICONS = {
   pokeball = "ui/icons/pokeball-v3.png", map = "ui/icons/map-v3.png", status = "ui/icons/status-v3.png",
   item = "ui/icons/item-v3.png", skill = "ui/icons/skill-v3.png", ability = "ui/icons/ability-v3.png",
-  hide = "ui/icons/hide-v3.png",
+  hide = "ui/icons/hide-v3.png", flip = "ui/icons/flip-v3.png",
 }
 PIECE_ICONS = { die = "ui/icons/die-v3.png", updown = "ui/icons/updown-v3.png",   -- buttons on arena pieces
   turnccw = "ui/icons/turnccw-v3.png", turncw = "ui/icons/turncw-v3.png", doors = "ui/icons/doors-v3.png",
@@ -54,6 +54,7 @@ TOOLS = {
   { kind = "status", icon = "status" },       -- Give a status
   { kind = "maps", icon = "map" },            -- Choose the map
   { kind = "hide", icon = "hide", action = "toggleHidden" },   -- Hidden zones for blind deployment (no panel)
+  { kind = "flip", icon = "flip", action = "flipBoard" },      -- Turn the map round: the players swap sides (no panel)
 }
 -- The toolbar and its panels sit in a frame covering the top two-thirds of the screen, the toolbar at the frame's
 -- middle: a third of the way down the screen at any resolution. A panel's top stays level with the toolbar's.
@@ -575,7 +576,7 @@ function spawnPokemon(name, color, at)
   local data = {
     Transform = { posX = 0, posY = 0, posZ = 0, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 },
     Nickname = name,
-    Tags = { "Pokemon" },
+    Tags = { "Pokemon", HIDDEN.only },   -- (the second: what a hidden zone over the board hides)
     Memo = JSON.encode({ pokemon = name, hp = maxHp(name), maxHp = maxHp(name), owner = teamColor(color) }),
     -- the standee: the art on a round base whose arrow points the way the Pokémon faces (the art's left);
     -- a tint (statuses) recolours all of it
@@ -663,14 +664,19 @@ end
 
 -- Put an arena on the table: the old board and its pieces go, the new board comes with its snap points and
 -- pieces, and the table gets the arena's image. (entry and base: a preview from local files, tools only.)
-function loadArena(name, entry, base)
+-- flip: the board comes turned half round with its pieces, so player 1's side is the far one (flipBoard).
+function loadArena(name, entry, base, flip)
   local a = entry or arenas[name]
   if not a then return false end
   base = base or BASE_URL
+  local old = currentBoard()
+  local same = old ~= nil and boardArena(old) == name   -- the same map again (turned round): the hidden zones still fit
   for _, o in ipairs(getAllObjects()) do
     if o.hasTag("Board3D") or o.hasTag("ArenaPiece") then o.destruct() end
   end
-  for _, z in ipairs(hiddenZones()) do z.destruct() end   -- (they were laid out for the old board)
+  if not same then
+    for _, z in ipairs(hiddenZones()) do z.destruct() end   -- (they were laid out for the old board)
+  end
   local snaps = {}
   for i, p in ipairs(a.snaps) do
     snaps[i] = { position = { p[1], p[2], p[3] }, rotation = { 0, 0, 0 }, rotation_snap = false }
@@ -684,13 +690,13 @@ function loadArena(name, entry, base)
         ColliderURL = base .. a.mesh, Convex = false, MaterialIndex = 3, TypeIndex = 0, CastShadows = true,
         CustomShader = BOARD_SHADER },
     },
-    position = spot, rotation = { 0, 0, 0 },
+    position = spot, rotation = { 0, flip and 180 or 0, 0 },   -- (its snap points are its own: they turn with it)
     callback_function = function(board)
       board.setSnapPoints(snaps)
       board.interactable = false
     end,
   })
-  for _, p in ipairs(a.pieces or {}) do spawnArenaPiece(p, spot, base) end
+  for _, p in ipairs(a.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
   if a.table and a.table ~= "" then setBackdrop(base .. a.table, base, tableLayout(a.depth)) end
   setTableDepth(a.depth)
   setTurnTrack(a.turns)
@@ -812,7 +818,8 @@ end
 -- One arena piece from the index (pos: in the board's frame; origin: where the board sits), locked.
 -- Flags start neutral, portals in their starting pair's colour, bridges dropped (closed); pieceSetup gives
 -- them their buttons and menus.
-function spawnArenaPiece(p, origin, base)
+function spawnArenaPiece(p, origin, base, flip)
+  local k = flip and -1 or 1   -- on a board turned half round: its place and everything it remembers from there
   local data = {
     Name = "Custom_Model", Nickname = p.name, Description = p.desc or "", Tags = { p.kind, "ArenaPiece" },
     Locked = not p.free, ColorDiffuse = { r = 1, g = 1, b = 1 }, Memo = "",   -- free pieces (trees, gifts): players move them
@@ -821,7 +828,7 @@ function spawnArenaPiece(p, origin, base)
       ColliderURL = base .. p.collider, Convex = p.convex, MaterialIndex = p.material, TypeIndex = 0,
       CastShadows = true },
   }
-  local pos = origin + Vector(p.pos[1], p.pos[2], p.pos[3])
+  local pos = origin + Vector(k * p.pos[1], p.pos[2], k * p.pos[3])
   if p.kind == "Flag" then
     data.ColorDiffuse, data.Description = NEUTRAL, FLAG_DESC
   elseif p.kind == "Portal" then
@@ -829,22 +836,28 @@ function spawnArenaPiece(p, origin, base)
   elseif p.kind == "Zone" then
     data.ColorDiffuse, data.Memo = NEUTRAL, JSON.encode({ tiles = p.tiles or 2, tile = p.tile or BOARD_TILE })
   elseif p.kind == "Bridge" and (p.sx or p.sz) then   -- a grass half starts closed, inside its hedge
-    data.Memo = JSON.encode({ up = false, x = pos.x, y = pos.y, z = pos.z, sx = p.sx or 0, sz = p.sz or 0,
+    data.Memo = JSON.encode({ up = false, x = pos.x, y = pos.y, z = pos.z, sx = k * (p.sx or 0), sz = k * (p.sz or 0),
       tiles = p.tiles or 1, tile = p.tile or BOARD_TILE, group = p.group, lead = p.lead, hy = p.hy })
-    pos = Vector(pos.x + (p.sx or 0), pos.y, pos.z + (p.sz or 0))
+    pos = Vector(pos.x + k * (p.sx or 0), pos.y, pos.z + k * (p.sz or 0))
   elseif p.kind == "Bridge" then   -- rope bridges start dropped, hanging below the islands
     data.Memo = JSON.encode({ up = false, y = pos.y, tiles = p.tiles or 1, tile = p.tile or BOARD_TILE })
     pos = Vector(pos.x, pos.y - BRIDGE_DROP, pos.z)
   elseif p.kind == "Flower" then   -- its spots: "dx,dy,dz;..." from its tile top to theirs
     local targets = {}
     for _, s in ipairs(splitPlain(p.targets or "", ";")) do
-      if s ~= "" then targets[#targets + 1] = numbers(s) end
+      if s ~= "" then
+        local t = numbers(s)
+        targets[#targets + 1] = { k * (t[1] or 0), t[2] or 0, k * (t[3] or 0) }
+      end
     end
     data.Memo = JSON.encode({ targets = targets, tile = p.tile or BOARD_TILE })
   elseif p.kind == "Platform" then   -- starts on its first tile; its route: "dx,dy,dz;..." from there to the others
     local route = {}
     for _, s in ipairs(splitPlain(p.route or "", ";")) do
-      if s ~= "" then route[#route + 1] = numbers(s) end
+      if s ~= "" then
+        local t = numbers(s)
+        route[#route + 1] = { k * (t[1] or 0), t[2] or 0, k * (t[3] or 0) }
+      end
     end
     data.Memo = JSON.encode({ route = route, at = 1, x = pos.x, y = pos.y, z = pos.z, tile = p.tile or BOARD_TILE,
       arms = p.arms })
@@ -860,33 +873,53 @@ function spawnArenaPiece(p, origin, base)
     data.Memo = JSON.encode({ gear = p.gear or 0, size = p.size or 4, turn = p.turn or "ccw", tile = p.tile or BOARD_TILE })
   elseif p.kind == "Door" then   -- blockers start closed, filling their tile; the memo keeps that spot
     data.Memo = JSON.encode({ door = p.door, open = false, x = pos.x, y = pos.y, z = pos.z,
-      sx = p.sx or 0, sy = p.sy or 0, sz = p.sz or 0 })
+      sx = k * (p.sx or 0), sy = p.sy or 0, sz = k * (p.sz or 0) })
   end
-  return spawnObjectData({ data = data, position = pos, rotation = { 0, p.yaw, 0 },
+  return spawnObjectData({ data = data, position = pos, rotation = { 0, ((p.yaw or 0) + (flip and 180 or 0)) % 360, 0 },
     callback_function = function(obj) pieceSetup(obj) end })
 end
 
 ----------------------------------------------------------------------------------------------------
 -- Hidden zones for blind deployment (the toolbar's crossed-out eye): a click puts up the clicking player's own
 -- zones, in their seat colour, and another takes them down. They are TTS's ordinary hidden zones (what's inside is
--- hidden from everyone but that colour), laid out from the table as it is: the strip the player's team stand is on,
--- their half of the spectator stand and the table between the two, their spawn tiles, and the table beside the
--- board that leads to spawn tiles on a side edge, so a Pokémon carried from the stand to any of them is never seen.
--- Over the board and the spectator stand a zone starts just above the surface, so those stay in view (as does the
--- turn track); the team stand itself is hidden with what's on it.
+-- hidden from everyone but that colour), laid out from the table as it is (the user's design):
+--   their half of the board: the board is split in two where the spawn tiles are, straight across its middle if
+--     that keeps each player's spawn tiles on their own side, else corner to corner (Pugilis: the near player's are
+--     on the near and right edges), followed tile by tile with a box a row. A tile the line runs through the middle
+--     of is nobody's. Where a half reaches the board's left or right edge it goes one tile further out over the
+--     table (the user's wish), and the stand's zone lines up with it. These zones hide Pokémon only, so the board's flags and other pieces stay in view: TTS lets
+--     a tagged zone act only on objects with one of its tags, and they carry the tag every Pokémon is spawned with
+--     for this (not "Pokemon" itself: the script would take the zones for Pokémon);
+--   their team stand, as wide as the board, with all that's on it (the stand too);
+--   their three seats on the spectator stand with the card piles beside them, from just above its top, so the
+--     stand and its turn track stay in view; flush with the stand's outer edge and its end.
 ----------------------------------------------------------------------------------------------------
-HIDDEN = { mark = "BlindZone ",   -- a zone's memo: this and its side (a tag would do it harm: TTS lets a tagged
-                                  -- zone act only on objects with the same tag)
+HIDDEN = { mark = "BlindZone ",   -- a zone's memo: this and its side
+  only = "Hideable",  -- the tag of the zones over the board, and of every Pokémon
   top = 10,        -- how high the zones reach (world y): over a Pokémon held above the spectator stand
   floor = 0.9,     -- a zone on the table starts just under its surface (0.96)
-  lift = 0.03,     -- a zone over tiles starts this far above them
   seatLift = 0.015, -- and one over the spectator stand this far above its top: clear of the stand (0.004 still caught
                     -- it, 0.01 doesn't) yet into a single card lying on it (0.027 thick; missed from 0.03 up)
-  margin = 0.6,    -- round the stands
-  lane = 7.0 }     -- the width of table beside the board that leads to spawn tiles on a side edge
+  margin = 0.6 }   -- round the stands
 SIDE_PLAYER = { south = "1", north = "2" }   -- whose spawn tiles a side's are: the near player is player 1
 
--- The boxes of a side's hidden zones, each { x0, x1, y0, z0, z1 } (up to HIDDEN.top).
+-- How the board is split between the two sides: tilt 0 = straight across its middle, 1 = corner to corner with the
+-- near side's half at the bottom right, -1 = at the bottom left. The first that has every spawn tile on its own
+-- player's side (0 if none does).
+function boardSplit(a)
+  local near, far = (a.spawns or {})[SIDE_PLAYER.south] or {}, (a.spawns or {})[SIDE_PLAYER.north] or {}
+  local W, D = a.width or PLAY_DEPTH, a.depth or PLAY_DEPTH
+  for _, tilt in ipairs({ 0, 1, -1 }) do
+    local clean = true
+    for _, p in ipairs(near) do clean = clean and (tilt * p[1] / W - p[3] / D > 0.01) end
+    for _, p in ipairs(far) do clean = clean and (tilt * p[1] / W - p[3] / D < -0.01) end
+    if clean then return tilt end
+  end
+  return 0
+end
+
+-- The boxes of a side's hidden zones, each { x0, x1, y0, z0, z1, tag (if it only hides what has that tag) }, up to
+-- HIDDEN.top.
 function hiddenBoxes(side)
   local s = side == "south" and -1 or 1   -- the side's direction along z
   local board, stand = currentBoard(), nil
@@ -897,54 +930,57 @@ function hiddenBoxes(side)
   if not (stand and a) then return {} end
   local M, T = HIDDEN.margin, BOARD_TILE
   local bp, sb = board.getPosition(), stand.getBounds()
-  local edge, half = (a.depth or PLAY_DEPTH) / 2, (a.width or PLAY_DEPTH) / 2   -- the board's edges from its middle
-  local out = math.abs(sb.center.z) + sb.size.z / 2 + M                         -- past the stand's outer edge
+  local W, D = a.width or PLAY_DEPTH, a.depth or PLAY_DEPTH
   local boxes = {}
-  -- d: how far toward this player from the board's middle (the far half is negative)
-  local function box(x0, x1, y0, d0, d1)
-    local z0, z1 = bp.z + s * d0, bp.z + s * d1
-    boxes[#boxes + 1] = { math.min(x0, x1), math.max(x0, x1), y0, math.min(z0, z1), math.max(z0, z1) }
-  end
-  local x0, x1 = sb.center.x - sb.size.x / 2 - M, sb.center.x + sb.size.x / 2 + M   -- the stand's strip
 
-  -- their half of the spectator stand (from the seats outward: the turn track stays in view), and the table from
-  -- there to their team stand
+  -- their half of the board, a box for each run of rows that take the same tiles; a row that reaches the board's
+  -- left or right edge goes a tile further out (not into the spectator stand)
+  local tilt, cols, rows = boardSplit(a), math.floor(W / T + 0.5), math.floor(D / T + 0.5)
   local spect = spectatorStand()
   local pb = spect and spect.getBounds()
-  if pb then
-    local px0, px1 = pb.center.x - pb.size.x / 2, pb.center.x + pb.size.x / 2 + M
-    local deep = pb.size.z / 2
-    box(pb.center.x - 1.5, px1, pb.center.y + pb.size.y / 2 + HIDDEN.seatLift, 0, deep)
-    box(math.min(bp.x + half, px0 - M), px1, HIDDEN.floor, deep + 0.1, edge)   -- (touching the stand's end would catch it)
-    x1 = math.max(x1, px1)
+  local far = W / 2 + T
+  if pb and pb.center.x - pb.size.x / 2 - bp.x > W / 2 then far = math.min(far, pb.center.x - pb.size.x / 2 - bp.x - 0.1) end
+  local lo, hi = 0, 0   -- how far left and right the half's boxes reach (from the board's middle)
+  local run = nil   -- { first tile's x0, last tile's x1, z0, z1 } of the rows gathered so far
+  local function flush()
+    if run then boxes[#boxes + 1] = { bp.x + run[1], bp.x + run[2], HIDDEN.floor, bp.z + run[3], bp.z + run[4], HIDDEN.only } end
+    run = nil
   end
-
-  -- their spawn tiles: a row on their own edge, a column on a side edge (with the lane of table beside it, as far
-  -- as the spectator stand), any others each on its own
-  local near, sides = nil, {}
-  for _, p in ipairs((a.spawns or {})[SIDE_PLAYER[side]] or {}) do
-    local x, y, d = bp.x + p[1], bp.y + p[2] + HIDDEN.lift, s * p[3]
-    if d > edge - T then
-      near = near or { x, x, y }
-      near[1], near[2], near[3] = math.min(near[1], x), math.max(near[2], x), math.min(near[3], y)
-    elseif math.abs(p[1]) > half - T then
-      local k = p[1] < 0 and -1 or 1
-      local g = sides[k] or { d, d, y }
-      g[1], g[2], g[3] = math.min(g[1], d), math.max(g[2], d), math.min(g[3], y)
-      sides[k] = g
+  for r = 0, rows - 1 do
+    local z = (rows / 2 - r - 0.5) * T
+    local x0, x1 = nil, nil
+    for c = 0, cols - 1 do
+      local x = (c + 0.5 - cols / 2) * T
+      if s * (z / D - tilt * x / W) > 0.01 then   -- this side's tile
+        x0, x1 = x0 or (x - T / 2), x + T / 2
+      end
+    end
+    if x0 and x0 < -W / 2 + 0.001 then x0 = -W / 2 - T end
+    if x1 and x1 > W / 2 - 0.001 then x1 = far end
+    if x0 then lo, hi = math.min(lo, x0), math.max(hi, x1) end
+    if run and x0 and math.abs(run[1] - x0) < 0.001 and math.abs(run[2] - x1) < 0.001 then
+      run[3] = z - T / 2
     else
-      box(x - T / 2, x + T / 2, y, d - T / 2, d + T / 2)
+      flush()
+      if x0 then run = { x0, x1, z - T / 2, z + T / 2 } end
     end
   end
-  if near then box(near[1] - T / 2, near[2] + T / 2, near[3], edge - T, edge) end
-  for k, g in pairs(sides) do
-    local inner, outer = bp.x + k * half, bp.x + k * (half + HIDDEN.lane)
-    if pb and k > 0 then outer = math.min(outer, pb.center.x - pb.size.x / 2 - 0.1) end
-    box(inner - k * T, inner, g[3], g[1] - T / 2, g[2] + T / 2)
-    box(inner, outer, HIDDEN.floor, g[1] - T / 2, edge)
-    x0, x1 = math.min(x0, outer), math.max(x1, outer)
+  flush()
+
+  -- their team stand: from the board's edge to past the stand, as wide as the board (or the stand, if wider) and
+  -- out to where their half of the board reaches
+  local wide = math.max(W / 2, sb.size.x / 2 + M)
+  local out = math.abs(sb.center.z) + sb.size.z / 2 + M
+  local z0, z1 = bp.z + s * D / 2, s * out
+  boxes[#boxes + 1] = { math.min(sb.center.x - wide, bp.x + lo), math.max(sb.center.x + wide, bp.x + hi), HIDDEN.floor,
+    math.min(z0, z1), math.max(z0, z1) }
+
+  -- their seats on the spectator stand and the card piles beside them (the turn track stays in view)
+  if pb then
+    local e = pb.center.z + s * pb.size.z / 2
+    boxes[#boxes + 1] = { pb.center.x - 1.5, pb.center.x + pb.size.x / 2, pb.center.y + pb.size.y / 2 + HIDDEN.seatLift,   -- (flush with the stand's outer edge)
+      math.min(pb.center.z, e), math.max(pb.center.z, e) }
   end
-  box(x0, x1, HIDDEN.floor, edge, out)
   return boxes
 end
 
@@ -975,6 +1011,7 @@ function toggleHidden(color)
       scale = { b[2] - b[1], HIDDEN.top - b[3], b[5] - b[4] } })
     zone.setValue(color)
     zone.memo = HIDDEN.mark .. side
+    if b[6] then zone.addTag(b[6]) end
   end
   return true
 end
@@ -1256,6 +1293,26 @@ function mapPick(player, _, id)
       if openPanel[other] == "maps" then refreshMaps(other) end
     end
   end, 5)
+end
+
+-- Is the board on the table turned half round (player 1's side the far one)?
+function boardFlipped(board)
+  board = board or currentBoard()
+  return board ~= nil and math.abs(board.getRotation().y - 180) < 1
+end
+
+-- The toolbar's turn-round button: the map on the table comes back turned half round (or the usual way round again),
+-- so the two players swap being player 1 and player 2 without changing seats. Like a map pick, it's a fresh board:
+-- its pieces start over and everyone goes home to their stand. Hidden zones stay up.
+function flipBoard()
+  local board = currentBoard()
+  local name = board and boardArena(board)
+  if not (name and arenas[name]) then return false end
+  local flip = not boardFlipped(board)
+  freezeBoardPokemon()
+  if not loadArena(name, nil, nil, flip) then return false end
+  resetStands()
+  return true
 end
 
 ----------------------------------------------------------------------------------------------------
