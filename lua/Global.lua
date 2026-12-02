@@ -18,8 +18,9 @@ arena's last turn in gold) and its Poké Ball token.
   * Swirl:    pick a status, then pick up a Pokémon to give it that status (it's tinted in the status's
               type colour). One main status at a time; Confused and Flinched can stack on top.
               "Clear status" returns a Pokémon to normal.
-  * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then click a tile (or a
-              Pokémon). Tinted squares in the type's colour; a tile with both a weather and a terrain is striped.
+  * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then left-click a Pokémon
+              (round its tile; it isn't picked up), or point at any tile and ping it (Tab). Tinted squares in the
+              type's colour; a tile with both a weather and a terrain is striped.
   * Map:      pick which arena goes on the table (3D boards from arenas/index.json, with snap points and pieces).
 Flags take the colour of the last Pokémon put down on their tile (left-click one to make it neutral); capture zones
 take the colour of the player with more Pokémon in them.
@@ -347,7 +348,6 @@ function onLoad(saved)
         pieceSetup(obj)
       end
     end
-    refreshCatcher()     -- (nobody is setting weather after a load: the board's clear button goes)
     pedestalUI = {}      -- the pedestals' saved UI may have replaced ours
     refreshPedestals()
   end, 2)
@@ -361,6 +361,12 @@ PROTECTED_TAGS = { "Stand", "Flag", "Portal", "Bridge", "Zone", "Bell", "BellSta
   "Fountain", "Statue", "Gear", "Door", "Flower", "Pedestal", "SpectatorStand", "Platform", "Rulebook" }
 
 function onPlayerAction(player, action, targets)
+  if action == Player.Action.PickUp and player and weatherArmed[player.color] and targets and #targets == 1
+    and targets[1].hasTag("Pokemon") then
+    -- with a weather picked, a left-click on a Pokémon sets it round the Pokémon's tile instead of picking it up
+    weatherAt(player.color, targets[1].getPosition())
+    return false
+  end
   if action == Player.Action.Select or action == Player.Action.PickUp then
     -- a left-click on a (locked) flag arrives as a selection (or a pick-up): it makes the flag neutral instead
     local obj = targets and #targets == 1 and targets[1]
@@ -730,7 +736,6 @@ function loadArena(name, entry, base, flip)
     callback_function = function(board)
       board.setSnapPoints(snaps)
       board.interactable = false
-      refreshCatcher()   -- (for a player setting weather as the map changes)
     end,
   })
   for _, p in ipairs(b.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
@@ -1272,7 +1277,6 @@ local function show(c, kind)
   if kind ~= "weather" and weatherArmed[c] then   -- and the weather panel: the weather being set
     weatherArmed[c] = nil
     refreshWeather(c)
-    refreshCatcher()
   end
 end
 
@@ -3470,8 +3474,8 @@ end
 -- with the board when another map is picked. The arena's tiles come from the index ("grid": tools/build_arena_index.py).
 --
 -- Weather and terrain: a tile holds one of each (the rules), each a tint in its type's colour; a tile with both is
--- striped in the two. Set by hand from the toolbar's weather panel: pick one and how far it reaches, then click a
--- tile (or a Pokémon: its tile). It spreads tile to tile through the sides, at most one level up or down a step,
+-- striped in the two. Set by hand from the toolbar's weather panel: pick one and how far it reaches, then left-click
+-- a Pokémon (its tile) or ping any tile. It spreads tile to tile through the sides, at most one level up or down a step,
 -- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
 -- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
 --
@@ -3504,7 +3508,7 @@ SPREAD_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }   -- a tile's neighb
 OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weather and terrain tints
   attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
-LEFT_CLICK = "-1"   -- what a UI button's onClick gets as its value for the left mouse button ("-2" right, "-3" middle)
+LEFT_CLICK = "-1"   -- what a UI element's onClick gets as its value for the left mouse button ("-2" right, "-3" middle)
 ATTACK_BUTTON = { x = 0.3, z = 0.34, y = 0.16, size = 34, icon = 28,   -- on the back of the base, either side of the art
   off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
 
@@ -3808,9 +3812,10 @@ function attackClicked(_, button, id)
 end
 
 ----------------------------------------------------------------------------------------------------
--- The weather panel: pick a weather or terrain (or a clear) and how far it reaches, then click the board. While a
--- player has one picked, one clear button lies over the whole board for them (the board itself can't be clicked);
--- the tile is the one under their pointer, or under the Pokémon they point at.
+-- The weather panel: pick a weather or terrain (or a clear) and how far it reaches. While a player has one picked,
+-- a left-click on a Pokémon sets it round that Pokémon's tile instead of picking it up (onPlayerAction), and a ping
+-- (Tab, pointing at any tile) sets it round that tile (onPlayerPing). Nothing lies over the board to take clicks: any
+-- UI element there, however clear, stops the scroll wheel zooming the camera for as long as it is up.
 ----------------------------------------------------------------------------------------------------
 function weatherRowColors(def, isArmed)
   return statusRowColors(def.color, isArmed)
@@ -3827,40 +3832,11 @@ function refreshWeather(c)
   end
 end
 
--- The clear button over the board that takes the clicks, for the players who have a weather picked (none: no button).
--- It is silent (audioVolume 0): TTS's defaults give every Button a click sound that plays for any mouse button, and
--- the right and middle ones are the camera's. It has to be a Button: a Panel with a click handler is silent too, but
--- swallows the scroll wheel, so the camera can't zoom over the board.
-function refreshCatcher()
-  local board = currentBoard()
-  if not board then return end
-  local who = {}
-  for _, col in ipairs(COLORS) do
-    if weatherArmed[col] then who[#who + 1] = col end
-  end
-  local grid = #who > 0 and boardGrid(board) or nil
-  if not grid then
-    if (board.UI.getXml() or "") ~= "" then board.UI.setXml("") end
-    return
-  end
-  local top = 0
-  for r = 1, grid.rows do
-    for c = 1, grid.cols do
-      local t = tileOf(grid, c, r)
-      if t and t.top > top then top = t.top end
-    end
-  end
-  board.UI.setXml(string.format('<Button id="boardCatch" visibility="%s" position="0 0 %d" width="%d" height="%d" audioVolume="0" '
-    .. 'onClick="Global/boardClicked" colors="#FFFFFF01|#FFFFFF01|#FFFFFF01|#FFFFFF01"/>', table.concat(who, "|"),
-    math.floor(-(top + 0.3) * 100), math.floor(grid.cols * grid.tile * 100), math.floor(grid.rows * grid.tile * 100)))
-end
-
 function weatherPick(player, _, id)
   local c = player.color
   local key = id:match("^weatherRes_%a+_(%a+)$")
   weatherArmed[c] = (weatherArmed[c] ~= key) and key or nil
   refreshWeather(c)
-  refreshCatcher()
 end
 
 function weatherRangePick(player, _, id)
@@ -3884,12 +3860,9 @@ function weatherAt(color, pos)
   return setOverlay(board, grid, key, c, r, weatherRange[color] or WEATHER_RANGE)
 end
 
-function boardClicked(player, button)
-  if button ~= LEFT_CLICK then return end   -- (the right and middle buttons turn and move the camera)
-  local ok, pos = pcall(function()
-    local over = player.getHoverObject()
-    if over and over.hasTag("Pokemon") then return over.getPosition() end   -- its tile, wherever on it the pointer is
-    return player.getPointerPosition()
-  end)
-  if ok and pos then weatherAt(player.color, pos) end
+-- A ping while the player has a weather picked: round the tile they point at (a pinged Pokémon's own tile).
+function onPlayerPing(player, position, object)
+  if not (player and weatherArmed[player.color]) then return end
+  if object and object.hasTag and object.hasTag("Pokemon") then position = object.getPosition() end
+  if position then weatherAt(player.color, position) end
 end

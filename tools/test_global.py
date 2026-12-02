@@ -1902,34 +1902,31 @@ def main():
           and wp.get("visibility") == "White" and any(b.get("onClick") == "weatherClearAll" for b in wp.iter("Button")),
           "the weather panel: four weathers, four terrains, a clear for each, the range (0 to 4) and Clear the board")
     g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
-    catch = ET.fromstring(g.ob.uiXml)
-    check(g.weatherArmed["White"] == "rain" and catch.get("visibility") == "White" and catch.get("onClick") == "Global/boardClicked"
-          and catch.tag == "Button" and catch.get("audioVolume") == "0"
-          and catch.get("width") == str(int(16 * og.tile * 100)) and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"],
-          "picking Rain puts one clear, silent button over the whole board, for that player only (a Button, so the "
-          "scroll wheel still zooms; no click sound, which would play for the camera's mouse buttons too); the range "
+    check(g.weatherArmed["White"] == "rain" and not g.ob.uiXml and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"]
+          and "boardC" not in src,
+          "picking Rain puts nothing over the board (any UI there would stop the scroll wheel zooming); the range "
           "starts at 2")
     lua.execute(r"""
-      clicker = { color = "White", getHoverObject = function() return nil end, getPointerPosition = function() return spot(4, 7) end }
-      boardClicked(clicker, "-2"); boardClicked(clicker, "-3")   -- the right and middle buttons: nothing
-      otherButtons = ob.memo or ""
-      boardClicked(clicker, "-1")
+      clicker = { color = "White" }
+      onPlayerPing({ color = "Red" }, spot(4, 7), nil)   -- a ping from a player with nothing picked: nothing
+      otherPing = ob.memo or ""
+      onPlayerPing(clicker, spot(4, 7), nil)
       wetMemo, wetLines = JSON.decode(ob.memo), ob.lines
     """)
     wet = g.wetMemo.weather
     line = g.wetLines[1]
-    check(g.otherButtons == "", "only a left click sets it: the right and middle buttons (the camera's) do nothing")
+    check(g.otherPing == "", "a ping sets nothing for a player who has no weather picked")
     check(len(wet) == 256 and wet.count("r") == len(g.near2) == len(g.wetLines) and wet[(7 - 1) * 16 + 4 - 1] == "r"
           and wet[(7 - 1) * 16 + 5 - 1] == "." and set(g.wetMemo.terrain) == {"."}
           and abs(line.thickness - (og.tile - 0.08)) < 1e-6 and line.square is True
           and [round(v, 3) for v in line.color.values()] == [round(0x2F / 255, 3), round(0x9B / 255, 3), round(0xFE / 255, 3), 0.6]
           and abs(line.points[1][2] - line.points[2][2]) < 1e-9 and abs(line.points[2][1] - line.points[1][1] - line.thickness) < 1e-6,
-          f"a click on a tile sets rain on the tiles within 2 of it ({wet.count('r')}), kept in the board's memo and drawn "
+          f"with Rain picked, a ping on a tile sets rain on the tiles within 2 of it ({wet.count('r')}), kept in the board's memo and drawn "
           f"as flat see-through squares in Water's colour on the tile tops")
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_grassy")
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
-      boardClicked(clicker, "-1")
+      onPlayerPing(clicker, spot(4, 7), nil)
       bothMemo, bothLines = JSON.decode(ob.memo), #ob.lines
       stripeColors = {}
       for _, l in ipairs(ob.lines) do
@@ -1942,33 +1939,37 @@ def main():
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_noweather")
       weatherRangePick(clicker, "-1", "weatherRange_White_1")
-      boardClicked(clicker, "-1")
+      onPlayerPing(clicker, spot(4, 7), nil)
       dryMemo = JSON.decode(ob.memo)
       weatherPick(clicker, "-1", "weatherRes_White_sun")
       mon = spawnPokemon("Charizard", "White")
       mon.setPosition(spot(8, 14)); mon.setRotation({ 0, 90, 0 })
       onObjectSpawn(mon)
-      clicker.getHoverObject = function() return mon end   -- pointing at a Pokémon: its tile, wherever the pointer is
-      clicker.getPointerPosition = function() return spot(1, 1) end
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
-      boardClicked(clicker, "-1")
+      -- a left-click on a Pokémon (TTS asks whether it may be picked up): its tile gets it, and it stays put
+      sunPick = onPlayerAction(clicker, Player.Action.PickUp, { mon })
+      otherPick = onPlayerAction({ color = "Red" }, Player.Action.PickUp, { mon })   -- (nothing picked: picked up as usual)
       sunMemo = JSON.decode(ob.memo)
       weatherPick(clicker, "-1", "weatherRes_White_snow")
       mon.setPosition(spot(8, 13))
-      onObjectPickUp("White", mon)   -- (should a click reach the Pokémon instead: picking it up sets it round its tile)
+      onPlayerPing(clicker, spot(1, 1), mon)   -- a ping on a Pokémon: its tile, wherever on it the pointer was
       snowMemo = JSON.decode(ob.memo)
       weatherClearAll(clicker)
       clearedMemo, clearedLines = ob.memo, #ob.lines
       toolClick(clicker, "-1", "tool_dex")
+      afterPick = onPlayerAction(clicker, Player.Action.PickUp, { mon })
     """)
     at = lambda c, r: (r - 1) * 16 + c - 1
     check(g.dryMemo.weather.count("r") == len(g.near2) - len(g.near1) and g.dryMemo.terrain.count("g") == 1
           and g.sunMemo.weather[at(8, 14)] == "s" and g.sunMemo.weather.count("s") == 1
+          and g.sunPick is False and g.otherPick is True
           and g.snowMemo.weather[at(8, 13)] == "n" and g.snowMemo.weather.count("n") == 1
           and g.clearedMemo == "" and g.clearedLines == 0,
-          "Clear weather takes it off the tiles in range and leaves the terrain; a click on a Pokémon (or picking it up) "
-          "means its tile; Clear the board takes everything off")
-    check(g.weatherArmed["White"] is None and g.ob.uiXml == "", "leaving the weather panel stops it: the board's button goes")
+          "Clear weather takes it off the tiles in range and leaves the terrain; a left-click on a Pokémon sets it round "
+          "its tile without picking it up (other players pick it up as usual), a ping on it likewise; Clear the board "
+          "takes everything off")
+    check(g.weatherArmed["White"] is None and g.afterPick is True,
+          "leaving the weather panel stops it: Pokémon can be picked up again")
 
     # a Pokémon: its attack in its hover text, and the tiles it reaches from the button on its base
     mon = g.mon
