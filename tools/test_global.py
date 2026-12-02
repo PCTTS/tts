@@ -1986,10 +1986,11 @@ def main():
     mbuttons = [b for b in mxml.iter("Button")]
     check(mon.desc.split("\n")[0] == "Flamethrower (Fire, Special)" and "Column 3" in mon.desc and "burned" in mon.desc
           and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}_1", f"atk_{mon.guid}_2"]
-          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "34" for b in mbuttons)
-          and [b.get("position") for b in mbuttons] == ["30 -34 -16", "30 34 -16"]
+          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "44" for b in mbuttons)
+          and [b.get("position") for b in mbuttons] == ["0 -98 -8", "0 98 -8"]
           and mon.assets[1].url.endswith("ui/icons/attack-v3.png") and all(b.get("audioVolume") == "0" for b in mbuttons),
-          "a spawned Pokémon's hover text is its attack, and the back of its base has a small button on each side of the art")
+          "a spawned Pokémon's hover text is its attack, and a small target lies just off its base in front of and behind "
+          "the art (outside its collider, which covers the base: a click on the base picks the Pokémon up)")
     lua.execute(r"""
       mon.setPosition(spot(8, 14))
       attackClicked(nil, "-2", "atk_" .. mon.guid .. "_1"); attackClicked(nil, "-3", "atk_" .. mon.guid .. "_1")

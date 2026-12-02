@@ -28,7 +28,7 @@ Water gates (Fontaine): click the arrows on a gate (or right-click it) to open o
 drains or fills.
 Gears (Valora): click the turning arrow on a gear (or right-click it) to turn it 270 degrees, carrying what stands
 on it round; a numbered gear's doors button opens or closes its blockers.
-Attack: a Pokémon's hover text is its attack from the sheet; the small button on the back of its base (or its
+Attack: a Pokémon's hover text is its attack from the sheet; the small target beside its base (or its
 right-click menu) shows the tiles the attack reaches from where it stands, the way its arrow points.
 HP: the sign above each pedestal shows "current/max" HP of its Pokémon (wherever it is); click the number and type 120 (set), -35 or +20.
 
@@ -3481,7 +3481,7 @@ end
 -- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
 -- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
 --
--- Attack tiles: the button on the back of a Pokémon's base (or its right-click menu) shows the tiles its attack
+-- Attack tiles: the target beside a Pokémon's base (one each side; or its right-click menu) shows the tiles its attack
 -- reaches from where it stands and the way it faces (its base's arrow, to the nearest quarter turn), in the colours
 -- of the sheet's move grid: attack, move, push, optional attack, optional move. They follow the Pokémon as it is
 -- carried and turned. The figure's memo keeps `attack = true` while they show.
@@ -3508,8 +3508,11 @@ SPREAD_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }   -- a tile's neighb
 OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weather and terrain tints
   attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
-LEFT_CLICK = "-1"   -- what a UI element's onClick gets as its value for the left mouse button ("-2" right, "-3" middle)
-ATTACK_BUTTON = { x = 0.3, z = 0.34, y = 0.16, size = 34, icon = 28,   -- on the back of the base, either side of the art
+NOT_LEFT = { ["-2"] = true, ["-3"] = true }   -- a UI element's onClick value for the right and the middle mouse button
+-- The two targets lie flat just off the base, one in front of the art and one behind it, a little above the tile.
+-- Not on the base: a standee's collider is the convex hull of its base and its art (a tent from the base's rim up to
+-- the art's top edge), so anything on the base is inside it and a click there picks the Pokémon up instead.
+ATTACK_BUTTON = { x = 0, z = 0.98, y = 0.08, size = 44, icon = 36,
   off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
 
 -- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
@@ -3742,7 +3745,7 @@ end
 
 local function attackButtonXml(guid, on)
   local B, out = ATTACK_BUTTON, {}
-  for i, k in ipairs({ -1, 1 }) do   -- one each side of the art, so both players have one facing them
+  for i, k in ipairs({ -1, 1 }) do   -- one each side of the art, so both players have one on their side
     local x, z = math.floor(B.x * 100 + 0.5), math.floor(k * B.z * 100 + 0.5)
     -- (audioVolume 0: TTS gives every Button a click sound, played for any mouse button, the camera's too)
     out[i] = string.format('<Button id="atk_%s_%d" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" audioVolume="0" colors="%s"/>\n'
@@ -3813,7 +3816,7 @@ function toggleAttack(obj)
 end
 
 function attackClicked(_, button, id)
-  if button ~= LEFT_CLICK then return end
+  if NOT_LEFT[button] then return end
   local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)_") or "")
   if obj then toggleAttack(obj) end
 end
@@ -3854,7 +3857,7 @@ end
 
 -- The panel's two clear buttons: all the weather, or all the terrain, off the board at once.
 function weatherClearLayer(_, button, id)
-  if button ~= LEFT_CLICK then return end
+  if NOT_LEFT[button] then return end
   local layer = (id or ""):match("_(%a+)$")
   if layer == "weather" or layer == "terrain" then clearOverlays(layer) end
 end
