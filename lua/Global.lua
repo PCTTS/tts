@@ -1214,13 +1214,13 @@ function buildUI()
     end
     xml[#xml + 1] = panelXml("status", c, "Give a status", MAPS_BASE + #STATUS_ROWS * ROW_STEP, table.concat(rows, "\n  "))
 
-    -- weather and terrain: a row each (and a clear for each layer), how far it reaches, and a clear for the board
+    -- weather and terrain: a row each, how far it reaches, and at the bottom a clear for each layer (the whole board)
     rows = {}
     for _, w in ipairs(WEATHERS) do
       rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
         .. '<Panel preferredWidth="28" flexibleWidth="0" color="%s"/>'
         .. '<Button id="weatherRes_%s_%s" class="row" flexibleWidth="1" onClick="weatherPick" text="%s" colors="%s"/></HorizontalLayout>',
-        w.type and w.color or "#00000000", c, w.key, w.label, weatherRowColors(w, false))
+        w.color, c, w.key, w.label, weatherRowColors(w, false))
     end
     local ranges = { '<Text class="title" preferredWidth="62" flexibleWidth="0" fontSize="14">Range</Text>' }
     for _, n in ipairs(WEATHER_RANGES) do
@@ -1230,7 +1230,9 @@ function buildUI()
     end
     rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="false">'
       .. table.concat(ranges) .. '</HorizontalLayout>'
-    rows[#rows + 1] = string.format('<Button id="weatherClear_%s" class="row" onClick="weatherClearAll" text="Clear the board"/>', c)
+    rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="true">'
+      .. '<Button id="weatherClear_%s_weather" class="row" onClick="weatherClearLayer" text="Clear weather"/>'
+      .. '<Button id="weatherClear_%s_terrain" class="row" onClick="weatherClearLayer" text="Clear terrain"/></HorizontalLayout>', c, c)
     xml[#xml + 1] = panelXml("weather", c, "Weather and terrain", MAPS_BASE + (#WEATHERS + 2) * ROW_STEP, table.concat(rows, "\n  "))
   end
   for _, kind in ipairs(SEARCH_KINDS) do
@@ -3493,14 +3495,12 @@ WEATHERS = {
   { key = "grassy", label = "Grassy terrain", type = "Grass", layer = "terrain", char = "g" },
   { key = "misty", label = "Misty terrain", type = "Fairy", layer = "terrain", char = "m" },
   { key = "psychic", label = "Psychic terrain", type = "Psychic", layer = "terrain", char = "p" },
-  { key = "noweather", label = "Clear weather", layer = "weather", char = "." },
-  { key = "noterrain", label = "Clear terrain", layer = "terrain", char = "." },
 }
 WEATHER_BY_KEY, WEATHER_BY_CHAR = {}, {}
 for _, w in ipairs(WEATHERS) do
-  w.color = w.type and TYPE_COLORS[w.type] or "#9E9E9E"
+  w.color = TYPE_COLORS[w.type]
   WEATHER_BY_KEY[w.key] = w
-  if w.type then WEATHER_BY_CHAR[w.char] = w end
+  WEATHER_BY_CHAR[w.char] = w
 end
 WEATHER_RANGES = { 0, 1, 2, 3, 4 }   -- how far from the clicked tile (0 = that tile only)
 WEATHER_RANGE = 2                    -- most abilities, stones and seeds: within 2
@@ -3574,7 +3574,7 @@ function overlayState(board, grid)
   return st
 end
 
--- Set a weather or terrain (or clear that layer) on the tiles within `range` of a tile, over whatever was there.
+-- Set a weather or terrain on the tiles within `range` of a tile, over whatever was there on that layer.
 function setOverlay(board, grid, key, c, r, range)
   local def = WEATHER_BY_KEY[key]
   if not def then return false end
@@ -3587,11 +3587,18 @@ function setOverlay(board, grid, key, c, r, range)
   return true
 end
 
--- Take every weather and terrain off the board.
-function clearOverlays()
+-- Take one layer ("weather" or "terrain") off the whole board, or both (no layer given).
+function clearOverlays(layer)
   local board = currentBoard()
   if not board then return end
-  board.memo = ""
+  local m = memoTable(board)
+  local keep = layer == "weather" and "terrain" or (layer == "terrain" and "weather" or nil)
+  local kept = keep and m[keep] or nil
+  if type(kept) == "string" and kept:find("[^.]") then   -- the other layer still has something on it
+    board.memo = JSON.encode({ [keep] = kept })
+  else
+    board.memo = ""
+  end
   redrawOverlays()
 end
 
@@ -3812,7 +3819,7 @@ function attackClicked(_, button, id)
 end
 
 ----------------------------------------------------------------------------------------------------
--- The weather panel: pick a weather or terrain (or a clear) and how far it reaches. While a player has one picked,
+-- The weather panel: pick a weather or terrain and how far it reaches (its two clear buttons act at once). While a player has one picked,
 -- a left-click on a Pokémon sets it round that Pokémon's tile instead of picking it up (onPlayerAction), and a ping
 -- (Tab, pointing at any tile) sets it round that tile (onPlayerPing). Nothing lies over the board to take clicks: any
 -- UI element there, however clear, stops the scroll wheel zooming the camera for as long as it is up.
@@ -3845,8 +3852,11 @@ function weatherRangePick(player, _, id)
   refreshWeather(c)
 end
 
-function weatherClearAll()
-  clearOverlays()
+-- The panel's two clear buttons: all the weather, or all the terrain, off the board at once.
+function weatherClearLayer(_, button, id)
+  if button ~= LEFT_CLICK then return end
+  local layer = (id or ""):match("_(%a+)$")
+  if layer == "weather" or layer == "terrain" then clearOverlays(layer) end
 end
 
 -- Set the player's picked weather round a spot on the table (if it's over the board).

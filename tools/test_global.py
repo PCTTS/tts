@@ -1897,10 +1897,15 @@ def main():
     g.toolClick(wplayer, "-1", "toolIcon_weather")
     wp = next(e for e in ET.fromstring("<root>" + calls.xml + "</root>").iter() if e.get("id") == "weather_White")
     wrows = [b.get("id") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRes_")]
-    check(calls.attrs["weather_White.active"] == "true" and len(wrows) == 10
+    wclear = [(b.get("id"), b.get("text")) for b in wp.iter("Button") if b.get("onClick") == "weatherClearLayer"]
+    check(calls.attrs["weather_White.active"] == "true" and len(wrows) == 8
           and [b.get("text") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRange_")] == list("01234")
-          and wp.get("visibility") == "White" and any(b.get("onClick") == "weatherClearAll" for b in wp.iter("Button")),
-          "the weather panel: four weathers, four terrains, a clear for each, the range (0 to 4) and Clear the board")
+          and wp.get("visibility") == "White" and list(wp)[-2].tag == "HorizontalLayout" and len(list(wp)[-2]) == 2
+          and wclear == [("weatherClear_White_weather", "Clear weather"), ("weatherClear_White_terrain", "Clear terrain")]
+          and [b.get("id") for b in list(wp)[-2]] == [i for i, _ in wclear]
+          and int(wp.get("height")) == g.MAPS_BASE + 10 * 32 and "Clear the board" not in calls.xml,
+          "the weather panel: four weathers, four terrains, the range (0 to 4), and at the bottom Clear weather and "
+          "Clear terrain side by side")
     g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
     check(g.weatherArmed["White"] == "rain" and not g.ob.uiXml and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"]
           and "boardC" not in src,
@@ -1937,10 +1942,10 @@ def main():
           and list(g.stripeColors.values()) == [0x2F, 0x74] * 3,
           "grassy terrain on one tile (range 0) leaves its rain: the tile is striped in the two colours")
     lua.execute(r"""
-      weatherPick(clicker, "-1", "weatherRes_White_noweather")
-      weatherRangePick(clicker, "-1", "weatherRange_White_1")
-      onPlayerPing(clicker, spot(4, 7), nil)
-      dryMemo = JSON.decode(ob.memo)
+      weatherClearLayer(clicker, "-2", "weatherClear_White_weather")   -- (not the left button: nothing)
+      stillWet = JSON.decode(ob.memo).weather
+      weatherClearLayer(clicker, "-1", "weatherClear_White_weather")
+      dryMemo, dryLines = JSON.decode(ob.memo), #ob.lines
       weatherPick(clicker, "-1", "weatherRes_White_sun")
       mon = spawnPokemon("Charizard", "White")
       mon.setPosition(spot(8, 14)); mon.setRotation({ 0, 90, 0 })
@@ -1954,20 +1959,24 @@ def main():
       mon.setPosition(spot(8, 13))
       onPlayerPing(clicker, spot(1, 1), mon)   -- a ping on a Pokémon: its tile, wherever on it the pointer was
       snowMemo = JSON.decode(ob.memo)
-      weatherClearAll(clicker)
+      weatherClearLayer(clicker, "-1", "weatherClear_White_terrain")
+      bareMemo, bareLines = JSON.decode(ob.memo), #ob.lines
+      weatherClearLayer(clicker, "-1", "weatherClear_White_weather")
       clearedMemo, clearedLines = ob.memo, #ob.lines
       toolClick(clicker, "-1", "tool_dex")
       afterPick = onPlayerAction(clicker, Player.Action.PickUp, { mon })
     """)
     at = lambda c, r: (r - 1) * 16 + c - 1
-    check(g.dryMemo.weather.count("r") == len(g.near2) - len(g.near1) and g.dryMemo.terrain.count("g") == 1
-          and g.sunMemo.weather[at(8, 14)] == "s" and g.sunMemo.weather.count("s") == 1
+    check(g.stillWet == wet and g.dryMemo.weather is None and g.dryMemo.terrain.count("g") == 1 and g.dryLines == 1
+          and g.bareMemo.terrain is None and g.bareMemo.weather.count("s") == 1 and g.bareMemo.weather.count("n") == 1
+          and g.bareLines == 2 and g.clearedMemo == "" and g.clearedLines == 0,
+          "Clear weather takes all the weather off the board and leaves the terrain, Clear terrain the other way round "
+          "(a left click only); with both gone the board's memo is empty")
+    check(g.sunMemo.weather[at(8, 14)] == "s" and g.sunMemo.weather.count("s") == 1
           and g.sunPick is False and g.otherPick is True
-          and g.snowMemo.weather[at(8, 13)] == "n" and g.snowMemo.weather.count("n") == 1
-          and g.clearedMemo == "" and g.clearedLines == 0,
-          "Clear weather takes it off the tiles in range and leaves the terrain; a left-click on a Pokémon sets it round "
-          "its tile without picking it up (other players pick it up as usual), a ping on it likewise; Clear the board "
-          "takes everything off")
+          and g.snowMemo.weather[at(8, 13)] == "n" and g.snowMemo.weather.count("n") == 1,
+          "a left-click on a Pokémon sets the picked weather round its tile without picking it up (other players pick "
+          "it up as usual), a ping on it likewise")
     check(g.weatherArmed["White"] is None and g.afterPick is True,
           "leaving the weather panel stops it: Pokémon can be picked up again")
 
