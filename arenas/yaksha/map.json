@@ -6,11 +6,11 @@
   "grid": [
     "####.......22..~~~..#fGG",
     "####.2...2^..^2~~~2.#GGG",
-    "####...b..^^^^......#eGG",
-    "####..a~~~..........####",
-    "####...~~..^^....~~~####",
+    "####......^^^^......#eGG",
+    "####...b............####",
+    "####..a~~~.^^....~~~####",
     "####...~~Y^^^^Y..~~~####",
-    "####t....^ZZZZ^...~~####",
+    "####t..~~^ZZZZ^...~~####",
     "####zz..^^ZZZZ^^..zz####",
     "####zz..^^ZZZZ^^..zz####",
     "####~~...^ZZZZ^~~..t####",
@@ -66,9 +66,9 @@
   "marker_style": "plain",
   "_board": "The published board files the map picker uses (from tools/build_board.py; update when a new version is published), then run tools/build_arena_index.py.",
   "board": {
-    "mesh": "board-v9.obj",
-    "texture": "board-v10.jpg",
-    "geometry": "board-v9.json"
+    "mesh": "board-v11.obj",
+    "texture": "board-v11.jpg",
+    "geometry": "board-v11.json"
   },
   "_table": "Image for the table around the board (placeholder until the arena gets its own).",
   "table": "misc/court-placeholder-v1.jpg",
@@ -93,11 +93,11 @@
       "grid": [
         "GGf#.......22..~~~..####",
         "GGG#.2...2^..^2~~~2.####",
-        "GGe#...b..^^^^......####",
-        "####..a~~~..........####",
-        "####...~~..^^....~~~####",
+        "GGe#......^^^^......####",
+        "####...b............####",
+        "####..a~~~.^^....~~~####",
         "####...~~Y^^^^Y..~~~####",
-        "####t....^ZZZZ^...~~####",
+        "####t..~~^ZZZZ^...~~####",
         "####zz..^^ZZZZ^^..zz####",
         "####zz..^^ZZZZ^^..zz####",
         "####~~...^ZZZZ^~~..t####",
@@ -108,7 +108,7 @@
         "GGG#.1~~~1^..^1...1.####",
         "GGh#..~~~..11.......####"
       ],
-      "board": { "mesh": "board-flip-v1.obj", "texture": "board-flip-v1.jpg", "geometry": "board-flip-v1.json" }
+      "board": { "mesh": "board-flip-v2.obj", "texture": "board-flip-v2.jpg", "geometry": "board-flip-v2.json" }
     }
   },
   "palette": {

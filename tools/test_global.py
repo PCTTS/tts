@@ -1828,8 +1828,8 @@ def main():
     g.loadArena("Yaksha", None, None, True)
     new = spawned_after(n)
     yflip = full["Yaksha"]["flip"]
-    check(new[0].rotation[2] == 180 and new[0].data.CustomMesh.MeshURL.endswith("arenas/yaksha/board-flip-v1.obj")
-          and new[0].data.CustomMesh.DiffuseURL.endswith("arenas/yaksha/board-flip-v1.jpg")
+    check(new[0].rotation[2] == 180 and "board-flip-" in yflip["mesh"] and new[0].data.CustomMesh.MeshURL.endswith(yflip["mesh"])
+          and new[0].data.CustomMesh.DiffuseURL.endswith(yflip["texture"])
           and usual[0].data.CustomMesh.MeshURL.endswith(board("yaksha", "mesh")) and len(yflip["snaps"]) == len(full["Yaksha"]["snaps"])
           and place(new, "Gift") == place(usual, "Gift") and len(place(new, "Gift")) == 14 and min(x for x, _ in place(new, "Gift")) > 30
           and place(new, "Tree") == sorted((round(0.02 - x, 3), round(-0.02 - z, 3)) for x, z in place(usual, "Tree")),
