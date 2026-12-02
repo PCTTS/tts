@@ -231,7 +231,7 @@ def main():
               f"rows, and Spawn and Clear at the bottom ({ids_[:2]}…{ids_[-3:]})")
         lists = {k: next(e for e in root.iter() if e.get("id") == k + "List") for k in ("items", "skills")}
         counts = {k: len([b for b in v.iter("Button")]) for k, v in lists.items()}
-        check(counts == {"items": 246, "skills": 67}, f"scrolling lists hold every item and warrior skill ({counts})")
+        check(counts == {"items": 248, "skills": 67}, f"scrolling lists hold every item and warrior skill ({counts})")
         body = next(e for e in root.iter() if e.get("id") == "skillsListBody")
         cover = next((e for e in root.iter() if e.get("id") == "skillsListCover"), None)
         check(cover is not None and cover.get("height") == "20", "each list has a cover strip over its sideways scrollbar")
@@ -247,8 +247,8 @@ def main():
           and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
           f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
     check(len(g.catalog.dex.list) == 704, "roster downloaded (704 names)")
-    check(len(g.catalog["items"].list) == 246 and len(g.catalog.skills.list) == 67,
-          "cards downloaded (246 items, 67 warrior skills)")
+    check(len(g.catalog["items"].list) == 248 and len(g.catalog.skills.list) == 67 and len(g.catalog.abilities.list) == 418,
+          "cards downloaded (248 items, 67 warrior skills, 418 abilities)")
     check('class="hint"' not in xml and "Msg_" not in xml, "the panels have no hint lines")
     maps_panel = xml[xml.index('id="maps_White"'):xml.index('</VerticalLayout>', xml.index('id="maps_White"'))]
     check('onClick="closePanel"' in maps_panel, "the map panel has an X to close it")

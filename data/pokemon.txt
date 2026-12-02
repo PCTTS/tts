@@ -133,7 +133,7 @@ Crabominable	304	279	176	91	2	Fighting,Ice
 Crabominable Mega	304	329	261	71	2	Fighting,Ice
 Cradily	282	233	244	91	2	Rock,Grass
 Cramorant	250	215	210	175	3	Flying,Water
-Crawdaunt	236	315	184	115	3	Water,Dark
+Crawdaunt	236	236	184	115	3	Water,Dark
 Cresselia	350	155	235	175	3	Psychic
 Crobat	280	185	165	265	4	Poison,Flying
 Crustle	250	260	245	95	2	Bug,Rock

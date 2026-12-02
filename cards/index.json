@@ -2,8 +2,14 @@
  "abilities": {
   "Adaptability": {
    "class": null,
-   "effect": "this pokemons positive stat changes last until the mega ends",
+   "effect": "this pokemons positive stat changes last 1 extra turn",
    "face": "cards/abilities/adaptability-cf1db4ce.jpg",
+   "group": null
+  },
+  "Adrenal Glands": {
+   "class": null,
+   "effect": "this pokemon takes 0.8x damage from all attacks when it has less than 1/2 its total hp",
+   "face": "cards/abilities/adrenal-glands-9b064fd8.jpg",
    "group": null
   },
   "Aerialate": {
@@ -108,6 +114,12 @@
    "face": "cards/abilities/beast-boost-a0c8f2a3.jpg",
    "group": null
   },
+  "Beast of Famine": {
+   "class": null,
+   "effect": "this pokemon restores 1/4th its total hp when a friendly pokemon within 3 is ko'd",
+   "face": "cards/abilities/beast-of-famine-accdd227.jpg",
+   "group": null
+  },
   "Berserk": {
    "class": null,
    "effect": "raises attack 1 stage when hp drops to 50% or lower",
@@ -132,6 +144,12 @@
    "face": "cards/abilities/blaze-fb5da882.jpg",
    "group": null
   },
+  "Blubber": {
+   "class": null,
+   "effect": "when attacking or being attacked, any bonus effects from weather on either pokemon are halved",
+   "face": "cards/abilities/blubber-ab56e623.jpg",
+   "group": null
+  },
   "Bodyguard": {
    "class": null,
    "effect": "Switches places with adjacent allies when they are attacked",
@@ -144,10 +162,22 @@
    "face": "cards/abilities/calming-155dec8f.jpg",
    "group": null
   },
+  "Carnivorous": {
+   "class": null,
+   "effect": "this pokemons attacks deal 1.15x damage to targets who have a lower percentage of their total HP than user",
+   "face": "cards/abilities/carnivorous-3c43ab23.jpg",
+   "group": null
+  },
   "Catastrophe": {
    "class": null,
-   "effect": "deal 1.5x damage per every secondary attack effect check that fails, and 1.2x per each that succeeds",
+   "effect": "deal 1.35x damage per every secondary attack effect check that fails, and 1.15x per each that succeeds",
    "face": "cards/abilities/catastrophe-b22bed5f.jpg",
+   "group": null
+  },
+  "Cautious": {
+   "class": null,
+   "effect": "this pokemon can make a move with a range of 2 after attacking if it is suffering from a status ailment",
+   "face": "cards/abilities/cautious-dddd73e4.jpg",
    "group": null
   },
   "Celebrate": {
@@ -184,6 +214,12 @@
    "class": null,
    "effect": "stats cannot be lowered by other pokemon or their effects",
    "face": "cards/abilities/clear-body-475cad8e.jpg",
+   "group": null
+  },
+  "Clear of Mind": {
+   "class": null,
+   "effect": "this pokemon cannot be confused and is immune to any start of turn effects",
+   "face": "cards/abilities/clear-of-mind-2bd4f8e4.jpg",
    "group": null
   },
   "Climber": {
@@ -230,19 +266,19 @@
   },
   "Confidence": {
    "class": null,
-   "effect": "Raises defense of allies within 2",
+   "effect": "Raises defense of allies within 2 (start of turn)",
    "face": "cards/abilities/confidence-589f36e3.jpg",
    "group": null
   },
   "Conqueror": {
    "class": null,
-   "effect": "1.2x defense and attack per defeated enemy",
+   "effect": "1.2x defense and attack per enemy pokemon this pokemon has ko'd",
    "face": "cards/abilities/conqueror-fda1f6f1.jpg",
    "group": null
   },
   "Contrary": {
    "class": null,
-   "effect": "stat changes on this pokemon are reversed",
+   "effect": "stat changes applied to this pokemon are reversed",
    "face": "cards/abilities/contrary-d743d653.jpg",
    "group": null
   },
@@ -284,7 +320,7 @@
   },
   "Current Flow": {
    "class": null,
-   "effect": "Double speed and defense and increase range by 1 when in rain (start of turn)",
+   "effect": "multiply speed and defense by 1.75x and increase range by 1 when in rain (start of turn)",
    "face": "cards/abilities/current-flow-6bffd4c6.jpg",
    "group": null
   },
@@ -366,10 +402,22 @@
    "face": "cards/abilities/defiant-grass-367502ff.jpg",
    "group": null
   },
+  "Detachable Limbs": {
+   "class": null,
+   "effect": "this pokemon cannot take more than 1/3 its hp from a single attack. if this effect is triggered, this pokemons next attack deals .75x damage",
+   "face": "cards/abilities/detachable-limbs-f0f785da.jpg",
+   "group": null
+  },
   "Devouring Storm": {
    "class": null,
    "effect": "pokemon with water attacks must target this pokemon if possible. water attacks that include this pokemon are completely nullified, and this pokemon restores 1/8th of its total hp",
    "face": "cards/abilities/devouring-storm-859ceb00.jpg",
+   "group": null
+  },
+  "Dilated Pupils": {
+   "class": null,
+   "effect": "this pokemon ignores non stat stage effects that would lower its accuracy, including speed accuracy penalties",
+   "face": "cards/abilities/dilated-pupils-39dff94f.jpg",
    "group": null
   },
   "Directionally Challenged": {
@@ -390,10 +438,22 @@
    "face": "cards/abilities/disgust-1e709bce.jpg",
    "group": null
   },
+  "Divided Attention": {
+   "class": null,
+   "effect": "when this pokemoon takes damage from an attack, restore its held item and reduce defense 1 stage",
+   "face": "cards/abilities/divided-attention-fd946163.jpg",
+   "group": null
+  },
   "Dodge": {
    "class": null,
    "effect": "start of game choose one - 20% chance to dodge attacks that make contact, lowers attackers speed on proc or 20% chance to dodge attacks that make do not make contact, lowers attackers speed on proc",
    "face": "cards/abilities/dodge-0e7c2355.jpg",
+   "group": null
+  },
+  "Dominant Species": {
+   "class": null,
+   "effect": "when a pokemon within 3 attempts to consume a berry, this pokemon consumes it instead and gains its bonus is applicable",
+   "face": "cards/abilities/dominant-species-9437af12.jpg",
    "group": null
   },
   "Doodle": {
@@ -428,7 +488,7 @@
   },
   "Drizzle": {
    "class": null,
-   "effect": "Summon rain weather within 2 tiles (start of turn)",
+   "effect": "Summon rain weather condition within 2 tiles (start of turn)",
    "face": "cards/abilities/drizzle-70ce56fc.jpg",
    "group": null
   },
@@ -448,6 +508,12 @@
    "class": null,
    "effect": "this pokemon has a permanent 1.5x attack and defense multiplier. Reduced by .1x for each pokemon within 2, minimum of 1.0x",
    "face": "cards/abilities/duelist-062ad337.jpg",
+   "group": null
+  },
+  "Dust Devil": {
+   "class": null,
+   "effect": "this pokemon sets up sand on all tiles within 2 if it ends its turn in a sandstorm",
+   "face": "cards/abilities/dust-devil-646551b5.jpg",
    "group": null
   },
   "Earth Eater": {
@@ -486,15 +552,33 @@
    "face": "cards/abilities/emergency-exit-15f94c74.jpg",
    "group": null
   },
+  "Enlightened": {
+   "class": null,
+   "effect": "this pokemon cannot be paralyzed and is immune to start of turn effects",
+   "face": "cards/abilities/enlightened-2ad4d219.jpg",
+   "group": null
+  },
+  "Erosion": {
+   "class": null,
+   "effect": "this pokemons attacks deal 1.15x damage to targets who take neutral damage from the target, but replace the 1.5x super effective multipliers with a 1.35x multiplier",
+   "face": "cards/abilities/erosion-c1b1535c.jpg",
+   "group": null
+  },
   "Explode": {
    "class": null,
    "effect": "On death all surrounding pokemon take damage. Damage is calculated as an attack with 50 base power, calculated with users attack stat. Cannot be avoided",
    "face": "cards/abilities/explode-c67d092f.jpg",
    "group": null
   },
+  "Eye Shadow": {
+   "class": null,
+   "effect": "this pokemon ignores any positive evasion bonuses that the target has",
+   "face": "cards/abilities/eye-shadow-87f1222c.jpg",
+   "group": null
+  },
   "Eye of the Storm": {
    "class": null,
-   "effect": "any weather or terrain set within 2 is completely canceled (start of turn). this effect checks every time a weather ability is activated",
+   "effect": "any weather or terrain set within 2 is completely canceled (start of turn). this effect checks every time a weather or terrain ability is activated",
    "face": "cards/abilities/eye-of-the-storm-0631cda9.jpg",
    "group": null
   },
@@ -528,6 +612,12 @@
    "face": "cards/abilities/fire-mane-ebdc55bf.jpg",
    "group": null
   },
+  "Fire Spitter": {
+   "class": null,
+   "effect": "once per round when this pokemon is attacked, it may make a 12 base power fire type attack on its attacker that does not trigger on hit effects",
+   "face": "cards/abilities/fire-spitter-0af81b17.jpg",
+   "group": null
+  },
   "Fisticuffs": {
    "class": null,
    "effect": "this pokemon ignores immunities. this pokemons attacks gain an addative .2x multiplier for each enemy within 2 at the time of the hit",
@@ -542,8 +632,14 @@
   },
   "Flame Boost": {
    "class": null,
-   "effect": "adjacent friendly Fire pokemon's attacks have 1.5x base power",
+   "effect": "adjacent friendly Fire pokemon's attacks deal 1.5x damage",
    "face": "cards/abilities/flame-boost-982e57e4.jpg",
+   "group": null
+  },
+  "Flame Ward": {
+   "class": null,
+   "effect": "this pokemon is immune to fire type attacks. when this pokemon attacks, it it was hit by a fire type attack at any point since its last attack, it may select one target surrounding one of its attack targets and make an attack on it with 1/2 this pokemons attacks normal base power",
+   "face": "cards/abilities/flame-ward-86c18738.jpg",
    "group": null
   },
   "Flash Fire": {
@@ -568,6 +664,12 @@
    "class": null,
    "effect": "start of game choose one - damage from physical moves is halved or damage from special moves is halved. damage from Fire moves is doubled",
    "face": "cards/abilities/fluffy-e33aebc9.jpg",
+   "group": null
+  },
+  "Focused Lens": {
+   "class": null,
+   "effect": "this pokemons attacks always crit against a pokemon that resists it",
+   "face": "cards/abilities/focused-lens-082c4608.jpg",
    "group": null
   },
   "Friend Guard": {
@@ -678,10 +780,10 @@
    "face": "cards/abilities/healer-dc379958.jpg",
    "group": null
   },
-  "Healiong Steps": {
+  "Healing Steps": {
    "class": null,
    "effect": "all adjacent tiles and tiles this pokemon walks over provide allies who end their turn on them 1/8 their total hp. each time a new movement occurs, previous trail dissapears",
-   "face": "cards/abilities/healiong-steps-0655b4cc.jpg",
+   "face": "cards/abilities/healing-steps-dff2379a.jpg",
    "group": null
   },
   "Heart of Ice": {
@@ -704,7 +806,7 @@
   },
   "Heatproof": {
    "class": null,
-   "effect": "Fire attacks that target this pokemon have their base power treated as half (only applied to this pokemon)",
+   "effect": "this pokemon takes 1/2 damage from fire type moves and cannot be burned (only applied to this pokemon)",
    "face": "cards/abilities/heatproof-0c83255e.jpg",
    "group": null
   },
@@ -720,10 +822,22 @@
    "face": "cards/abilities/hexapod-83ba1b34.jpg",
    "group": null
   },
+  "High Pressure": {
+   "class": null,
+   "effect": "this pokemons attack pushes targets back 1 tile for every 40 damage it deals",
+   "face": "cards/abilities/high-pressure-f14ebcba.jpg",
+   "group": null
+  },
   "High Rise": {
    "class": null,
-   "effect": "attack gains 1.5x base power if attacking from above target",
+   "effect": "this attack deals 1.5x damage if the user is above the target",
    "face": "cards/abilities/high-rise-5bdd92e0.jpg",
+   "group": null
+  },
+  "Hoarder": {
+   "class": null,
+   "effect": "when this pokemon loses an item by any means, raise its attack",
+   "face": "cards/abilities/hoarder-ec815673.jpg",
    "group": null
   },
   "Honey Gatherer": {
@@ -752,7 +866,7 @@
   },
   "Hustle": {
    "class": null,
-   "effect": "attack base power is 1.5, accuracy is .8",
+   "effect": "this pokemons attack deals 1.5x damage but has only 80% of its normal accuracy",
    "face": "cards/abilities/hustle-262f09cd.jpg",
    "group": null
   },
@@ -762,10 +876,22 @@
    "face": "cards/abilities/hydration-19152aa1.jpg",
    "group": null
   },
+  "Hydrodynamic": {
+   "class": null,
+   "effect": "increase this pokemons range by 1 in the rain (start of turn)",
+   "face": "cards/abilities/hydrodynamic-6530414f.jpg",
+   "group": null
+  },
   "Hyper Cutter": {
    "class": null,
    "effect": "attack cannot be lowered",
    "face": "cards/abilities/hyper-cutter-4ea70a43.jpg",
+   "group": null
+  },
+  "Hyperfixate": {
+   "class": null,
+   "effect": "when this pokemon makes an attack with several valid targets, it may choose to only target one",
+   "face": "cards/abilities/hyperfixate-c00daac1.jpg",
    "group": null
   },
   "Ice Body": {
@@ -784,6 +910,12 @@
    "class": null,
    "effect": "start of game choose one - damage from physical moves is halved or damage from special moves is halved. damage from Fire moves is doubled",
    "face": "cards/abilities/ice-scales-025f6baf.jpg",
+   "group": null
+  },
+  "Ignite": {
+   "class": null,
+   "effect": "when this pokemon takes damage from an attack that was benefiting from a positive, non height non direction based multiplier, the attacker is burned",
+   "face": "cards/abilities/ignite-1e9e4b09.jpg",
    "group": null
   },
   "Illuminate": {
@@ -810,10 +942,22 @@
    "face": "cards/abilities/impenetrable-shell-b6e6c8ca.jpg",
    "group": null
   },
+  "Imposing Stature": {
+   "class": null,
+   "effect": "this pokemon prevents all enemy start of turn triggers that affect pokemon within 3 from occuring",
+   "face": "cards/abilities/imposing-stature-dc513dea.jpg",
+   "group": null
+  },
   "Imposter": {
    "class": null,
    "effect": "at the end of the turn, if ditto is in its base form, it can become an amalgam form. when it does this, choose an enemy pokemon within 5 and copy its attack, defense, speed, attack, and ability. this transformation lasts for two turns",
    "face": "cards/abilities/imposter-d4c6ff23.jpg",
+   "group": null
+  },
+  "In Sync": {
+   "class": null,
+   "effect": "this pokemons attacks always fail against allied pokemon",
+   "face": "cards/abilities/in-sync-c7033827.jpg",
    "group": null
   },
   "Infiltrator": {
@@ -876,6 +1020,12 @@
    "face": "cards/abilities/ironbark-217012e7.jpg",
    "group": null
   },
+  "Ironclad": {
+   "class": null,
+   "effect": "if this pokemon is attacked and 2 or more other pokemon are targetted by the same attack, the attack automatically fails against this pokemon",
+   "face": "cards/abilities/ironclad-b73aae82.jpg",
+   "group": null
+  },
   "Jagged Edge": {
    "class": null,
    "effect": "start of game choose one - attackers that make contact lose 1/16 hp or attackers that do not make contact lose 1/16 hp",
@@ -896,7 +1046,7 @@
   },
   "Keen Eye": {
    "class": null,
-   "effect": "base accuracy cannot be lowerd",
+   "effect": "this pokemon cannot have its accuracy stages lowered",
    "face": "cards/abilities/keen-eye-42d146f5.jpg",
    "group": null
   },
@@ -930,16 +1080,22 @@
    "face": "cards/abilities/libero-6a09498c.jpg",
    "group": null
   },
+  "Life Drinker": {
+   "class": null,
+   "effect": "this pokemon restores hp equal to 1/8 of any damage it does",
+   "face": "cards/abilities/life-drinker-acf3f5b6.jpg",
+   "group": null
+  },
   "Life Force": {
    "class": null,
    "effect": "Restores 1/8 hp at the end of each turn",
    "face": "cards/abilities/life-force-44e32a07.jpg",
    "group": null
   },
-  "Lighting Crater": {
+  "Lightning Crater": {
    "class": null,
-   "effect": "pokemon with electric attacks must target this pokemon if possible. electric attacks that include this pokemon are completely nullified, and this pokemon restores 1/8th of its total hp",
-   "face": "cards/abilities/lighting-crater-69fe983f.jpg",
+   "effect": "when an enemy pokemon with an electric attack makes an attack, it must target this pokemon if possible. electric attacks that include this pokemon are completely nullified, and this pokemon restores 1/8th of its total hp",
+   "face": "cards/abilities/lightning-crater-fd835771.jpg",
    "group": null
   },
   "Lightning Rod": {
@@ -1058,7 +1214,7 @@
   },
   "Mega Launcher": {
    "class": null,
-   "effect": "This pokemon pushes targets back 1 tile for every 40 damage done",
+   "effect": "attack base power is 1.5x if multiple pokemon are targeted",
    "face": "cards/abilities/mega-launcher-5bb5b114.jpg",
    "group": null
   },
@@ -1070,7 +1226,7 @@
   },
   "Melee": {
    "class": null,
-   "effect": "when adjacent enemy is attacked, turn to face and deal 1/8 hp. this counts as a contact attack",
+   "effect": "when an adjacent enemy is attacked, turn to face and deal 1/8 hp. this counts as a contact attack",
    "face": "cards/abilities/melee-e363385b.jpg",
    "group": null
   },
@@ -1130,19 +1286,19 @@
   },
   "Motor Drive": {
    "class": null,
-   "effect": "raises speed when hit by an Electric move",
+   "effect": "raises speed when hit by an Electric move (take no damage from attack)",
    "face": "cards/abilities/motor-drive-5a71ac64.jpg",
    "group": null
   },
   "Mountaineer": {
    "class": null,
-   "effect": "Can climb high places",
+   "effect": "this pokemon can climb terrain it normally couldn't and can jump over enemies and map obstacles while moving",
    "face": "cards/abilities/mountaineer-2a2534e3.jpg",
    "group": null
   },
   "Moxie": {
    "class": null,
-   "effect": "raises attack 1 stage on kill",
+   "effect": "when this pokemon ko's a target, raise attack",
    "face": "cards/abilities/moxie-7c0b8326.jpg",
    "group": null
   },
@@ -1166,7 +1322,7 @@
   },
   "Natural Cure": {
    "class": null,
-   "effect": "30% chance to cure the status ailments of surrounding allies (end of turn)",
+   "effect": "50% chance to cure the status ailments of surrounding allies (end of turn)",
    "face": "cards/abilities/natural-cure-f63b32a8.jpg",
    "group": null
   },
@@ -1180,6 +1336,12 @@
    "class": null,
    "effect": "all poekmon within 2 tiles have no abilities (aura)",
    "face": "cards/abilities/neutralizing-gas-76880df9.jpg",
+   "group": null
+  },
+  "New Fae": {
+   "class": null,
+   "effect": "if fairy type damage would deal more damage to the target then its normal attack type, the attack is treated as fairy type instead against those targets",
+   "face": "cards/abilities/new-fae-ecdb315d.jpg",
    "group": null
   },
   "Nightmare": {
@@ -1196,7 +1358,7 @@
   },
   "Nurse": {
    "class": null,
-   "effect": "50% chance to heal neighbors from status conditions at the end of each turn",
+   "effect": "50% chance to heal adjacent allies from status conditions at the end of each turn",
    "face": "cards/abilities/nurse-7e2ac164.jpg",
    "group": null
   },
@@ -1220,7 +1382,7 @@
   },
   "Overgrow": {
    "class": null,
-   "effect": "base attack power is 1.5x when hp is 1/3 or lower",
+   "effect": "this pokemons attack deals 1.5x damage when they are below 1/3rd max hp",
    "face": "cards/abilities/overgrow-f9df811f.jpg",
    "group": null
   },
@@ -1228,6 +1390,12 @@
    "class": null,
    "effect": "cannot be slept, confused, or paralyzed. this pokemon is immune to abilities that would lower its stats at the start of a turn",
    "face": "cards/abilities/own-tempo-00bda817.jpg",
+   "group": null
+  },
+  "Panic Response": {
+   "class": null,
+   "effect": "this pokemon has +2 range while suffering from a status ailment",
+   "face": "cards/abilities/panic-response-997e880c.jpg",
    "group": null
   },
   "Parental Bond": {
@@ -1286,7 +1454,7 @@
   },
   "Pixilate": {
    "class": null,
-   "effect": "if fairy damage would deal more damage to the target, this pokemons attack is treated as fairy type against that target",
+   "effect": "when adjacent allies attack, their attack is treated as Fairy type",
    "face": "cards/abilities/pixilate-c4cd540f.jpg",
    "group": null
   },
@@ -1294,6 +1462,12 @@
    "class": null,
    "effect": "all adjacent tiles and tiles this pokemon poison enemies who and heal allies for 1/16 their total hp end their turn on them. each time a new movement occurs, previous trail dissapears",
    "face": "cards/abilities/poison-current-f8183a92.jpg",
+   "group": null
+  },
+  "Poison Drinker": {
+   "class": null,
+   "effect": "this pokemons attacks deal 1.3x damage to poisoned pokemon and remove the poisoned condition (this attack cannot inflict the poisoned condition to a pokemon whos poison was removed this was this turn)",
+   "face": "cards/abilities/poison-drinker-74407f0c.jpg",
    "group": null
   },
   "Poison Heal": {
@@ -1404,6 +1578,12 @@
    "face": "cards/abilities/pure-power-6aa68aec.jpg",
    "group": null
   },
+  "Pure of Heart": {
+   "class": null,
+   "effect": "this pokemon cannot be poisoned and is immune to start of turn effects",
+   "face": "cards/abilities/pure-of-heart-7020a1af.jpg",
+   "group": null
+  },
   "Purify": {
    "class": null,
    "effect": "start of turn: heal the status of all friendly pokemon within 2 and restore 1/4 of their hp if you do",
@@ -1440,9 +1620,15 @@
    "face": "cards/abilities/quick-feet-1c92d8c8.jpg",
    "group": null
   },
+  "Radioactive": {
+   "class": null,
+   "effect": "replace this pokemons chance to burn with a chance to paralyze",
+   "face": "cards/abilities/radioactive-fa8c2898.jpg",
+   "group": null
+  },
   "Rain Dish": {
    "class": null,
-   "effect": "heal 1/8hp each turn in the rain",
+   "effect": "heal 1/8hp each turn in the rain (end of turn)",
    "face": "cards/abilities/rain-dish-37d93219.jpg",
    "group": null
   },
@@ -1450,6 +1636,12 @@
    "class": null,
    "effect": "raises speed 1 stage when hit by Bug Ghost or Dark move",
    "face": "cards/abilities/rattled-835ebd97.jpg",
+   "group": null
+  },
+  "Reflective Body": {
+   "class": null,
+   "effect": "if this pokemon is in the sun, increase speed of all friendly pokemon within 3 (start of turn)",
+   "face": "cards/abilities/reflective-body-766ba874.jpg",
    "group": null
   },
   "Refridgerate": {
@@ -1462,6 +1654,18 @@
    "class": null,
    "effect": "restores 1/8 hp at the end of each turn",
    "face": "cards/abilities/regenerator-4ebeca26.jpg",
+   "group": null
+  },
+  "Reinforced Retina": {
+   "class": null,
+   "effect": "when this pokemon attacks in the sun, its accuracy can not be lowered below its listed value by any means",
+   "face": "cards/abilities/reinforced-retina-272e9471.jpg",
+   "group": null
+  },
+  "Resolve": {
+   "class": null,
+   "effect": "when this pokemon ko's a pokemon, raise its defense",
+   "face": "cards/abilities/resolve-43faeff8.jpg",
    "group": null
   },
   "Reversi": {
@@ -1502,13 +1706,13 @@
   },
   "Run Up": {
    "class": null,
-   "effect": "5% extra base power for each tile moved this turn before attack",
+   "effect": "this pokemon deals 1.05x damage per tile moved this turn before its attack",
    "face": "cards/abilities/run-up-a329c59e.jpg",
    "group": null
   },
   "Sand Force": {
    "class": null,
-   "effect": "attack has 1.3 base power if used in sandstorm",
+   "effect": "attacks deal 1.3x damage in sand weather",
    "face": "cards/abilities/sand-force-8dfb4867.jpg",
    "group": null
   },
@@ -1554,9 +1758,15 @@
    "face": "cards/abilities/schooling-2f983aa5.jpg",
    "group": null
   },
+  "Scorch Marks": {
+   "class": null,
+   "effect": "this pokemon deals 1.15x damage. if it was hit by a fire move this round or last round, it deals .9x damage instead",
+   "face": "cards/abilities/scorch-marks-9d57d849.jpg",
+   "group": null
+  },
   "Scrappy": {
    "class": null,
-   "effect": "can hit Ghosts",
+   "effect": "this pokemons attacks can hit ghost pokemon",
    "face": "cards/abilities/scrappy-b06777c2.jpg",
    "group": null
   },
@@ -1586,13 +1796,13 @@
   },
   "Shackle": {
    "class": null,
-   "effect": "Lowers range of target by 1 tile",
+   "effect": "this pokemons attacks lower targets range",
    "face": "cards/abilities/shackle-59e0bc1c.jpg",
    "group": null
   },
   "Shadow Dash": {
    "class": null,
-   "effect": "When no pokemon within 3, range increases 2",
+   "effect": "When no pokemon are within 3, range increases 2",
    "face": "cards/abilities/shadow-dash-ce3965f2.jpg",
    "group": null
   },
@@ -1698,6 +1908,18 @@
    "face": "cards/abilities/snow-warning-5cfcab70.jpg",
    "group": null
   },
+  "Social Pheremones": {
+   "class": null,
+   "effect": "this pokemons attacks deal 1.1x damage for every friendly pokemon within 2 that shares at least 1 type with this pokemon",
+   "face": "cards/abilities/social-pheremones-9802d5ad.jpg",
+   "group": null
+  },
+  "Soft Shelled": {
+   "class": null,
+   "effect": "this pokemon takes 2.25x damage from crits, but takes 0.9x damage from non crits",
+   "face": "cards/abilities/soft-shelled-59bd4678.jpg",
+   "group": null
+  },
   "Solar Opposite": {
    "class": null,
    "effect": "if lunatone is on the field, this pokemon can make a second move after attacking with a range of 2. This pokemon must end its move on a map asset to be affected by or affect it",
@@ -1748,7 +1970,7 @@
   },
   "Spirit": {
    "class": null,
-   "effect": "Restore hp to 1/2 and gain 1 attack when hp reaches 1/4",
+   "effect": "Restore hp to 1/2 and increase attack when hp reaches 1/4",
    "face": "cards/abilities/spirit-f1ec13b6.jpg",
    "group": null
   },
@@ -1790,7 +2012,7 @@
   },
   "Stance Change": {
    "class": null,
-   "effect": "when this pokemon attacks, switch to shield form",
+   "effect": "when this pokemon attacks, switch to between blade and shield form",
    "face": "cards/abilities/stance-change-8ce6b39e.jpg",
    "group": null
   },
@@ -1832,7 +2054,7 @@
   },
   "Storm Drain": {
    "class": null,
-   "effect": "enemy pokemon with Water attacks must attack this pokemon if possible. when this pokemon is hit by a Water move, raises attack 1 stage and take no damage",
+   "effect": "when an enemy pokemon with a water attack makes an attack, it must target this pokemon if possible. water attacks that include this pokemon are completely nullified, and this pokemons attack is raised",
    "face": "cards/abilities/storm-drain-ef2bd795.jpg",
    "group": null
   },
@@ -1850,8 +2072,20 @@
   },
   "Suction Cups": {
    "class": null,
-   "effect": "cannot be forced backwards by enemy pokemon effects",
+   "effect": "cannot be pushed by enemy pokemon effects",
    "face": "cards/abilities/suction-cups-ef0ff13b.jpg",
+   "group": null
+  },
+  "Sunlit Garden": {
+   "class": null,
+   "effect": "if this pokemon is in the sun, any friendly pokemon that move to within 2 or leave beyond 2 restore 1/16 their total hp. this effect can only trigger once during a pokemons turn",
+   "face": "cards/abilities/sunlit-garden-6e27c19c.jpg",
+   "group": null
+  },
+  "Super Conductor": {
+   "class": null,
+   "effect": "this pokemons attack deals 1.3x damage to paralyzed targets and removes the paralyzed condition (this attack cannot inflict the paralyzed condition to a pokemon whos paralysis was removed this way this turn)",
+   "face": "cards/abilities/super-conductor-42c1761b.jpg",
    "group": null
   },
   "Super Fighting Robot": {
@@ -1862,8 +2096,14 @@
   },
   "Super Luck": {
    "class": null,
-   "effect": "one extra crit stage",
+   "effect": "this pokemon has +1 crit stage",
    "face": "cards/abilities/super-luck-8099895c.jpg",
+   "group": null
+  },
+  "Supernova": {
+   "class": null,
+   "effect": "this pokemons attacks deal 1.3x damage to burned pokemon and remove the burned condition (this attack cannot inflict the burned condition to a pokemon whose burn was removed this way this turn)",
+   "face": "cards/abilities/supernova-c4cdd130.jpg",
    "group": null
   },
   "Supersweet Syrup": {
@@ -1886,7 +2126,7 @@
   },
   "Swarm": {
    "class": null,
-   "effect": "base attack power is 1.5x when hp is 1/3 or lower",
+   "effect": "this pokemons attacks deal 1.5x damage when it is below 1/3 hp",
    "face": "cards/abilities/swarm-d881470b.jpg",
    "group": null
   },
@@ -1988,7 +2228,7 @@
   },
   "Thick Fat": {
    "class": null,
-   "effect": "halves damage from Ice and Fire type attacks",
+   "effect": "this pokemon takes 1/2 damage from ice and fire type moves",
    "face": "cards/abilities/thick-fat-2240f4b2.jpg",
    "group": null
   },
@@ -2018,7 +2258,7 @@
   },
   "Torrent": {
    "class": null,
-   "effect": "base attack power is 1.5x when hp is 1/3 or lower",
+   "effect": "this pokemons attacks deal 1.5x damage when it is below 1/3 hp",
    "face": "cards/abilities/torrent-745159c3.jpg",
    "group": null
   },
@@ -2070,6 +2310,18 @@
    "face": "cards/abilities/truant-088eb700.jpg",
    "group": null
   },
+  "True Ground": {
+   "class": null,
+   "effect": "enemy pokemon with Electric attacks must attack this pokemon if possible. when this pokemon is hit by an Electric move, raises defense and take no damage",
+   "face": "cards/abilities/true-ground-e958a317.jpg",
+   "group": null
+  },
+  "True Magnet": {
+   "class": null,
+   "effect": "enemy pokemon with Electric attacks must attack this pokemon if possible. when this pokemon is hit by an Electric move, raises range and take no damage",
+   "face": "cards/abilities/true-magnet-517966f4.jpg",
+   "group": null
+  },
   "Unaware": {
    "class": null,
    "effect": "ignores any stat changes that would reduce damage dealt when attacking. ignores any stat changes that would increase damage dealt when defending",
@@ -2102,7 +2354,7 @@
   },
   "Vanguard": {
    "class": null,
-   "effect": "attack has 1.5x base power when this pokemon is the first to move",
+   "effect": "this pokemons attacks deal 1.5x damage if it is the first of your pokemon to take its turn this round",
    "face": "cards/abilities/vanguard-e541f0f5.jpg",
    "group": null
   },
@@ -2126,7 +2378,7 @@
   },
   "Volt Absorb": {
    "class": null,
-   "effect": "Heal 1/8 when hit by Electric move",
+   "effect": "Heal 1/8 when hit by Electric move (abosrbs attack)",
    "face": "cards/abilities/volt-absorb-f0f72a1f.jpg",
    "group": null
   },
@@ -2156,7 +2408,7 @@
   },
   "Water Absorb": {
    "class": null,
-   "effect": "restores 1/8 hp when hit by a Water type move",
+   "effect": "restores 1/8 hp when hit by a Water type move (absorbs attack)",
    "face": "cards/abilities/water-absorb-623be7a2.jpg",
    "group": null
   },
@@ -2164,6 +2416,12 @@
    "class": null,
    "effect": "restores 1/8 hp when hit by a Water type move",
    "face": "cards/abilities/water-absorb-water-80326a72.jpg",
+   "group": null
+  },
+  "Water Basin": {
+   "class": null,
+   "effect": "this pokemon sets up the rain weather condition on tiles within 2 if it ends its turn in rain",
+   "face": "cards/abilities/water-basin-172ede73.jpg",
    "group": null
   },
   "Water Bubble": {
@@ -2178,10 +2436,22 @@
    "face": "cards/abilities/water-compaction-9664de80.jpg",
    "group": null
   },
+  "Water Shield": {
+   "class": null,
+   "effect": "when this pokemon is in the rain, friendly pokemon within 2 take .95x damage from attacks",
+   "face": "cards/abilities/water-shield-3572c24e.jpg",
+   "group": null
+  },
   "Water Veil": {
    "class": null,
    "effect": "cannot be burned",
    "face": "cards/abilities/water-veil-62ce8ef6.jpg",
+   "group": null
+  },
+  "Water Wheel": {
+   "class": null,
+   "effect": "enemy pokemon with Water attacks must attack this pokemon if possible. when this pokemon is hit by a Water attack, restore its held item and take no damage",
+   "face": "cards/abilities/water-wheel-6ca7d352.jpg",
    "group": null
   },
   "Wave Rider": {
@@ -2245,9 +2515,15 @@
   "skills": "cards/back-skills-v5.jpg"
  },
  "items": {
+  "Ability Patch": {
+   "class": "Consumable",
+   "effect": "swap this pokemons ability with a different one of its valid abilities",
+   "face": "cards/items/ability-patch-e6bd6934.jpg",
+   "group": null
+  },
   "Abomasite": {
    "class": null,
-   "effect": "abomasnow holding this item can mega evolve. when this pokemon is standing in snow weather, that weather cannot be replaced by a different weather condition",
+   "effect": "abomasnow holding this item can mega evolve. when this pokemon is standing in snow weather, that weather lasts an extra turn",
    "face": "cards/items/abomasite-eedd95eb.jpg",
    "group": "Mega Stone"
   },
@@ -2271,7 +2547,7 @@
   },
   "Aggronite": {
    "class": "Consumable",
-   "effect": "aggron holding this item can mega evolve. this item can be \"consumed\" to give the users next attack an addative .1x attack multiplier per enemy pokemon within 3 that has a super effective attack on this pokemon",
+   "effect": "aggron holding this item can mega evolve. this item can be \"consumed\" to give the users next attack a 1.1x attack multiplier per enemy pokemon within 3 that has a super effective attack on this pokemon",
    "face": "cards/items/aggronite-01da1079.jpg",
    "group": "Mega Stone"
   },
@@ -2325,7 +2601,7 @@
   },
   "Banettite": {
    "class": "Consumable",
-   "effect": "bannette holding this item can mega evolve. this item can be \"consumed\" to supress one distance based aura being created from an enemy pokemon within 2 until the end of the round",
+   "effect": "bannette holding this item can mega evolve. this item can be \"consumed\" to supress one ability that checks for distance to a target from being created from an enemy pokemon within 2 until the end of the round",
    "face": "cards/items/banettite-aea453b2.jpg",
    "group": "Mega Stone"
   },
@@ -2379,13 +2655,13 @@
   },
   "Blastoisinite": {
    "class": "Active",
-   "effect": "blastoise holding this item can mega evolve. when this pokemon would be affected by a status condition from an enemy, ignore it and give the next attack this pokemon makes an addative 0.1x multiplier",
+   "effect": "blastoise holding this item can mega evolve. when this pokemon is affected by a status condition from an enemy, give your attacks a 1.15x damage multiplier",
    "face": "cards/items/blastoisinite-b8bcf57e.jpg",
    "group": "Mega Stone"
   },
   "Blazikenite": {
    "class": "Consumable",
-   "effect": "blaziken holding this item can mega evolve. this item can be \"consumed\" to give an addative .1x attack multiplier on for each turn before the current that this pokemon has attacked",
+   "effect": "blaziken holding this item can mega evolve. this item can be \"consumed\" to give a 1.1x attack multiplier on for each turn before the current that this pokemon has attacked",
    "face": "cards/items/blazikenite-0cc54b93.jpg",
    "group": "Mega Stone"
   },
@@ -2393,6 +2669,12 @@
    "class": "Consumable",
    "effect": "trigger this pokemons ability if that ability is protosynthesis or quark drive",
    "face": "cards/items/booster-energy-f6fac433.jpg",
+   "group": null
+  },
+  "Bottle Cap": {
+   "class": "Consumable",
+   "effect": "choose a stat and clear any negative stat stages it currently has",
+   "face": "cards/items/bottle-cap-a5b68bea.jpg",
    "group": null
   },
   "Burn Block": {
@@ -2433,7 +2715,7 @@
   },
   "Chesnaughtite": {
    "class": "Consumable",
-   "effect": "chesnaught holding this item can mega evolve. this item can be \"consumed\" to treat its ability as if holder has ko'd 1 more pokemon",
+   "effect": "chesnaught holding this item can mega evolve. this item can be \"consumed\" to treat its ability as if holder has ko'd 1 more pokemon until the end of the round",
    "face": "cards/items/chesnaughtite-08542e1b.jpg",
    "group": "Mega Stone"
   },
@@ -2744,8 +3026,8 @@
    "group": "Mega Stone"
   },
   "Glalitite": {
-   "class": "Active",
-   "effect": "glalie holding this item can mega evolve. holder cannot be statused",
+   "class": "Consumable",
+   "effect": "glalie holding this item can mega evolve. item can be \"consumed\" to cleanse holder of any status and prevent holder from being statused until the end of the turn",
    "face": "cards/items/glalitite-47a05074.jpg",
    "group": "Mega Stone"
   },
@@ -2785,10 +3067,10 @@
    "face": "cards/items/greninjite-8905f0a9.jpg",
    "group": "Mega Stone"
   },
-  "Gyradosite": {
+  "Gyaradosite": {
    "class": "Active",
    "effect": "gyrados holding this item can mega evolve. holder can not be considered grounded.",
-   "face": "cards/items/gyradosite-4b9b304f.jpg",
+   "face": "cards/items/gyaradosite-12144dad.jpg",
    "group": "Mega Stone"
   },
   "Hare Charm": {
@@ -2817,7 +3099,7 @@
   },
   "Heracronite": {
    "class": "Consumable",
-   "effect": "heracross holding this item can mega evolve. this item can be \"consumed\" to give the user an addative .1x attack and defense multiplier per enemy within 3 tiles that shares at least 1 type with user",
+   "effect": "heracross holding this item can mega evolve. this item can be \"consumed\" to give the user a 1.1x attack and defense multiplier per enemy within 3 tiles that shares at least 1 type with user",
    "face": "cards/items/heracronite-d453365d.jpg",
    "group": "Mega Stone"
   },
@@ -3021,7 +3303,7 @@
   },
   "Meowsticite": {
    "class": "Consumable",
-   "effect": "mewostic holding this item can mega evolve. holder can change its attack type to grass or ghost",
+   "effect": "mewostic holding this item can mega evolve. holder can \"consume\" this item change the type of its current attack to grass or ghost",
    "face": "cards/items/meowsticite-7907237c.jpg",
    "group": "Mega Stone"
   },
@@ -3123,7 +3405,7 @@
   },
   "Pinsirite": {
    "class": "Consumable",
-   "effect": "pinsir holding this item can mega evolve. this item can be \"consumed\" to give the user an addative .1x attack and defense multiplier per enemy within 3 tiles that shares at least 1 type with user",
+   "effect": "pinsir holding this item can mega evolve. this item can be \"consumed\" to give the user a 1.1x attack and defense multiplier per enemy within 3 tiles that shares at least 1 type with user",
    "face": "cards/items/pinsirite-f75dd7ab.jpg",
    "group": "Mega Stone"
   },
@@ -3242,8 +3524,8 @@
    "group": "Type 3"
   },
   "Sablenite": {
-   "class": "Active",
-   "effect": "sableye holding this item can mega evolve. holder cannot be statused",
+   "class": "Consumable",
+   "effect": "sableye holding this item can mega evolve. item can be \"consumed\" to cleanse holder of any status and prevent holder from being statused until the end of the turn",
    "face": "cards/items/sablenite-a1fa5b7b.jpg",
    "group": "Mega Stone"
   },
@@ -3278,8 +3560,8 @@
    "group": null
   },
   "Sceptilite": {
-   "class": "Active",
-   "effect": "sceptile holding this item can mega evolve. holder cannot be statused",
+   "class": "Consumable",
+   "effect": "sceptile holding this item can mega evolve. item can be \"consumed\" to cleanse holder of any status and prevent holder from being statused until the end of the turn",
    "face": "cards/items/sceptilite-f8c2ca19.jpg",
    "group": "Mega Stone"
   },
@@ -3297,13 +3579,13 @@
   },
   "Scovillainite": {
    "class": "Active",
-   "effect": "scovillain holding this item can mega evolve. holders attack cleanses targets of status effects and restores 1/8 total hp per cleansed target",
+   "effect": "scovillain holding this item can mega evolve. holders attack cleanses targets of status effects and restores user 1/8 total hp per cleansed target",
    "face": "cards/items/scovillainite-26350b43.jpg",
    "group": "Mega Stone"
   },
   "Scraftinite": {
    "class": "Consumable",
-   "effect": "scrafty holding this item can mega evolve. this item can be \"consumed\" to prevent and cleanse any status on a friendly pokemon within 3",
+   "effect": "scrafty holding this item can mega evolve. this item can be \"consumed\" to prevent and cleanse any status on a friendly pokemon within 3 for the rest of the round",
    "face": "cards/items/scraftinite-d66c84b5.jpg",
    "group": "Mega Stone"
   },
@@ -3339,7 +3621,7 @@
   },
   "Skarmorite": {
    "class": "Active",
-   "effect": "skarmory holding this item can mega evolve. any attack that targets this pokemon and another pokemon has a negative, addative .1x multiplier on each target for each target over 1 that the attack suceeds on",
+   "effect": "skarmory holding this item can mega evolve. any attack that targets this pokemon and another pokemon 0.9x multiplier on each target for each target over 1 that the attack suceeds on",
    "face": "cards/items/skarmorite-bc9ebcfe.jpg",
    "group": "Mega Stone"
   },
@@ -3627,7 +3909,7 @@
   },
   "Tyranitarite": {
    "class": "Active",
-   "effect": "tyranitar holding this item can mega evolve. when this pokemon is standing in the sand weather, that weather cannot be replaced by a different weather condition",
+   "effect": "tyranitar holding this item can mega evolve. when this pokemon is standing in the sand weather, it deals 1/8th instead of 1/16th at the end of turns",
    "face": "cards/items/tyranitarite-ce672a31.jpg",
    "group": "Mega Stone"
   },
@@ -4055,7 +4337,7 @@
   },
   "Tactical Retreat": {
    "class": "Recovery",
-   "effect": "restore 40 hp to all allies and give them +1 range. Allies with no enemies within 2 tiles (ignoring all terrain) restore 80 hp but do not receive the range bonus",
+   "effect": "restore 40 hp to all allies and give them +1 range. Allies with no enemies within 2 tiles (ignoring all obstacles) restore 80 hp but do not receive the range bonus",
    "face": "cards/skills/tactical-retreat-a8553ddd.jpg",
    "group": null
   },
