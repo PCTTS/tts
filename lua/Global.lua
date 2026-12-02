@@ -4147,7 +4147,8 @@ CALC_CHOICES = {   -- the buttons: crit, direction (and how many times over), th
   dist = { { id = "0", value = 0 }, { id = "1", value = 1 }, { id = "2", value = 2 }, { id = "3", value = 3 } },
 }
 CALC_ON, CALC_OFF = "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7", "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4"
-CALC_W, CALC_LABEL, CALC_BOX, CALC_ROW = 452, 70, 38, 26
+-- (a text box shows nothing at all unless it is at least 14 taller than its font: a 26-tall box hid 13-point text)
+CALC_W, CALC_LABEL, CALC_BOX, CALC_ROW = 452, 70, 38, 30
 calcState = calcState or {}   -- the calculator's inputs (survives the UI being rebuilt)
 calcViewers, calcPicking = {}, {}   -- who has it open; who is picking a Pokémon from the table for which side
 

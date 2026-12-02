@@ -2214,6 +2214,19 @@ def main():
           and len([e for e in cp[0].iter("Text") if (e.get("id") or "").startswith("calcType_")]) == 18,
           "the calculator is one panel (not one per player) in the dock, with a box for each of the sheet's inputs and "
           "the defender's multiplier against all 18 types")
+    # every text box in the UI tall enough to show its text (TTS draws none at all in a box less than 14 taller than
+    # its font): the box's own height, or its frame's, or its row's
+    parents = {c: p for p in root.iter() for c in p}
+    def box_height(e):
+        while e is not None:
+            for k in ("height", "preferredHeight"):
+                v = e.get(k) or ""
+                if v.isdigit():
+                    return int(v)
+            e = parents.get(e)
+    short = [(e.get("id"), box_height(e), e.get("fontSize")) for e in root.iter("InputField")
+             if box_height(e) is not None and int(e.get("fontSize") or 14) + 14 > box_height(e)]
+    check(not short, f"every text box is tall enough to show its text (at least 14 taller than its font) {short[:3]}")
     lua.execute(r"""
       calcState = {}
       toolClick({ color = "White" }, "-1", "tool_calc")
