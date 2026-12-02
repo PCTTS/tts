@@ -2210,12 +2210,34 @@ def main():
     cp = [e for e in root.iter() if e.get("id") == "calc"]
     check(len(cp) == 1 and cp[0].get("active") == "false" and not any(e.get("id") == "calc_White" for e in root.iter())
           and cp[0] in list(next(e for e in root.iter() if e.get("id") == "dock"))
-          and len([e for e in cp[0].iter("InputField")]) == len(list(g.CALC_FIELDS.keys())) == 28
+          and len([e for e in cp[0].iter("InputField")]) == len(list(g.CALC_FIELDS.keys())) == 26
+          and len([e for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcSel_")]) == 5
           and len([e for e in cp[0].iter("Text") if (e.get("id") or "").startswith("calcType_")]) == 18,
-          "the calculator is one panel (not one per player) in the dock, with a box for each of the sheet's inputs and "
-          "the defender's multiplier against all 18 types")
-    # every text box in the UI tall enough to show its text (TTS draws none at all in a box less than 14 taller than
-    # its font): the box's own height, or its frame's, or its row's
+          "the calculator is one panel (not one per player) in the dock, with a cell for each of the sheet's inputs "
+          "(26 typed, 5 chosen from a list) and the defender's multiplier against all 18 types")
+    # laid out by hand like the sheet: every cell inside the panel, and no two cells of the panel on top of each
+    # other (the lists that open under cells excepted: they are meant to cover what's below)
+    def rects(parent):
+        out = []
+        for e in parent:
+            if e.get("rectAlignment") == "UpperLeft" and e.get("offsetXY"):
+                x, y = (float(n) for n in e.get("offsetXY").split())
+                out.append((e, x, -y, float(e.get("width")), float(e.get("height"))))
+        return out
+    pw, ph = float(cp[0].get("width")), float(cp[0].get("height"))
+    top = [r for r in rects(cp[0]) if not (r[0].get("id") or "").startswith(("calcSug_", "calcMenu_"))]
+    outside = [r[0].get("id") for r in top if r[1] < 0 or r[2] < 0 or r[1] + r[3] > pw or r[2] + r[4] > ph]
+    cells = [r for r in top if r[0].get("color") != g.CALC_LINE]
+    overlap = [(a[0].get("id"), b[0].get("id")) for i, a in enumerate(cells) for b in cells[i + 1:]
+               if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]]
+    popups = [r for r in rects(cp[0]) if (r[0].get("id") or "").startswith(("calcSug_", "calcMenu_"))]
+    check(not outside and not overlap and len(popups) == 7
+          and all(r[1] + r[3] <= pw and r[2] + r[4] <= ph for r in popups)
+          and rects(cp[0]).index(popups[0]) > max(rects(cp[0]).index(r) for r in top),
+          f"the calculator's cells lie inside the panel without overlapping; the 2 names' lists and 5 dropdown lists fit "
+          f"in it and come last (drawn over the cells) {outside[:3]} {overlap[:3]}")
+    # every text box in the UI tall enough to show its text (TTS draws none at all in a box less than 15 taller than
+    # its font: a 27-tall box hid 13-point text and showed 12): the box's own height, or its frame's, or its row's
     parents = {c: p for p in root.iter() for c in p}
     def box_height(e):
         while e is not None:
@@ -2225,8 +2247,8 @@ def main():
                     return int(v)
             e = parents.get(e)
     short = [(e.get("id"), box_height(e), e.get("fontSize")) for e in root.iter("InputField")
-             if box_height(e) is not None and int(e.get("fontSize") or 14) + 14 > box_height(e)]
-    check(not short, f"every text box is tall enough to show its text (at least 14 taller than its font) {short[:3]}")
+             if box_height(e) is not None and int(e.get("fontSize") or 14) + 15 > box_height(e)]
+    check(not short, f"every text box is tall enough to show its text (at least 15 taller than its font) {short[:3]}")
     check(all(e.get("placeholder") is not None for e in root.iter("InputField") if e.get("id")),
           "every text box has its own placeholder (TTS's default, \"Enter text...\", shows cut off in a small box)")
     lua.execute(r"""
@@ -2239,7 +2261,13 @@ def main():
       sheet1 = { att = UI.getAttribute("calcIn_att", "text"), def = UI.getAttribute("calcIn_def", "text"),
         acc = UI.getAttribute("calcAcc", "text"), dmg = UI.getAttribute("calcDmg", "text"), hp = UI.getAttribute("calcHp", "text"),
         fai = UI.getAttribute("calcType_18", "text"), psy = UI.getAttribute("calcType_11", "text"),
-        bug = UI.getAttribute("calcType_12", "text"), fig = UI.getAttribute("calcType_7", "text") }
+        bug = UI.getAttribute("calcType_12", "text"), fig = UI.getAttribute("calcType_7", "text"),
+        faiBg = UI.getAttribute("calcTypeBg_18", "color"), psyBg = UI.getAttribute("calcTypeBg_11", "color"),
+        psyInk = UI.getAttribute("calcType_11", "color"), bugBg = UI.getAttribute("calcTypeBg_12", "color"),
+        attP = UI.getAttribute("calcT_att_p", "text"), attPBg = UI.getAttribute("calcTBg_att_p", "color"),
+        attM = UI.getAttribute("calcT_att_m", "text"), defP = UI.getAttribute("calcT_def_p", "text"),
+        defS = UI.getAttribute("calcT_def_s", "text"), defSBg = UI.getAttribute("calcTBg_def_s", "color"),
+        defM = UI.getAttribute("calcT_def_m", "text") }
       sheet2 = calcResult({ att = "Shaymin Sky", def = "Tyranitar" })
       sheet4 = calcResult({ att = "Tyranitar", def = "Latios", d20 = 20, dir = "Front", height = 0, walk = 0, dist = 0 })
       xAcc = calcResult({ att = "Lucario", def = "Tyranitar" }).acc
@@ -2249,13 +2277,18 @@ def main():
     one = g.sheet1
     check(g.bothSee == "White|Red" and g.redOnly == "Red" and calls.attrs["calc.active"] == "true",
           "two players open it: both see the one panel; one closes it, the other still has it")
-    check((one.att, one["def"], one.acc, one.dmg, one.hp) == ("Tapu Lele", "Scrafty Mega", "105", "90", "150 / 240")
+    check((one.att, one["def"], one.acc, one.dmg, one.hp) == ("Tapu Lele", "Scrafty Mega", "105", "90", "150")
           and (g.sheet2.acc, g.sheet2.dmg, g.sheet2.hp) == (98, 87, 223) and (g.sheet4.acc, g.sheet4.dmg, g.sheet4.hp) == (81, 63, 207),
           "typed names find their Pokémon, and the results are the sheet's own (calculators 1, 2 and 4 of the 2026-12-02 "
           "export: accuracy, damage, HP after)")
-    check((one.fai, one.psy, one.bug, one.fig) == ("FAI\n2.25", "PSY\n0", "BUG\n1", "FIG\n1.5") and g.xAcc in ("x", "X"),
+    check((one.fai, one.psy, one.bug, one.fig) == ("2.25", "0", "1", "1.5") and g.xAcc in ("x", "X")
+          and (one.faiBg, one.psyBg, one.psyInk, one.bugBg) == ("#73D216", "#2C3436", "#E6CC5B", "#FFFFFF"),
           "the defender's type multipliers are the sheet's TYPEMULT (Dark/Fighting: Fairy 2.25, Psychic 0, Bug 1, "
-          "Fighting 1.5); a move with no accuracy number shows it as the sheet has it")
+          "Fighting 1.5) in the sheet's colours; a move with no accuracy number shows it as the sheet has it")
+    check((one.attP, one.attPBg, one.attM, one.defP, one.defS, one.defSBg, one.defM)
+          == ("Psychic", g.TYPE_COLORS.Psychic, g.stats["Tapu Lele"].move.type, "Dark", "Fighting", g.TYPE_COLORS.Fighting,
+              g.stats["Scrafty Mega"].move.type),
+          "beside the names, as the sheet's P/S/M Type columns: each one's types and its move's type, in the types' colours")
 
     # the formulas against a separate transcription of the sheet's cells, on many random inputs
     import random
@@ -2340,7 +2373,7 @@ def main():
                    + (f" ({len(bad)} differ, e.g. {bad[0]})" if bad else ""))
 
     lua.execute(r"""
-      parsed = { calcParse("pType", "fir"), calcParse("mType", "neut"), calcParse("pType", "neut"), calcParse("atkStage", "9"),
+      parsed = { calcParse("dist", "5"), calcParse("dist", "-1"), calcParse("height", "-9"), calcParse("atkStage", "9"),
         calcParse("d20", "0"), calcParse("atkStage", "abc"), calcParse("walk", "2.7"), calcParse("atkMisc1", "1,5"),
         calcParse("att", "zzzzzz") }
       calcState = { att = "Tapu Lele", def = "Scrafty Mega", aspdStage = 2, dspdOvr = 99, d20 = 15, crit = 1.5 }
@@ -2350,16 +2383,37 @@ def main():
       calcClear(nil, "-1")
       cleared = {}
       for k, v in pairs(calcState) do cleared[k] = v end
-      calcChoose(nil, "-1", "calc_dir_Rear")
-      calcChoose(nil, "-1", "calc_dirx_3")
-      rear3 = calcState.dir
-      calcChoose(nil, "-1", "calc_dir_Side")
-      side3 = calcState.dir
-      calcChoose(nil, "-1", "calc_dirx_1")
-      side1 = calcState.dir
-      calcChoose(nil, "-1", "calc_crit_2")
-      crit = calcState.crit
-      critColors = UI.getAttribute("calc_crit_2", "colors")
+      -- the dropdown cells: a list opens under the cell for the clicker alone; a choice fills the cell for everyone
+      calcMenu({ color = "Red" }, "-1", "calcSel_dir")
+      dirMenu = { UI.getAttribute("calcMenu_dir", "active"), UI.getAttribute("calcMenu_dir", "visibility") }
+      calcMenu({ color = "White" }, "-1", "calcSel_crit")
+      calcMenu({ color = "Red" }, "-1", "calcSel_crit")   -- Red moves to the crit list: two see it, nobody the other
+      critMenu = { UI.getAttribute("calcMenu_crit", "visibility"), UI.getAttribute("calcMenu_dir", "active") }
+      calcOption({ color = "Red" }, "-1", "calcOpt_crit_3")
+      crit = { calcState.crit, UI.getAttribute("calcSel_crit", "text"), UI.getAttribute("calcMenu_crit", "visibility") }
+      calcMenu({ color = "Red" }, "-1", "calcSel_dir")
+      calcOption({ color = "Red" }, "-1", "calcOpt_dir_8")
+      dir = { calcState.dir, UI.getAttribute("calcSel_dir", "text"), UI.getAttribute("calcMenu_dir", "active") }
+      calcOption({ color = "White" }, "-1", "calcOpt_mType_20")
+      calcOption({ color = "White" }, "-1", "calcOpt_pType_3")
+      types = { calcState.mType, calcState.pType, UI.getAttribute("calcSelBg_pType", "color"),
+        UI.getAttribute("calcSel_pType", "textColor"), UI.getAttribute("calcSelBg_mType", "color") }
+      calcOption({ color = "White" }, "-1", "calcOpt_pType_1")
+      noType = { calcState.pType, UI.getAttribute("calcSel_pType", "text"), UI.getAttribute("calcSelBg_pType", "color") }
+      calcMenu({ color = "White" }, "-1", "calcSel_crit")   -- White closes it
+      noMenus = UI.getAttribute("calcMenu_crit", "active")
+      -- typing a name: the matching Pokémon listed under the cell, to the typist only; a click on one picks it
+      calcTyping({ color = "Red" }, "scraf", "calcIn_def")
+      sug = { UI.getAttribute("calcSug_def", "active"), UI.getAttribute("calcSug_def", "visibility"),
+        UI.getAttribute("calcSugRow_def_1", "text"), UI.getAttribute("calcSugRow_def_2", "text"),
+        UI.getAttribute("calcSugCell_def_2", "active"), UI.getAttribute("calcSugCell_def_3", "active") }
+      calcSuggestPick({ color = "Red" }, "-1", "calcSugRow_def_2")
+      sugPicked = { calcState.def, UI.getAttribute("calcIn_def", "text"), UI.getAttribute("calcSug_def", "active") }
+      calcTyping({ color = "White" }, "zzzzqq", "calcIn_att")
+      noneFound = UI.getAttribute("calcSug_att", "active")
+      calcTyping({ color = "White" }, "tyran", "calcIn_att")
+      calcEdited({ color = "White" }, "tyran", "calcIn_att")   -- Enter, or leaving the cell: the list's first name
+      typedEnter = { calcState.att, UI.getAttribute("calcSug_att", "active") }
       -- picking the defender from the table: a damaged Pokémon brings its HP
       target = spawnPokemon("Tyranitar", "Red")
       local st = figureState(target); st.hp = 120; target.memo = JSON.encode(st)
@@ -2371,15 +2425,25 @@ def main():
       target.destroyed = true
     """)
     pr = g.parsed
-    check([pr[i] for i in range(1, 9)] == ["Fire", "Neutral", None, 6, 1, None, 2, 1.5] and pr[9] is None,
-          "what's typed is read as the sheet's dropdowns allow: a type from the start of its name (Neutral only for the "
-          "move), stages -6..6, the d20 1..20, whole numbers where it wants them; nonsense is left blank")
+    check([pr[i] for i in range(1, 9)] == [3, 0, -6, 6, 1, None, 2, 1.5] and pr[9] is None,
+          "what's typed is read as the sheet's dropdowns allow: the attack's distance 0..3, height and stages -6..6, "
+          "the d20 1..20, whole numbers where it wants them; nonsense is left blank")
     check(list(g.swapped.values()) == ["Scrafty Mega", "Tapu Lele", 2, 99, 15] and g.swappedBox == "Scrafty Mega"
           and dict(g.cleared) == {"att": "Scrafty Mega", "def": "Tapu Lele"},
           "Swap trades the attacker and defender with their SPD stage and override (as the sheet's does); Clear blanks "
           "everything but the two Pokémon")
-    check((g.rear3, g.side3, g.side1, g.crit) == ("Rear3x", "Side3x", "Side", 2.25) and g.critColors == g.CALC_ON,
-          "direction: front, side or rear, and how many times over; crit 1.5 or 2.25 (the chosen button lit)")
+    check(list(g.dirMenu.values()) == ["true", "Red"] and list(g.critMenu.values()) == ["White|Red", "false"]
+          and list(g.crit.values()) == [2.25, "2.25", "White"] and list(g.dir.values()) == ["Rear3x", "Rear3x", "false"]
+          and list(g.types.values()) == ["Neutral", "Fire", g.TYPE_COLORS.Fire, "#FFFFFF", "#D9D9D9"]
+          and (g.noType[1], g.noType[2], g.noType[3]) == (None, "", "#FFFFFF") and g.noMenus == "false",
+          "crit, direction and the type overrides are chosen from a list that opens under the cell, for the clicker "
+          "only; a choice fills the cell for everyone (types in their colours, None blanks it) and closes the list")
+    sug = list(g.sug.values())
+    check(sug[:2] == ["true", "Red"] and sug[2].startswith("Scrafty") and sug[3].startswith("Scrafty") and sug[4] == "true"
+          and sug[5] == "false" and list(g.sugPicked.values()) == [sug[3], sug[3], "false"] and g.noneFound == "false"
+          and list(g.typedEnter.values()) == ["Tyranitar", "false"],
+          "typing a name lists the matching Pokémon under the cell (to the typist only); a click on one, or Enter for "
+          "the first, puts it in the cell")
     check(g.pickWaiting == "def" and g.pickResult is False
           and list(g.picked.values())[:2] == ["Tyranitar", 120] and g.picked[4] == "Tyranitar" and g.picked[5] == "120"
           and g.picked[3] is None and g.calcViewers.Red is None,
