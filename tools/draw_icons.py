@@ -272,8 +272,22 @@ def target(d):
         d.line(P(x1, y1, x2, y2), fill=255, width=round(13 * K))
 
 
+def calculator(d):
+    """The damage calculator: a pocket calculator, its display along the top and a 3 x 3 grid of keys."""
+    x0, y0, x1, y1 = 22, 6, 106, 122
+    d.rounded_rectangle(P(x0, y0, x1, y1), radius=14 * K, fill=255)
+    d.rounded_rectangle(P(x0 + STROKE, y0 + STROKE, x1 - STROKE, y1 - STROKE), radius=7 * K, fill=0)
+    d.rectangle(P(x0 + 17, y0 + 17, x1 - 17, y0 + 33), fill=255)          # the display
+    key, gap = 14, 8                                                       # the keys
+    left = (x0 + x1) / 2 - (3 * key + 2 * gap) / 2
+    for r in range(3):
+        for c in range(3):
+            kx, ky = left + c * (key + gap), y0 + 46 + r * (key + gap)
+            d.rectangle(P(kx, ky, kx + key, ky + key), fill=255)
+
+
 SHAPES = {"pokeball": pokeball, "map": folded_map, "status": swirl, "item": potion, "skill": swords, "ability": sparkle,
-          "hide": hidden_eye, "flip": turn_round, "weather": weather, "attack": target,
+          "hide": hidden_eye, "flip": turn_round, "weather": weather, "attack": target, "calc": calculator,
           "die": die, "updown": updown, "turnccw": turn, "turncw": lambda d: turn(d, False), "doors": doors,
           "fling": fling, "spectate": spectate,
           **{f"glide-{a}": glide(a) for a in ("ne", "nw", "se", "sw")}}

@@ -248,14 +248,14 @@ def main():
         check("tooltip" not in xml and "tooltip" not in (REPO / "lua" / "Global.lua").read_text(encoding="utf-8"),
               "no hover text on any button (toolbar or pieces)")
         bar = next(e for e in root.iter() if e.get("id") == "toolbar")
-        check((bar.get("width"), bar.get("height")) == ("38", "342"), f"toolbar is 38 x 342, nine icons ({bar.get('width')} x {bar.get('height')})")
+        check((bar.get("width"), bar.get("height")) == ("38", "380"), f"toolbar is 38 x 380, ten icons ({bar.get('width')} x {bar.get('height')})")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
         dock = next(e for e in root.iter() if e.get("id") == "dock")
         panels = [e for e in dock if (e.get("id") or "").endswith("_White")]
         check(len(panels) == 7 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
-              and dock.get("height") == "342" and dock in list(hud),
+              and dock.get("height") == "380" and dock in list(hud),
               "White's seven panels hang from the top of a dock the toolbar's height (so their top stays put)")
         check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
               "no paste tool or panel of its own")
@@ -285,9 +285,9 @@ def main():
         check(sw.get("color") == "#FF4421", "each status row has a full-colour square in its type's colour (Burned: Fire #FF4421)")
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
-    check(len(list(calls.assets.values())) == 9, "nine toolbar icons registered")
+    check(len(list(calls.assets.values())) == 10, "ten toolbar icons registered")
     order = re.findall(r'<Button id="tool_(\w+)"', xml)
-    check(order == ["dex", "items", "abilities", "skills", "status", "weather", "maps", "hide", "flip"]
+    check(order == ["dex", "items", "abilities", "skills", "status", "weather", "calc", "maps", "hide", "flip"]
           and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
           f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
     check(not [e for e in root.iter() if (e.get("id") or "").startswith(("hide_", "flip_"))],
@@ -2204,6 +2204,171 @@ def main():
     check(len(g.viperia) > 1 and all(not vip.cells[t[2]][t[1]].solid for t in g.viperia.values()),
           "Viperia: weather goes round the walls, never onto or through them")
     lua.execute("for i = beforePieces + 1, #objects do objects[i].destroyed = true end; weatherArmed = {}")
+
+    # the damage calculator: the sheet's damageCalculator tab, one panel shared by everyone
+    root = ET.fromstring("<root>" + calls.xml + "</root>")
+    cp = [e for e in root.iter() if e.get("id") == "calc"]
+    check(len(cp) == 1 and cp[0].get("active") == "false" and not any(e.get("id") == "calc_White" for e in root.iter())
+          and cp[0] in list(next(e for e in root.iter() if e.get("id") == "dock"))
+          and len([e for e in cp[0].iter("InputField")]) == len(list(g.CALC_FIELDS.keys())) == 28
+          and len([e for e in cp[0].iter("Text") if (e.get("id") or "").startswith("calcType_")]) == 18,
+          "the calculator is one panel (not one per player) in the dock, with a box for each of the sheet's inputs and "
+          "the defender's multiplier against all 18 types")
+    lua.execute(r"""
+      calcState = {}
+      toolClick({ color = "White" }, "-1", "tool_calc")
+      toolClick({ color = "Red" }, "-1", "tool_calc")
+      bothSee = UI.getAttribute("calc", "visibility")
+      calcEdited({ color = "Red" }, "tapu lele", "calcIn_att")
+      calcEdited({ color = "White" }, "scrafty meg", "calcIn_def")
+      sheet1 = { att = UI.getAttribute("calcIn_att", "text"), def = UI.getAttribute("calcIn_def", "text"),
+        acc = UI.getAttribute("calcAcc", "text"), dmg = UI.getAttribute("calcDmg", "text"), hp = UI.getAttribute("calcHp", "text"),
+        fai = UI.getAttribute("calcType_18", "text"), psy = UI.getAttribute("calcType_11", "text"),
+        bug = UI.getAttribute("calcType_12", "text"), fig = UI.getAttribute("calcType_7", "text") }
+      sheet2 = calcResult({ att = "Shaymin Sky", def = "Tyranitar" })
+      sheet4 = calcResult({ att = "Tyranitar", def = "Latios", d20 = 20, dir = "Front", height = 0, walk = 0, dist = 0 })
+      xAcc = calcResult({ att = "Lucario", def = "Tyranitar" }).acc
+      toolClick({ color = "White" }, "-1", "tool_calc")   -- White closes it; Red still has it
+      redOnly = UI.getAttribute("calc", "visibility")
+    """)
+    one = g.sheet1
+    check(g.bothSee == "White|Red" and g.redOnly == "Red" and calls.attrs["calc.active"] == "true",
+          "two players open it: both see the one panel; one closes it, the other still has it")
+    check((one.att, one["def"], one.acc, one.dmg, one.hp) == ("Tapu Lele", "Scrafty Mega", "105", "90", "150 / 240")
+          and (g.sheet2.acc, g.sheet2.dmg, g.sheet2.hp) == (98, 87, 223) and (g.sheet4.acc, g.sheet4.dmg, g.sheet4.hp) == (81, 63, 207),
+          "typed names find their Pokémon, and the results are the sheet's own (calculators 1, 2 and 4 of the 2026-12-02 "
+          "export: accuracy, damage, HP after)")
+    check((one.fai, one.psy, one.bug, one.fig) == ("FAI\n2.25", "PSY\n0", "BUG\n1", "FIG\n1.5") and g.xAcc in ("x", "X"),
+          "the defender's type multipliers are the sheet's TYPEMULT (Dark/Fighting: Fairy 2.25, Psychic 0, Bug 1, "
+          "Fighting 1.5); a move with no accuracy number shows it as the sheet has it")
+
+    # the formulas against a separate transcription of the sheet's cells, on many random inputs
+    import random
+    pk = json.loads((REPO / "data" / "pokemon.json").read_text(encoding="utf-8"))
+    chart = {t: dict(zip(list(g.CALC_TYPES.values()), g.TYPE_CHART[t])) for t in g.CALC_TYPES.values()}
+    def typemult(a, d1, d2):
+        step = {"2": 2, "1": 1, "h": 0.5, "0": 0}
+        m = step[chart[a][d1]] * (step[chart[a][d2]] if d2 else 1)
+        return {4: 2.25, 2: 1.5, 1: 1, 0.5: 0.75, 0.25: 0.5625, 0: 0}[m]
+    dirs = {"Front": (1, 0), "Side": (1.15, 5), "Side2x": (1.3, 10), "Side3x": (1.45, 15), "Side4x": (1.6, 20),
+            "Rear": (1.25, 10), "Rear2x": (1.5, 20), "Rear3x": (1.75, 30), "Rear4x": (2, 40)}
+    def sheet(s):
+        A, D = pk[s["att"]], pk[s["def"]]
+        blank = lambda k: s.get(k) is None
+        st = lambda v: (2 + v) / 2 if v > 0 else 2 / (2 - v)
+        st3 = lambda v: (3 + v) / 3 if v > 0 else 3 / (3 - v)
+        g_ = lambda k: s.get(k) or 0
+        C61 = math.trunc((A["spd"] if blank("aspdOvr") else s["aspdOvr"]) * st(g_("aspdStage")))
+        E61 = float(A["move"]["power"]) if blank("pwrOvr") else s["pwrOvr"]
+        G61 = math.trunc((D["spd"] if blank("dspdOvr") else s["dspdOvr"]) * st(g_("dspdStage")))
+        I61 = D["hp"] if blank("hpOvr") else s["hpOvr"]
+        B62 = 1 if (not blank("crit") and g_("atkStage") < 0) else st(g_("atkStage"))
+        D62 = st3(g_("accStage"))
+        F62 = 1 if (not blank("crit") and g_("defStage") > 0) else st(g_("defStage"))
+        H62 = st3(g_("evaStage")) if blank("evaOvr") else s["evaOvr"]
+        def prod(pre):
+            vals = [s[pre + str(i)] for i in (1, 2, 3) if not blank(pre + str(i))]
+            p = 1
+            for v in vals: p *= v
+            return p if vals and p > 0 else 1
+        B64, F64 = prod("atkMisc"), prod("defMisc")
+        D64 = math.trunc(float(A["move"]["acc"]) * D62 / H62)
+        B66 = math.trunc((A["atk"] if blank("atkOvr") else s["atkOvr"]) * B62 * B64)
+        D66 = math.trunc((C61 - G61) / 10)
+        F66 = math.trunc((D["def"] if blank("defOvr") else s["defOvr"]) * F62 * F64)
+        B68 = (1 if blank("dir") else dirs[s["dir"]][0]) + 0.15 * g_("height")
+        D68 = 0 if blank("dir") else dirs[s["dir"]][1]
+        B70 = (1.05 - 0.1 * s["dist"]) if g_("dist") > 0 else 1
+        D70 = g_("height") * 5
+        B72 = 1 if blank("d20") else (80 + s["d20"]) / 100
+        B74 = 1 if blank("crit") else s["crit"]
+        mt = s.get("mType") or A["move"]["type"]
+        p1, p2 = s.get("pType") or D["types"][0], s.get("sType") or (D["types"][1] if len(D["types"]) > 1 else None)
+        B76 = 1 if mt == "Neutral" else typemult(mt, p1, p2)
+        B78 = 1 - 0.05 * (s["walk"] - 3) if g_("walk") > 3 else 1
+        acc = s["accOvr"] if not blank("accOvr") else D64 + D66 + D68 + D70
+        dmg = math.trunc(math.trunc(B66 * E61 / F66) * B68 * B70 * B72 * B74 * B76 * B78)
+        return acc, dmg, I61 - dmg
+    rng = random.Random(7)
+    names = [n for n, v in pk.items() if v.get("move") and str(v["move"].get("power", "")).replace(".", "").isdigit()
+             and str(v["move"].get("acc", "")).isdigit() and v["move"].get("type") in chart]
+    types = list(g.CALC_TYPES.values())
+    bad, cases = [], 400
+    for k in range(cases):
+        s = {"att": rng.choice(names), "def": rng.choice(names)}
+        maybe = lambda p: rng.random() < p
+        for key in ("atkStage", "aspdStage", "accStage", "defStage", "dspdStage", "evaStage"):
+            if maybe(0.5): s[key] = rng.randint(-6, 6)
+        for key in ("atkOvr", "aspdOvr", "defOvr", "dspdOvr", "pwrOvr"):
+            if maybe(0.15): s[key] = rng.randint(20, 400)
+        if maybe(0.1): s["evaOvr"] = rng.choice([0.5, 1.5, 2])
+        if maybe(0.1): s["hpOvr"] = rng.randint(1, 300)
+        if maybe(0.05): s["accOvr"] = rng.randint(30, 120)
+        if maybe(0.4): s["crit"] = rng.choice([1.5, 2.25])
+        if maybe(0.7): s["d20"] = rng.randint(1, 20)
+        if maybe(0.6): s["dir"] = rng.choice(list(dirs))
+        if maybe(0.5): s["height"] = rng.randint(-6, 6)
+        if maybe(0.5): s["walk"] = rng.randint(0, 8)
+        if maybe(0.5): s["dist"] = rng.randint(0, 3)
+        for key in ("atkMisc1", "atkMisc2", "atkMisc3", "defMisc1", "defMisc2", "defMisc3"):
+            if maybe(0.1): s[key] = rng.choice([0.5, 0.67, 1.2, 1.3, 1.5, 2, 0])
+        if maybe(0.15): s["pType"] = rng.choice(types)
+        if maybe(0.15): s["sType"] = rng.choice(types)
+        if maybe(0.15): s["mType"] = rng.choice(types + ["Neutral"])
+        want = sheet(s)
+        r = g.calcResult(lua.table_from(s))
+        got = (r.acc, r.dmg, r.hp)
+        if any(abs(a - b) > 1e-9 for a, b in zip(got, want)):
+            bad.append((s, got, want))
+    check(not bad, f"on {cases} random inputs (stages, crits, overrides, direction, height, distances, the d20, extra "
+                   f"multipliers, type overrides) the calculator gives what the sheet's formulas give"
+                   + (f" ({len(bad)} differ, e.g. {bad[0]})" if bad else ""))
+
+    lua.execute(r"""
+      parsed = { calcParse("pType", "fir"), calcParse("mType", "neut"), calcParse("pType", "neut"), calcParse("atkStage", "9"),
+        calcParse("d20", "0"), calcParse("atkStage", "abc"), calcParse("walk", "2.7"), calcParse("atkMisc1", "1,5"),
+        calcParse("att", "zzzzzz") }
+      calcState = { att = "Tapu Lele", def = "Scrafty Mega", aspdStage = 2, dspdOvr = 99, d20 = 15, crit = 1.5 }
+      calcSwap(nil, "-1")
+      swapped = { calcState.att, calcState.def, calcState.dspdStage, calcState.aspdOvr, calcState.d20 }
+      swappedBox = UI.getAttribute("calcIn_att", "text")
+      calcClear(nil, "-1")
+      cleared = {}
+      for k, v in pairs(calcState) do cleared[k] = v end
+      calcChoose(nil, "-1", "calc_dir_Rear")
+      calcChoose(nil, "-1", "calc_dirx_3")
+      rear3 = calcState.dir
+      calcChoose(nil, "-1", "calc_dir_Side")
+      side3 = calcState.dir
+      calcChoose(nil, "-1", "calc_dirx_1")
+      side1 = calcState.dir
+      calcChoose(nil, "-1", "calc_crit_2")
+      crit = calcState.crit
+      critColors = UI.getAttribute("calc_crit_2", "colors")
+      -- picking the defender from the table: a damaged Pokémon brings its HP
+      target = spawnPokemon("Tyranitar", "Red")
+      local st = figureState(target); st.hp = 120; target.memo = JSON.encode(st)
+      calcPick({ color = "Red" }, "-1", "calcPick_def")
+      pickWaiting = calcPicking.Red
+      pickResult = onPlayerAction({ color = "Red" }, Player.Action.PickUp, { target })
+      picked = { calcState.def, calcState.hpOvr, calcPicking.Red, UI.getAttribute("calcIn_def", "text"), UI.getAttribute("calcIn_hpOvr", "text") }
+      toolClick({ color = "Red" }, "-1", "tool_calc")
+      target.destroyed = true
+    """)
+    pr = g.parsed
+    check([pr[i] for i in range(1, 9)] == ["Fire", "Neutral", None, 6, 1, None, 2, 1.5] and pr[9] is None,
+          "what's typed is read as the sheet's dropdowns allow: a type from the start of its name (Neutral only for the "
+          "move), stages -6..6, the d20 1..20, whole numbers where it wants them; nonsense is left blank")
+    check(list(g.swapped.values()) == ["Scrafty Mega", "Tapu Lele", 2, 99, 15] and g.swappedBox == "Scrafty Mega"
+          and dict(g.cleared) == {"att": "Scrafty Mega", "def": "Tapu Lele"},
+          "Swap trades the attacker and defender with their SPD stage and override (as the sheet's does); Clear blanks "
+          "everything but the two Pokémon")
+    check((g.rear3, g.side3, g.side1, g.crit) == ("Rear3x", "Side3x", "Side", 2.25) and g.critColors == g.CALC_ON,
+          "direction: front, side or rear, and how many times over; crit 1.5 or 2.25 (the chosen button lit)")
+    check(g.pickWaiting == "def" and g.pickResult is False
+          and list(g.picked.values())[:2] == ["Tyranitar", 120] and g.picked[4] == "Tyranitar" and g.picked[5] == "120"
+          and g.picked[3] is None and g.calcViewers.Red is None,
+          "Pick, then a left-click on a Pokémon on the table: it becomes the defender (not picked up), bringing its HP")
 
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""
