@@ -54,7 +54,8 @@ function printToAll(s) calls.printed[#calls.printed + 1] = s end
 Wait = { frames = function(f) f() end, time = function(f) f() end, stop = function() end }
 Player = setmetatable({}, { __index = function(_, c)
   return { color = c, steam_name = c .. "Player", broadcast = function(msg) calls.broadcast = msg end,
-    getHandObjects = function() return (handHeld or {})[c] or {} end }
+    getHandObjects = function() return (handHeld or {})[c] or {} end,
+    getPointerPosition = function() return pointerSpot end }
 end })
 rawset(Player, "Action", { Copy = 0, Cut = 1, Delete = 2, PickUp = 8 })
 Color = { fromString = function(c)
@@ -85,6 +86,7 @@ function stub(o)
   o.setColorTint = o.setColorTint or function(c) o.tint = c end
   o.setVectorLines = o.setVectorLines or function(l) o.lines = l end
   o.clearButtons = o.clearButtons or function() o.buttons = {} end
+  o.getButtons = o.getButtons or function() return o.buttons or {} end
   o.createButton = o.createButton or function(b) o.buttons = o.buttons or {}; o.buttons[#o.buttons + 1] = b end
   -- its own frame: TTS turns clockwise seen from above for a positive yaw
   local function turned(v, k)
@@ -1898,42 +1900,53 @@ def main():
     wplayer = lua.table_from({"color": "White"})
     g.toolClick(wplayer, "-1", "toolIcon_weather")
     wp = next(e for e in ET.fromstring("<root>" + calls.xml + "</root>").iter() if e.get("id") == "weather_White")
-    wrows = [b.get("id") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRes_")]
-    wclear = [(b.get("id"), b.get("text")) for b in wp.iter("Button") if b.get("onClick") == "weatherClearLayer"]
-    check(calls.attrs["weather_White.active"] == "true" and len(wrows) == 8
-          and [b.get("text") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRange_")] == list("01234")
-          and wp.get("visibility") == "White" and list(wp)[-2].tag == "HorizontalLayout" and len(list(wp)[-2]) == 2
-          and wclear == [("weatherClear_White_weather", "Clear weather"), ("weatherClear_White_terrain", "Clear terrain")]
-          and [b.get("id") for b in list(wp)[-2]] == [i for i, _ in wclear]
-          and int(wp.get("height")) == g.MAPS_BASE + 10 * 32 and "Clear the board" not in calls.xml,
-          "the weather panel: four weathers, four terrains, the range (0 to 4), and at the bottom Clear weather and "
-          "Clear terrain side by side")
+    kids = list(wp)   # the title, eight rows, the removers, the range, the clear button, the spacer
+    wrows = [k[1].get("text") for k in kids[1:9]]
+    removers = [(b.get("id"), b.get("text"), b.get("onClick")) for b in kids[9]]
+    check(calls.attrs["weather_White.active"] == "true" and wp.get("visibility") == "White" and len(kids) == 13
+          and wrows == ["Sun", "Rain", "Snow", "Sandstorm", "Electric terrain", "Grassy terrain", "Misty terrain", "Psychic terrain"]
+          and all(k[0].tag == "Panel" and k[1].get("onClick") == "weatherPick" for k in kids[1:9])
+          and removers == [("weatherRes_White_noweather", "Remove Weather", "weatherPick"),
+                           ("weatherRes_White_noterrain", "Remove Terrain", "weatherPick")]
+          and [b.get("text") for b in kids[10].iter("Button")] == list("01234")
+          and (kids[11].tag, kids[11].get("id"), kids[11].get("text"), kids[11].get("onClick"))
+          == ("Button", "weatherClear_White", "Clear Weather/Terrain", "weatherClearAll")
+          and int(wp.get("height")) == g.MAPS_BASE + 11 * 32,
+          "the weather panel: four weathers, four terrains, Remove Weather and Remove Terrain side by side, the range "
+          "(0 to 4) under them, and one long Clear Weather/Terrain at the bottom")
     g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
+    tb = list(g.ob.buttons.values())
+    want = (round(4.5 * og.tile, 3), round(og.cells[7][4].top + 0.07, 3), round(1.5 * og.tile, 3))   # tile (4, 7): x mirrored
     check(g.weatherArmed["White"] == "rain" and not g.ob.uiXml and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"]
-          and "boardC" not in src,
-          "picking Rain puts nothing over the board (any UI there would stop the scroll wheel zooming); the range "
-          "starts at 2")
+          and len(tb) == 196 and all(b.click_function == "tileClicked" and b.label == "" and list(b.color.values())[3] == 0
+                                     and b.width == b.height == int((og.tile - 0.06) * 500) for b in tb)
+          and any(tuple(round(v, 3) for v in b.position.values()) == want for b in tb),
+          "picking Rain puts a clear 3D button on every tile's top (196 on Pugilis: nothing in the UI, which would stop "
+          "the scroll wheel zooming); the range starts at 2")
     lua.execute(r"""
       clicker = { color = "White" }
-      onPlayerPing({ color = "Red" }, spot(4, 7), nil)   -- a ping from a player with nothing picked: nothing
-      otherPing = ob.memo or ""
-      onPlayerPing(clicker, spot(4, 7), nil)
+      pointerSpot = spot(4, 7)
+      tileClicked(ob, "Red", false)     -- a player with nothing picked: nothing
+      tileClicked(ob, "White", true)    -- the right button: nothing
+      otherClicks = ob.memo or ""
+      tileClicked(ob, "White", false)
       wetMemo, wetLines = JSON.decode(ob.memo), ob.lines
     """)
     wet = g.wetMemo.weather
     line = g.wetLines[1]
-    check(g.otherPing == "", "a ping sets nothing for a player who has no weather picked")
+    check(g.otherClicks == "" and g.onPlayerPing is None,
+          "a tile's button does nothing for a player with no weather picked, nor on a right click; pings set nothing")
     check(len(wet) == 256 and wet.count("r") == len(g.near2) == len(g.wetLines) and wet[(7 - 1) * 16 + 4 - 1] == "r"
           and wet[(7 - 1) * 16 + 5 - 1] == "." and set(g.wetMemo.terrain) == {"."}
           and abs(line.thickness - (og.tile - 0.08)) < 1e-6 and line.square is True
           and [round(v, 3) for v in line.color.values()] == [round(0x2F / 255, 3), round(0x9B / 255, 3), round(0xFE / 255, 3), 0.6]
           and abs(line.points[1][2] - line.points[2][2]) < 1e-9 and abs(line.points[2][1] - line.points[1][1] - line.thickness) < 1e-6,
-          f"with Rain picked, a ping on a tile sets rain on the tiles within 2 of it ({wet.count('r')}), kept in the board's memo and drawn "
-          f"as flat see-through squares in Water's colour on the tile tops")
+          f"with Rain picked, a left click on a tile sets rain on the tiles within 2 of the one under the pointer "
+          f"({wet.count('r')}), kept in the board's memo and drawn as flat see-through squares in Water's colour")
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_grassy")
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
-      onPlayerPing(clicker, spot(4, 7), nil)
+      tileClicked(ob, "White", false)
       bothMemo, bothLines = JSON.decode(ob.memo), #ob.lines
       stripeColors = {}
       for _, l in ipairs(ob.lines) do
@@ -1944,43 +1957,47 @@ def main():
           and list(g.stripeColors.values()) == [0x2F, 0x74] * 3,
           "grassy terrain on one tile (range 0) leaves its rain: the tile is striped in the two colours")
     lua.execute(r"""
-      weatherClearLayer(clicker, "-2", "weatherClear_White_weather")   -- (not the left button: nothing)
-      stillWet = JSON.decode(ob.memo).weather
-      weatherClearLayer(clicker, "-1", "weatherClear_White_weather")
-      dryMemo, dryLines = JSON.decode(ob.memo), #ob.lines
+      weatherPick(clicker, "-1", "weatherRes_White_noweather")
+      weatherRangePick(clicker, "-1", "weatherRange_White_1")
+      tileClicked(ob, "White", false)
+      dryMemo = JSON.decode(ob.memo)
+      weatherPick(clicker, "-1", "weatherRes_White_noterrain")
+      weatherRangePick(clicker, "-1", "weatherRange_White_0")
+      tileClicked(ob, "White", false)
+      bareMemo = JSON.decode(ob.memo)
       weatherPick(clicker, "-1", "weatherRes_White_sun")
       mon = spawnPokemon("Charizard", "White")
       mon.setPosition(spot(8, 14)); mon.setRotation({ 0, 90, 0 })
       onObjectSpawn(mon)
-      weatherRangePick(clicker, "-1", "weatherRange_White_0")
       -- a left-click on a Pokémon (TTS asks whether it may be picked up): its tile gets it, and it stays put
       sunPick = onPlayerAction(clicker, Player.Action.PickUp, { mon })
       otherPick = onPlayerAction({ color = "Red" }, Player.Action.PickUp, { mon })   -- (nothing picked: picked up as usual)
       sunMemo = JSON.decode(ob.memo)
-      weatherPick(clicker, "-1", "weatherRes_White_snow")
-      mon.setPosition(spot(8, 13))
-      onPlayerPing(clicker, spot(1, 1), mon)   -- a ping on a Pokémon: its tile, wherever on it the pointer was
-      snowMemo = JSON.decode(ob.memo)
-      weatherClearLayer(clicker, "-1", "weatherClear_White_terrain")
-      bareMemo, bareLines = JSON.decode(ob.memo), #ob.lines
-      weatherClearLayer(clicker, "-1", "weatherClear_White_weather")
+      weatherClearAll(clicker, "-2")   -- (not the left button: nothing)
+      keptMemo = ob.memo
+      weatherClearAll(clicker, "-1")
       clearedMemo, clearedLines = ob.memo, #ob.lines
+      weatherPick({ color = "Red" }, "-1", "weatherRes_Red_snow")   -- a second player setting weather too
       toolClick(clicker, "-1", "tool_dex")
+      sharedButtons = #ob.buttons
       afterPick = onPlayerAction(clicker, Player.Action.PickUp, { mon })
+      weatherPick({ color = "Red" }, "-1", "weatherRes_Red_snow")   -- and done
+      lastButtons = #ob.buttons
     """)
     at = lambda c, r: (r - 1) * 16 + c - 1
-    check(g.stillWet == wet and g.dryMemo.weather is None and g.dryMemo.terrain.count("g") == 1 and g.dryLines == 1
-          and g.bareMemo.terrain is None and g.bareMemo.weather.count("s") == 1 and g.bareMemo.weather.count("n") == 1
-          and g.bareLines == 2 and g.clearedMemo == "" and g.clearedLines == 0,
-          "Clear weather takes all the weather off the board and leaves the terrain, Clear terrain the other way round "
-          "(a left click only); with both gone the board's memo is empty")
+    check(g.dryMemo.weather.count("r") == len(g.near2) - len(g.near1) and g.dryMemo.terrain.count("g") == 1
+          and g.bareMemo.terrain.count("g") == 0 and g.bareMemo.weather == g.dryMemo.weather,
+          "Remove Weather and Remove Terrain are picked like a weather: a click takes that layer off the tiles in "
+          "range and leaves the other layer and the tiles beyond")
     check(g.sunMemo.weather[at(8, 14)] == "s" and g.sunMemo.weather.count("s") == 1
-          and g.sunPick is False and g.otherPick is True
-          and g.snowMemo.weather[at(8, 13)] == "n" and g.snowMemo.weather.count("n") == 1,
+          and g.sunPick is False and g.otherPick is True,
           "a left-click on a Pokémon sets the picked weather round its tile without picking it up (other players pick "
-          "it up as usual), a ping on it likewise")
-    check(g.weatherArmed["White"] is None and g.afterPick is True,
-          "leaving the weather panel stops it: Pokémon can be picked up again")
+          "it up as usual)")
+    check(g.keptMemo != "" and g.clearedMemo == "" and g.clearedLines == 0,
+          "Clear Weather/Terrain takes everything off the board at once (a left click only)")
+    check(g.weatherArmed["White"] is None and g.afterPick is True and g.sharedButtons == 196 and g.lastButtons == 0,
+          "leaving the weather panel stops it: Pokémon can be picked up again, and the tiles' buttons go once no "
+          "player has a weather picked")
 
     # a Pokémon: its attack in its hover text, and the tiles it reaches from the button on its base
     mon = g.mon

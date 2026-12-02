@@ -18,9 +18,10 @@ arena's last turn in gold) and its Poké Ball token.
   * Swirl:    pick a status, then pick up a Pokémon to give it that status (it's tinted in the status's
               type colour). One main status at a time; Confused and Flinched can stack on top.
               "Clear status" returns a Pokémon to normal.
-  * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then left-click a Pokémon
-              (round its tile; it isn't picked up), or point at any tile and ping it (Tab). Tinted squares in the
-              type's colour; a tile with both a weather and a terrain is striped.
+  * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then left-click a tile, or
+              a Pokémon (round its tile; it isn't picked up). Tinted squares in the type's colour; a tile with both
+              a weather and a terrain is striped. Remove Weather / Remove Terrain are picked and clicked the same
+              way and take that layer off the tiles in range; Clear Weather/Terrain empties the board at once.
   * Map:      pick which arena goes on the table (3D boards from arenas/index.json, with snap points and pieces).
 Flags take the colour of the last Pokémon put down on their tile (left-click one to make it neutral); capture zones
 take the colour of the player with more Pokémon in them.
@@ -739,6 +740,7 @@ function loadArena(name, entry, base, flip)
     callback_function = function(board)
       board.setSnapPoints(snaps)
       board.interactable = false
+      refreshTileButtons()   -- (for a player setting weather as the map changes)
     end,
   })
   for _, p in ipairs(b.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
@@ -1217,14 +1219,22 @@ function buildUI()
     end
     xml[#xml + 1] = panelXml("status", c, "Give a status", MAPS_BASE + #STATUS_ROWS * ROW_STEP, table.concat(rows, "\n  "))
 
-    -- weather and terrain: a row each, how far it reaches, and at the bottom a clear for each layer (the whole board)
+    -- weather and terrain: a row each, the two removers side by side, how far they all reach, and a clear for the board
     rows = {}
+    local removers = {}
     for _, w in ipairs(WEATHERS) do
-      rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
+      if w.remove then
+        removers[#removers + 1] = string.format('<Button id="weatherRes_%s_%s" class="row" onClick="weatherPick" text="%s" colors="%s"/>',
+          c, w.key, w.label, weatherRowColors(w, false))
+      else
+        rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
         .. '<Panel preferredWidth="28" flexibleWidth="0" color="%s"/>'
         .. '<Button id="weatherRes_%s_%s" class="row" flexibleWidth="1" onClick="weatherPick" text="%s" colors="%s"/></HorizontalLayout>',
-        w.color, c, w.key, w.label, weatherRowColors(w, false))
+          w.color, c, w.key, w.label, weatherRowColors(w, false))
+      end
     end
+    rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="true">'
+      .. table.concat(removers) .. '</HorizontalLayout>'
     local ranges = { '<Text class="title" preferredWidth="62" flexibleWidth="0" fontSize="14">Range</Text>' }
     for _, n in ipairs(WEATHER_RANGES) do
       ranges[#ranges + 1] = string.format('<Button id="weatherRange_%s_%d" class="row" flexibleWidth="1" padding="0 0 0 0" '
@@ -1233,10 +1243,9 @@ function buildUI()
     end
     rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="false">'
       .. table.concat(ranges) .. '</HorizontalLayout>'
-    rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="true">'
-      .. '<Button id="weatherClear_%s_weather" class="row" onClick="weatherClearLayer" text="Clear weather"/>'
-      .. '<Button id="weatherClear_%s_terrain" class="row" onClick="weatherClearLayer" text="Clear terrain"/></HorizontalLayout>', c, c)
-    xml[#xml + 1] = panelXml("weather", c, "Weather and terrain", MAPS_BASE + (#WEATHERS + 2) * ROW_STEP, table.concat(rows, "\n  "))
+    rows[#rows + 1] = string.format('<Button id="weatherClear_%s" class="row" onClick="weatherClearAll" text="Clear Weather/Terrain"/>', c)
+    -- (eight rows, the removers' row, the range row, the clear button)
+    xml[#xml + 1] = panelXml("weather", c, "Weather and terrain", MAPS_BASE + (#WEATHERS + 1) * ROW_STEP, table.concat(rows, "\n  "))
   end
   for _, kind in ipairs(SEARCH_KINDS) do
     if LIST_KINDS[kind] then xml[#xml + 1] = listXml(kind) end   -- after the panels, so drawn on top of them
@@ -1282,6 +1291,7 @@ local function show(c, kind)
   if kind ~= "weather" and weatherArmed[c] then   -- and the weather panel: the weather being set
     weatherArmed[c] = nil
     refreshWeather(c)
+    refreshTileButtons()
   end
 end
 
@@ -3480,7 +3490,7 @@ end
 --
 -- Weather and terrain: a tile holds one of each (the rules), each a tint in its type's colour; a tile with both is
 -- striped in the two. Set by hand from the toolbar's weather panel: pick one and how far it reaches, then left-click
--- a Pokémon (its tile) or ping any tile. It spreads tile to tile through the sides, at most one level up or down a step,
+-- a tile or a Pokémon (its tile). It spreads tile to tile through the sides, at most one level up or down a step,
 -- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
 -- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
 --
@@ -3498,12 +3508,15 @@ WEATHERS = {
   { key = "grassy", label = "Grassy terrain", type = "Grass", layer = "terrain", char = "g" },
   { key = "misty", label = "Misty terrain", type = "Fairy", layer = "terrain", char = "m" },
   { key = "psychic", label = "Psychic terrain", type = "Psychic", layer = "terrain", char = "p" },
+  -- picked and clicked like the others: they take their layer off the tiles in range (Cloud Nine, Cloud in a Jar...)
+  { key = "noweather", label = "Remove Weather", layer = "weather", char = ".", remove = true },
+  { key = "noterrain", label = "Remove Terrain", layer = "terrain", char = ".", remove = true },
 }
 WEATHER_BY_KEY, WEATHER_BY_CHAR = {}, {}
 for _, w in ipairs(WEATHERS) do
-  w.color = TYPE_COLORS[w.type]
+  w.color = w.type and TYPE_COLORS[w.type] or "#9E9E9E"
   WEATHER_BY_KEY[w.key] = w
-  WEATHER_BY_CHAR[w.char] = w
+  if w.type then WEATHER_BY_CHAR[w.char] = w end
 end
 WEATHER_RANGES = { 0, 1, 2, 3, 4 }   -- how far from the clicked tile (0 = that tile only)
 WEATHER_RANGE = 2                    -- most abilities, stones and seeds: within 2
@@ -3583,7 +3596,8 @@ function overlayState(board, grid)
   return st
 end
 
--- Set a weather or terrain on the tiles within `range` of a tile, over whatever was there on that layer.
+-- Set a weather or terrain on the tiles within `range` of a tile, over whatever was there on that layer (a "remove"
+-- empties that layer there).
 function setOverlay(board, grid, key, c, r, range)
   local def = WEATHER_BY_KEY[key]
   if not def then return false end
@@ -3596,18 +3610,11 @@ function setOverlay(board, grid, key, c, r, range)
   return true
 end
 
--- Take one layer ("weather" or "terrain") off the whole board, or both (no layer given).
-function clearOverlays(layer)
+-- Take every weather and terrain off the board.
+function clearOverlays()
   local board = currentBoard()
   if not board then return end
-  local m = memoTable(board)
-  local keep = layer == "weather" and "terrain" or (layer == "terrain" and "weather" or nil)
-  local kept = keep and m[keep] or nil
-  if type(kept) == "string" and kept:find("[^.]") then   -- the other layer still has something on it
-    board.memo = JSON.encode({ [keep] = kept })
-  else
-    board.memo = ""
-  end
+  board.memo = ""
   redrawOverlays()
 end
 
@@ -3834,10 +3841,12 @@ function attackPressed(obj, _, rightButton)
 end
 
 ----------------------------------------------------------------------------------------------------
--- The weather panel: pick a weather or terrain and how far it reaches (its two clear buttons act at once). While a player has one picked,
--- a left-click on a Pokémon sets it round that Pokémon's tile instead of picking it up (onPlayerAction), and a ping
--- (Tab, pointing at any tile) sets it round that tile (onPlayerPing). Nothing lies over the board to take clicks: any
--- UI element there, however clear, stops the scroll wheel zooming the camera for as long as it is up.
+-- The weather panel: pick a weather or terrain (or a remover) and how far it reaches, then left-click a tile. While
+-- any player has one picked, every tile carries a clear 3D button on its top (TTS's own createButton buttons, as on
+-- Armada's ship bases: unlike any UI element over the board they leave the scroll wheel to the camera); a click on
+-- one sets the picked thing round the tile under that player's pointer. They are for everyone and seen by no one, so
+-- a click from a player with nothing picked does nothing. A Pokémon covers its tile's button: a left-click on it
+-- sets the weather round its tile instead of picking it up (onPlayerAction).
 ----------------------------------------------------------------------------------------------------
 function weatherRowColors(def, isArmed)
   return statusRowColors(def.color, isArmed)
@@ -3859,6 +3868,7 @@ function weatherPick(player, _, id)
   local key = id:match("^weatherRes_%a+_(%a+)$")
   weatherArmed[c] = (weatherArmed[c] ~= key) and key or nil
   refreshWeather(c)
+  refreshTileButtons()
 end
 
 function weatherRangePick(player, _, id)
@@ -3867,11 +3877,50 @@ function weatherRangePick(player, _, id)
   refreshWeather(c)
 end
 
--- The panel's two clear buttons: all the weather, or all the terrain, off the board at once.
-function weatherClearLayer(_, button, id)
+-- The panel's long button: every weather and terrain off the board at once.
+function weatherClearAll(_, button)
   if NOT_LEFT[button] then return end
-  local layer = (id or ""):match("_(%a+)$")
-  if layer == "weather" or layer == "terrain" then clearOverlays(layer) end
+  clearOverlays()
+end
+
+-- The tiles' clear buttons: up while any player has a weather picked, gone otherwise. One for every tile a Pokémon
+-- can stand on, at its own height just over anything drawn on it (a 3D button's x runs the other way from the
+-- board's own, and its size is 500 to a world unit).
+TILE_BUTTON = { lift = 0.07, inset = 0.03, hover = { 1, 1, 1, 0.16 }, press = { 1, 1, 1, 0.3 } }
+function refreshTileButtons()
+  local board = currentBoard()
+  if not board then return end
+  local wanted = false
+  for _, col in ipairs(COLORS) do
+    if weatherArmed[col] then wanted = true end
+  end
+  local have = #(board.getButtons() or {}) > 0
+  if not wanted then
+    if have then board.clearButtons() end
+    return
+  end
+  local grid = not have and boardGrid(board) or nil
+  if not grid then return end
+  local size = math.floor((grid.tile - 2 * TILE_BUTTON.inset) * 500)
+  for r = 1, grid.rows do
+    for c = 1, grid.cols do
+      local t = tileOf(grid, c, r)
+      if t and not t.solid then
+        local x, z = tileCentre(grid, c, r)
+        board.createButton({ click_function = "tileClicked", function_owner = Global, label = "",
+          position = { -x, t.top + TILE_BUTTON.lift, z }, rotation = { 0, 180, 0 }, width = size, height = size,
+          font_size = 10, color = { 0, 0, 0, 0 }, font_color = { 0, 0, 0, 0 }, hover_color = TILE_BUTTON.hover,
+          press_color = TILE_BUTTON.press })
+      end
+    end
+  end
+end
+
+-- A click on a tile's button (a 3D button tells its object, who clicked, and whether it was the right button).
+function tileClicked(_, color, rightButton)
+  if rightButton or not weatherArmed[color] then return end
+  local ok, pos = pcall(function() return Player[color].getPointerPosition() end)
+  if ok and pos then weatherAt(color, pos) end
 end
 
 -- Set the player's picked weather round a spot on the table (if it's over the board).
@@ -3885,9 +3934,3 @@ function weatherAt(color, pos)
   return setOverlay(board, grid, key, c, r, weatherRange[color] or WEATHER_RANGE)
 end
 
--- A ping while the player has a weather picked: round the tile they point at (a pinged Pokémon's own tile).
-function onPlayerPing(player, position, object)
-  if not (player and weatherArmed[player.color]) then return end
-  if object and object.hasTag and object.hasTag("Pokemon") then position = object.getPosition() end
-  if position then weatherAt(player.color, position) end
-end
