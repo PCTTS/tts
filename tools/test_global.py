@@ -92,9 +92,7 @@ local function makeStand(z, yaw)
   local s = { tags = { "Stand" }, type = "Generic", locked = true, snaps = {} }
   s.getSnapPoints = function() return s.snaps end
   s.setSnapPoints = function(p) s.snaps = p end
-  s.getCustomObject = function() return { mesh = s.newMesh or "https://pctts.github.io/tts/props/stand-v4.obj" } end
-  s.setCustomObject = function(c) s.newMesh = c.mesh end
-  s.reload = function() s.reloaded = true; onObjectSpawn(s) end   -- TTS respawns a reloaded object
+  s.getCustomObject = function() return { mesh = "https://pctts.github.io/tts/props/stand-v2.obj" } end
   s.UI = { setXml = function(x) s.uiXml = x end, getXml = function() return s.uiXml or "" end }
   s.getPosition = function() return Vector(0, 0.961, z) end
   s.getRotation = function() return Vector(0, yaw, 0) end
@@ -179,6 +177,30 @@ def main():
     fn = res[0] if isinstance(res, tuple) else res
     assert fn, f"syntax error: {res[1]}"
     fn()
+    # the table as the base save holds it (the script doesn't make these): each team stand's 9 pedestals and card
+    # snap points, the spectator stand with its 6, and the turn token on 1 (Pugilis is on the table: 15 turns)
+    lua.execute(r"""
+      for _, stand in ipairs({ southStand, northStand }) do
+        stand.memo = JSON.encode({ slots = 9 })
+        stand.setSnapPoints(standSnapPoints(9))
+        for _, x in ipairs(SLOTS[9]) do
+          spawnPedestal(stand.positionToWorld(Vector(x, STAND.pedestal.y, STAND.pedestal.z)), stand.getRotation().y)
+        end
+      end
+      local c = SPECTATORS.pos
+      spawnObjectData({
+        data = { Name = "Custom_Model", Nickname = "Spectator stand", Tags = { "SpectatorStand" }, Locked = true,
+          Memo = JSON.encode({ turns = 15 }),
+          CustomMesh = { MeshURL = BASE_URL .. "props/spectators-v3.obj", DiffuseURL = BASE_URL .. "props/spectators-v3.jpg" } },
+        position = c, rotation = { 0, SPECTATORS.yaw, 0 } })
+      for _, k in ipairs({ -1, 1 }) do
+        for _, z in ipairs(SPECTATORS.z) do
+          spawnPedestal(Vector(c[1] + SPECTATORS.seatX, c[2] + SPECTATORS.top, c[3] + k * z), k < 0 and 0 or 180, true,
+            JSON.encode({ spect = true }))
+        end
+      end
+      setTurnTrack(15)
+    """)
     g.onLoad("")
     calls = g.calls
     failures = []
@@ -268,8 +290,8 @@ def main():
           "search panel row 1 shows 'Charizard'")
     check(calls.attrs["dexRes_White_8.active"] == "false", "unused rows hidden")
 
-    # on load: the stands get the plain model and 9 pedestals of their own (the old backgammon discs go), the spectator
-    # stand appears with its 6, and the turn track for the arena on the table (Pugilis: 15 turns) with its token on 1
+    # on load: the saved table's team stands (9 pedestals each) get their card snap points, the spectator stand (with
+    # its 6) its turn track for the arena on the table (Pugilis: 15 turns), the token on 1
     lua.execute(r"""
       function pedsOf(stand)
         local xs = {}
@@ -284,10 +306,9 @@ def main():
     """)
     sx, nx = list(g.pedsOf(g.southStand).values()), list(g.pedsOf(g.northStand).values())
     nine = [-18.8, -14.1, -9.4, -4.7, 0, 4.7, 9.4, 14.1, 18.8]
-    check(str(g.southStand.newMesh).endswith("props/stand-v2.obj") and g.southStand.reloaded
-          and all(abs(a - b) < 1e-6 for a, b in zip(sx, nine)) and len(sx) == 9 and len(nx) == 9
+    check(all(abs(a - b) < 1e-6 for a, b in zip(sx, nine)) and len(sx) == 9 and len(nx) == 9
           and json.loads(g.southStand.memo)["slots"] == 9 and len(g.southStand.snaps) == 27,
-          "on load each team stand gets the plain model and 9 pedestals of its own, 27 card snap points")
+          "each team stand's 9 pedestals are found in their slots, and on load it has its 27 card snap points")
     spect = list(g.tagged("SpectatorStand").values())
     seats = sorted((round(p.getPosition().x, 3), round(p.getPosition().z, 3)) for p in g.tagged("Pedestal").values()
                    if json.loads(p.memo or "{}").get("spect"))
@@ -300,30 +321,13 @@ def main():
     token = list(g.tagged("TurnToken").values())
     sp = spect[0]
     gold = ET.fromstring(sp.uiXml)
-    check(len(g.tagged("TurnTrack")) == 0 and json.loads(sp.memo)["turns"] == 15 and len(sp.snaps) == 15
-          and abs(sp.snaps[1].position[3] - (-14)) < 1e-9 and abs(sp.snaps[1].position[2] - 2.6) < 1e-9
-          and abs(sp.snaps[1].position[1] - 2.7) < 1e-9 and gold.get("position") == "270 1400 -261"
+    check(json.loads(sp.memo)["turns"] == 15 and gold.get("position") == "270 1400 -261"
           and gold.get("color") == "#E8C462" and gold.find("Text").text == "15" and gold.find("Text").get("rotation") == "0 0 90"
           and len(token) == 1
           and abs(token[0].getPosition().z - 14) < 1e-9 and abs(token[0].getPosition().x - 34.3) < 1e-9
           and abs(token[0].getPosition().y - (0.961 + 2.6 + 0.1)) < 1e-9 and token[0].getRotation().y == 0,
           "the stand's turn track (slots 1-15 along its board side) shows Pugilis's last turn (15) in gold; the token "
-          "snaps to the slots and starts on 1 at the far end (the left, seen from the board)")
-    lua.execute(r"""
-      local s = tagged("SpectatorStand")[1]
-      local movers = { s }
-      for _, o in ipairs(tagged("Pedestal")) do
-        if (o.memo or ""):find("spect", 1, true) then movers[#movers + 1] = o end
-      end
-      for _, o in ipairs(movers) do local p = o.getPosition(); o.setPosition({ p.x - 5.7, p.y, p.z }) end
-      oldSeatCount = #tagged("Pedestal")
-      ensureSpectators()
-    """)
-    seats = sorted((round(p.getPosition().x, 3), round(p.getPosition().z, 3)) for p in g.tagged("Pedestal").values()
-                   if json.loads(p.memo or "{}").get("spect"))
-    check(g.tagged("SpectatorStand")[1].getPosition().x == 37.0 and seats == [(37.1, z) for z in (-12.5, -7.5, -2.5, 2.5, 7.5, 12.5)]
-          and len(g.tagged("Pedestal")) == g.oldSeatCount,
-          "a spectator stand out of place moves back with its pedestals")
+          "starts on 1 at the far end (the left, seen from the board)")
     lua.execute("calls.spawned = {}")
 
     # spawning
@@ -375,7 +379,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Illusio"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("illusio", "mesh"))
           and kinds.count("Flag") == 6 and kinds.count("Portal") == 6 and kinds.count("Bridge") == 6
           and backdrop(new, "misc/sky-placeholder-v1.jpg"),
@@ -395,7 +399,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Ingis"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     zones = [s for s in new if s.data.Tags[1] == "Zone"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("ingis", "mesh"))
           and len(zones) == 3 and len(kinds) == 5 and all(abs(z.data.ColorDiffuse.r - 0.6) < 1e-6 for z in zones)
@@ -412,7 +416,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Viperia"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     vmap = json.loads((REPO / "arenas" / "viperia" / "map.json").read_text(encoding="utf-8"))
     walls = sum(row.count("#") for row in vmap["grid"])
     vidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Viperia"]
@@ -422,7 +426,7 @@ def main():
           f"picking Viperia: its board, 3 flags, snap points on all {16 * 15 - walls} tiles but the {walls} walls, the jungle table")
     sp = g.tagged("SpectatorStand")[1]
     tok = list(g.tagged("TurnToken").values())
-    check(not [x for x in new if x.data.Tags[1] in ("TurnTrack", "TurnToken", "SpectatorStand")]
+    check(not [x for x in new if x.data.Tags[1] in ("TurnToken", "SpectatorStand")]
           and json.loads(sp.memo)["turns"] == 10 and ET.fromstring(sp.uiXml).get("position") == "270 400 -261"
           and ET.fromstring(sp.uiXml).find("Text").text == "10"
           and len(tok) == 1 and abs(tok[0].getPosition().z - 14) < 1e-9 and abs(tok[0].getPosition().x - 34.3) < 1e-9,
@@ -433,7 +437,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Violight"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     lidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Violight"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("violight", "mesh"))
           and kinds.count("Zone") == 4 and len(kinds) == 6 and len(lidx["snaps"]) == 256 - 4
@@ -445,7 +449,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Chrysalia"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("chrysalia", "mesh"))
           and kinds.count("Zone") == 3 and kinds.count("Trap") == 2 and len(kinds) == 7   # + the backdrop
           and backdrop(new, "misc/mulch-placeholder-v2.jpg"),
@@ -470,7 +474,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Yaksha"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     zones = [s for s in new if s.data.Tags[1] == "Zone"]
     free =[s for s in new if s.data.Tags[1] in ("Tree", "Gift")]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("yaksha", "mesh"))
@@ -484,7 +488,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Spectra"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     statues = [s for s in new if s.data.Tags[1] == "Statue"]
     sidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Spectra"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("spectra", "mesh"))
@@ -497,7 +501,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Fontaine"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     fidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Fontaine"]
     gates = [s for s in new if s.data.Tags[1] == "Gate"]
     check(kinds[0] == "Board3D" and new[0].data.CustomMesh.MeshURL.endswith(board("fontaine", "mesh"))
@@ -559,7 +563,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Terrera Mountain"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     tidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Terrera Mountain"]
     zone_y = sorted(round(s.position.y - 0.961, 2) for s in new if s.data.Tags[1] == "Zone")
     heights = sorted({round(p[1], 2) for p in tidx["snaps"]})
@@ -610,7 +614,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Nixtorm"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     sidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Nixtorm"]
     panel = [s for s in new if s.data.Tags[1] == "ArenaBackdrop"]
     k = (58.4775 + 75.246 - 51.981) / 75.246
@@ -619,9 +623,6 @@ def main():
           and kinds.count("Flag") == 4 and len(sidx["snaps"]) == 324 and abs(sidx["depth"] - 58.4775) < 1e-4
           and backdrop(new, "misc/snowfield-placeholder-v1.jpg"),
           "picking Nixtorm (once Snow): its 18x18 board, 4 flags, a snap point on every tile, the snowfield table")
-    check(g.boardArena(lua.eval('{ getName = function() return "Snow" end }')) == "Nixtorm"
-          and g.boardArena(lua.eval('{ getName = function() return "Pugilis" end }')) == "Pugilis",
-          "a board saved under the old name Snow still counts as Nixtorm (its table stretch, turns, the map list)")
     check(abs(g.tableObj.scale.z - k) < 1e-6 and len(panel) == 1 and abs(panel[0].data.Transform.scaleZ - 58.4775 / 51.981) < 1e-6
           and abs(panel[0].position[2] - 0.9625) < 1e-9,
           f"the table stretches {k:.4f}x front to back (the trims keep their width outside the board) and the snowfield is "
@@ -649,7 +650,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Valora"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     vidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Valora"]
     gears = [json.loads(s.data.Memo) for s in new if s.data.Tags[1] == "Gear"]
     doors = [(s, json.loads(s.data.Memo)) for s in new if s.data.Tags[1] == "Door"]
@@ -739,7 +740,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Avia"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     aidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Avia"]
     plats = [(s, json.loads(s.data.Memo)) for s in new if s.data.Tags[1] == "Platform"]
     T = 3.24875
@@ -760,7 +761,7 @@ def main():
     g.refreshMaps("White")
     g.mapPick(player, "-1", row("Greenleaf"))
     new = [calls.spawned[i] for i in range(n + 1, len(calls.spawned) + 1)]
-    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] not in ("TurnTrack", "TurnToken")]   # (a new turn track too)
+    kinds = [s.data.Tags[1] for s in new if s.data.Tags[1] != "TurnToken"]
     gidx = json.loads((REPO / "arenas" / "index.json").read_text(encoding="utf-8"))["Greenleaf"]
     flowers = {s.data.Nickname: json.loads(s.data.Memo) for s in new if s.data.Tags[1] == "Flower"}
     halves = [(s, json.loads(s.data.Memo)) for s in new if s.data.Tags[1] == "Bridge"]
@@ -1062,15 +1063,6 @@ def main():
           and card.rotation.y == 270 and abs(card.rotation.z - 16.492) < 0.01 and card.data.SidewaysCard
           and (card.data.Transform.scaleX, card.data.Transform.scaleZ) == (1.5, 1.5),
           "the item card lies landscape in the first item slot on White's stand, tilted to the slope, scaled evenly (1.5)")
-    lua.execute(r"""
-      oldCard = { type = "Card", scale = Vector(1.0, 1, 1.5) }
-      oldCard.getScale = function() return oldCard.scale end
-      oldCard.setScale = function(v) oldCard.scale = Vector(v[1], v[2], v[3]) end
-      fixedOld = unstretchCard(oldCard)
-      fixedAgain = unstretchCard(oldCard)
-    """)
-    check(g.fixedOld and not g.fixedAgain and g.oldCard.scale.x == 1.5 and g.oldCard.scale.z == 1.5,
-          "a card spawned before the fix (1.0 x 1.5, art stretched) is rescaled to 1.5 x 1.5, once")
     check("1/2 hp" in card.data.Description, "the card's description is its effect")
     g.searchChanged(player, "belief", "skillsIn_White")
     g.searchPick(player, "-1", "skillsRes_White_1")
@@ -1101,10 +1093,6 @@ def main():
           and not snaps[1].rotation_snap and snaps[1].rotation is None,
           "card snap points per stand: 3 rows of 6 (or 9), plain (no orientation), at the spot a card rests in")
     lua.execute(r"""
-      local old = {}
-      for i = 1, 27 do old[i] = { position = { 0, 3, -5 }, rotation = { 0, 270, 16.5 }, rotation_snap = true } end
-      southStand.snaps = old
-      setupStand(southStand)
       dropped = stub({ type = "Card", tags = { "WarriorSkill" } })
       dropped.pos = southStand.positionToWorld(Vector(SLOTS[standSlots(southStand)][2] + 0.6, STAND.cards.skills.y + 0.5, STAND.cards.skills.z + 0.4))
       dropped.rot = Vector(0, 0, 0)
@@ -1123,7 +1111,7 @@ def main():
     xs_ = {6: [-17.625, -10.575, -3.525, 3.525, 10.575, 17.625], 9: [-18.8, -14.1, -9.4, -4.7, 0, 4.7, 9.4, 14.1, 18.8]}[n_]
     check(len(sn) == n_ * 3 and all(not s.rotation_snap and s.rotation is None for s in sn.values())
           and abs(sn[2].position[2] - (1.5272 + lift_y)) < 1e-6,
-          "setting up a stand wipes its snap points (older ones snapped rotation and sat above the cards) and lays plain ones")
+          "a stand has 3 plain card snap points (no orientation) for each of its pedestals")
     dl = g.southStand.positionToLocal(g.dropped.pos)
     check(abs(dl.x - xs_[1]) < 1e-6 and abs(dl.y - (0.8345 + lift_y)) < 1e-6 and abs(dl.z - (-9.2648 - lift_z)) < 1e-6
           and g.dropped.rot.y == 270 and abs(g.dropped.rot.z - 16.492) < 1e-3
@@ -1567,17 +1555,6 @@ def main():
           f"two Pokemon off their pedestals: each phantom has its own picture name, so they can't show each other ({xi})")
     lua.execute("for _, o in ipairs(objects) do if o.hasTag and o.hasTag('Pokemon') then o.destroyed = true end end; refreshPedestals()")
 
-    # Pokemon on the old model with its own sign go back to the plain standee
-    lua.execute(r"""
-      oldFig = { memo = '{"pokemon":"Gengar"}', guid = "old111", name = "Custom_Model", reloaded = false }
-      oldFig.hasTag = function(t) return t == "Pokemon" end
-      oldFig.getCustomObject = function() return { mesh = "https://pctts.github.io/tts/models/standee-v2.obj" } end
-      oldFig.setCustomObject = function(c) oldFig.newMesh = c.mesh end
-      oldFig.reload = function() oldFig.reloaded = true end
-      plainStandee(oldFig)
-    """)
-    check(g.oldFig.reloaded and str(g.oldFig.newMesh).endswith("models/standee-v1.obj"), "a standee with the old sign goes back to the plain model")
-
     # flags: a flag takes the colour of the last Pokemon put down on its tile (its owner's), keeps it when the Pokemon
     # leaves, and a left-click on it makes it neutral. Its pole stands in the tile's corner farthest from the centre.
     lua.execute(r"""
@@ -1661,60 +1638,39 @@ def main():
     """)
     check(json.loads(g.stray.memo).get("owner") == "Green", "an ownerless Pokemon belongs to the first seated player to put it down")
 
-    # hand zones: TTS's default ones (10, over the stands) are moved to the 8 just past the table's edge (Brown and Teal
-    # removed, a missing one spawned), and the cards a player held are put back into their hand; a correct layout is
-    # left alone
+    # hand zones (8 tiny ones just past the table's edge, part of the saved table): when the table gets deeper they
+    # move out with its near and far edges, and the cards a player held are put back into their hand
     lua.execute(r"""
       handObjs = {}
-      local function hand(c, x, z, sx, sz, sy)
-        local h = { color = c, pos = Vector(x, 3.29, z), scale = Vector(sx, sy or 11.9, sz), rot = Vector(0, 0, 0) }
+      local function hand(c, x, z)
+        local h = { color = c, pos = Vector(x, 2.85, z) }
         h.getValue = function() return h.color end
         h.getPosition = function() return h.pos end
-        h.getScale = function() return h.scale end
         h.setPosition = function(v) h.pos = Vector(v[1], v[2], v[3]) end
-        h.setRotation = function(v) h.rot = Vector(v[1], v[2], v[3]) end
-        h.setScale = function(v) h.scale = Vector(v[1], v[2], v[3]) end
-        h.destruct = function() h.gone = true end
         handObjs[#handObjs + 1] = h
-        return h
       end
-      for _, c in ipairs({ "Red", "Brown", "White" }) do hand(c, 0, -34.43, 15.33, 6.35) end
-      for _, c in ipairs({ "Blue", "Teal", "Orange", "Yellow", "Pink", "Purple" }) do hand(c, 0, 34.43, 15.33, 6.35) end
-      handByColor = function(c) for _, h in ipairs(handObjs) do if h.color == c and not h.gone then return h end end end
-      heldCard = { pos = Vector(0, 3, -34.4) }
+      local ex, ez = 110.3 / 2 + 2.28, 75.3 / 2 + 2.28   -- past the edges of the table at its usual size
+      hand("Red", -9.48, -ez); hand("White", 9.48, -ez); hand("Blue", -9.48, ez); hand("Green", 9.48, ez)
+      hand("Orange", -ex, -9.48); hand("Yellow", -ex, 9.48); hand("Pink", ex, -9.48); hand("Purple", ex, 9.48)
+      heldCard = { pos = Vector(-9.48, 3, -ez) }
       heldCard.setPosition = function(v) heldCard.pos = Vector(v[1], v[2], v[3]) end
       handHeld = { Red = { heldCard } }
-      Hands = { getHands = function()
-        local live = {}
-        for _, h in ipairs(handObjs) do if not h.gone then live[#live + 1] = h end end
-        return live
-      end }
-      Tables.getTableObject = function() return { getBounds = function() return { size = Vector(110.3, 1, 75.3) } end } end
-      spawnedHands = {}
-      local realSpawn = spawnObjectData
-      spawnObjectData = function(t)
-        if t.data.Name == "HandTrigger" then
-          spawnedHands[#spawnedHands + 1] = t
-          hand(t.data.FogColor, t.position[1], t.position[3], t.data.Transform.scaleX, t.data.Transform.scaleZ, t.data.Transform.scaleY)
-          return
-        end
-        return realSpawn(t)
-      end
+      Hands = { getHands = function() return handObjs end }
+      tableDepth = 75.3
+      Tables.getTableObject = function() return { getBounds = function() return { size = Vector(110.3, 1, tableDepth) } end } end
     """)
-    changed = g.ensureHandZones()
-    live = {h.color: h for h in g.Hands.getHands().values()}
-    red, pink = live.get("Red"), live.get("Pink")
-    edge_z, edge_x = 75.3 / 2 + 2.28, 110.3 / 2 + 2.28   # centres where the big zones' were (same spacebar camera)
-    check(changed and sorted(live) == sorted(["Red", "White", "Blue", "Green", "Orange", "Yellow", "Pink", "Purple"])
-          and [h.data.FogColor for h in g.spawnedHands.values()] == ["Green"]
-          and abs(red.pos.z + edge_z) < 1e-6 and red.pos.y == 2.85 and red.pos.x == -9.48
-          and abs(pink.pos.x - edge_x) < 1e-6 and pink.rot.y == 270,
-          "TTS's default hand zones are moved just past the table's edge (Brown/Teal removed, missing Green spawned)")
-    check(all(max(h.scale.x, h.scale.y, h.scale.z) <= 0.1 + 1e-9 for h in live.values()),
-          "the hand zones are tiny (0.1 a side), so nothing dragged near the edge catches on them")
+    live = {h.color: h for h in g.handObjs.values()}
+    check(not g.placeHandZones() and abs(live["Red"].pos.z + (75.3 / 2 + 2.28)) < 1e-6, "hand zones at the table's edge are left alone")
+    lua.execute("tableDepth = 81.8")
+    moved = g.placeHandZones()
+    edge_z, edge_x = 81.8 / 2 + 2.28, 110.3 / 2 + 2.28
+    red, blue, pink = live["Red"], live["Blue"], live["Pink"]
+    check(moved and len(live) == 8 and abs(red.pos.z + edge_z) < 1e-6 and red.pos.x == -9.48 and red.pos.y == 2.85
+          and abs(blue.pos.z - edge_z) < 1e-6 and abs(pink.pos.x - edge_x) < 1e-6 and pink.pos.z == -9.48,
+          "a deeper table: the near and far hand zones move out to just past its edge, the side ones stay")
     hc = g.heldCard.pos
     check(abs(hc.x + 9.48) < 1e-6 and abs(hc.z + edge_z) < 1e-6, "a card Red was holding is put back into Red's moved hand")
-    check(not g.ensureHandZones(), "a correct layout is left alone")
+    check(not g.placeHandZones(), "and they're left alone once they're there")
 
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""
@@ -1750,7 +1706,7 @@ def main():
     # TTS's Lua (MoonSharp) fails "pattern too complex" on patterns over text this size (real Lua doesn't), so the
     # reader of the saved text must not use patterns at all.
     reader = re.search(r"local function readSavedState\(saved\)(.*?)\nend\n", src, re.S).group(1)
-    check(not re.search(r"g?match\(|gsub\(|:find\([^)]*\)(?<!true\))", reader.split("elseif")[0]),
+    check(not re.search(r"g?match\(|gsub\(|:find\([^)]*\)(?<!true\))", reader),
           "the saved-text reader splits with plain find/sub (no Lua patterns on 280 KB of text)")
     saved = g.onSave()
     check(saved.startswith("PCTTS-STATE-1") and len(saved) > 100000 and "Charizard\t" in saved,

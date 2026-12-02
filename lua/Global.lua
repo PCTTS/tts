@@ -104,7 +104,6 @@ end
 STATUS_ROWS[#STATUS_ROWS + 1] = { key = "clear", label = "Clear status", color = "#9E9E9E" }
 
 STANDEE_MESH = "models/standee-v1.obj"  -- a Pokémon: art on a round base with a facing arrow (build_standee.py)
-FIGURE_SCALE = 1.5   -- ImageScalar for the old flat figurines (only used if the roster has no standees)
 FRONT_YAW = 0        -- added to the seat's rotation so the figure's front faces its player
 RESULTS = 8          -- search results shown at once
 MAX_MAPS = 16        -- rows in the map panel
@@ -187,9 +186,6 @@ local function readSavedState(saved)
       if not s then break end
       pos = e + 1
     end
-  elseif saved and saved:sub(1, 1) == "{" then   -- an older save: decoded tables (slow, but only once)
-    local ok, old = pcall(JSON.decode, saved)
-    if ok and type(old) == "table" then texts.legacy = old end
   end
   return texts
 end
@@ -272,9 +268,9 @@ READERS = {
   end,
 }
 
--- A download (or its saved copy) as a table: the plain-text format, or JSON (an older saved copy; slow).
+-- A download (or its saved copy) as a table (nil if it isn't our plain-text format).
 function readData(key, text)
-  if text:sub(1, #DATA_HEAD) ~= DATA_HEAD then return JSON.decode(text) end
+  if text:sub(1, #DATA_HEAD) ~= DATA_HEAD then return nil end
   local rows = {}
   for i, line in ipairs(splitPlain(text, "\n")) do
     if i > 1 and line ~= "" then rows[#rows + 1] = splitPlain(line, "\t") end
@@ -285,9 +281,7 @@ end
 function onLoad(saved)
   local ok, texts = pcall(readSavedState, saved)
   if not ok then texts = {} end   -- a bad saved copy must never stop the load: the downloads still come in
-  for key, text in pairs(texts) do
-    if key ~= "legacy" then rememberData(key, text) end
-  end
+  for key, text in pairs(texts) do rememberData(key, text) end
   for _, d in ipairs(DATA) do
     WebRequest.get(d.url, function(req)
       local text = (not req.is_error and req.text and req.text ~= "") and req.text or nil
@@ -298,53 +292,33 @@ function onLoad(saved)
       if ok and type(data) == "table" and next(data) then
         if fresh then rememberData(d.key, text) end
         d.use(data)
-      elseif texts.legacy and texts.legacy[d.key] then
-        d.use(texts.legacy[d.key])
       end
       if d.key == "cards" then buildUI() end   -- once, as soon as the card lists can go in it
     end)
   end
   math.randomseed(os.time())
   for _, obj in ipairs(getAllObjects()) do pieceSetup(obj) end   -- context menus aren't saved with the game
-  -- once the objects have finished loading (their own saved UI can replace ours): stands' signs, plain standees,
-  -- the buttons on portals and bridges
+  -- once the objects have finished loading (their own saved UI can replace ours): the pedestals' signs, the
+  -- buttons on portals and bridges
   Wait.time(function()
     for _, obj in ipairs(getAllObjects()) do
-      if obj.hasTag("Stand") then
-        setupStand(obj)
-      elseif obj.hasTag("Pokemon") then
-        plainStandee(obj)
-      elseif obj.hasTag("Portal") or obj.hasTag("Bridge") or obj.hasTag("Zone") or obj.hasTag("Trap")
+      if obj.hasTag("Portal") or obj.hasTag("Bridge") or obj.hasTag("Zone") or obj.hasTag("Trap")
         or obj.hasTag("GateFrame") or obj.hasTag("Gate") or obj.hasTag("Water") or obj.hasTag("Gear") or obj.hasTag("Door")
-        or obj.hasTag("Flower") or obj.hasTag("Pedestal") or obj.hasTag("SpectatorStand") or obj.hasTag("TurnTrack")
+        or obj.hasTag("Flower") or obj.hasTag("Pedestal") or obj.hasTag("SpectatorStand")
         or obj.hasTag("Platform") or obj.hasTag("ArenaBackdrop") or obj.hasTag("Board3D") or obj.hasTag("Pillar") then
         pieceSetup(obj)
-      elseif obj.type == "Card" and (obj.hasTag("Item") or obj.hasTag("WarriorSkill") or obj.hasTag("Ability")) then
-        unstretchCard(obj)
       end
     end
-    ensureSpectators()
     pedestalUI = {}      -- the pedestals' saved UI may have replaced ours
     refreshPedestals()
-    ensureHandZones()
   end, 2)
-end
-
--- A card spawned before the fix (scaled 1.0 across, 1.5 along: the art stretched) gets the even scale.
-function unstretchCard(card)
-  local s = card.getScale()
-  if math.abs(s.x - STAND.cardScale[1]) > 0.01 and math.abs(s.z - STAND.cardScale[2]) < 0.01 then
-    card.setScale({ STAND.cardScale[1], s.y, STAND.cardScale[2] })
-    return true
-  end
-  return false
 end
 
 -- The board, its backdrop and the pillars aren't interactive at all (pieceSetup). The team stands and the map's fixed
 -- pieces still need clicks (HP signs, flags, buttons), so players just can't delete or cut them; the map picker
 -- replaces them by script, which isn't a player action.
 PROTECTED_TAGS = { "Stand", "Flag", "Portal", "Bridge", "Zone", "Bell", "BellStand", "GateFrame", "Gate", "Water",
-  "Fountain", "Statue", "Gear", "Door", "Flower", "Pedestal", "SpectatorStand", "TurnTrack", "Platform" }
+  "Fountain", "Statue", "Gear", "Door", "Flower", "Pedestal", "SpectatorStand", "Platform" }
 
 function onPlayerAction(player, action, targets)
   if action == Player.Action.Select or action == Player.Action.PickUp then
@@ -367,9 +341,9 @@ end
 
 -- Hand zones: eight tiny ones just past the table's edge (so cards on the team stands never fall into a hand, and
 -- pieces dragged near the edge don't catch on them), one pair on each side; they are kept only because they set each
--- seat's spacebar camera (from where they stand: "out" past the edge, at height y). A save or reload can bring back
--- TTS's default zones (which reach over the stands), so the layout is checked on every load and put back if it differs.
-HAND_SIZE = { w = 0.1, h = 0.1, d = 0.1, y = 2.85, out = 2.28 }
+-- seat's spacebar camera (from where they stand: "out" past the edge, at height y). They are part of the saved
+-- table (0.1 a side); the script only moves them when the table's depth changes, to stay just past its edge.
+HAND_SIZE = { y = 2.85, out = 2.28 }
 HAND_LAYOUT = {   -- side: near (-z), far (+z), left (-x), right (+x); at: offset along that side
   { c = "Red", side = "near", at = -9.48 }, { c = "White", side = "near", at = 9.48 },
   { c = "Blue", side = "far", at = -9.48 }, { c = "Green", side = "far", at = 9.48 },
@@ -385,64 +359,40 @@ function handTargets()
   local off = HAND_SIZE.out
   for _, h in ipairs(HAND_LAYOUT) do
     local t = { c = h.c }
-    if h.side == "near" then t.x, t.z, t.yaw = h.at, -(hz + off), 0
-    elseif h.side == "far" then t.x, t.z, t.yaw = h.at, hz + off, 180
-    elseif h.side == "left" then t.x, t.z, t.yaw = -(hx + off), h.at, 90
-    else t.x, t.z, t.yaw = hx + off, h.at, 270 end
+    if h.side == "near" then t.x, t.z = h.at, -(hz + off)
+    elseif h.side == "far" then t.x, t.z = h.at, hz + off
+    elseif h.side == "left" then t.x, t.z = -(hx + off), h.at
+    else t.x, t.z = hx + off, h.at end
     out[#out + 1] = t
   end
   return out
 end
 
--- Put the hand zones back to the layout if they differ from it (returns true if it changed them).
-function ensureHandZones()
+-- Move the hand zones to the table's edge if they aren't there (returns true if it moved any).
+function placeHandZones()
   if not (Hands and Hands.getHands) then return false end
   local targets = handTargets()
   if not targets then return false end
-  local hands, byColor = Hands.getHands(), {}
-  for _, h in ipairs(hands) do byColor[h.getValue() or ""] = h end
-  local same = #hands == #targets
-  for _, t in ipairs(targets) do
-    local h = byColor[t.c]
-    if not h then
-      same = false
-    else
-      local p, s = h.getPosition(), h.getScale()
-      if math.abs(p.x - t.x) > 0.1 or math.abs(p.z - t.z) > 0.1 or math.abs(s.x - HAND_SIZE.w) > 0.01
-        or math.abs(s.y - HAND_SIZE.h) > 0.01 or math.abs(s.z - HAND_SIZE.d) > 0.01 then same = false end
-    end
-  end
-  if same then return false end
-  -- a zone that moves drops what it holds: note each player's cards first and give them back after
-  local held, wanted = {}, {}
-  for _, t in ipairs(targets) do
-    wanted[t.c] = true
-    local ok, objs = pcall(function() return Player[t.c].getHandObjects() end)
-    held[t.c] = ok and objs or {}
-  end
-  for _, h in ipairs(hands) do
-    if not wanted[h.getValue() or ""] then h.destruct() end   -- seats without a zone in the layout (Brown, Teal)
-  end
+  local byColor, moves = {}, {}
+  for _, h in ipairs(Hands.getHands()) do byColor[h.getValue() or ""] = h end
   for _, t in ipairs(targets) do
     local h = byColor[t.c]
     if h then
-      h.setPosition({ t.x, HAND_SIZE.y, t.z })
-      h.setRotation({ 0, t.yaw, 0 })
-      h.setScale({ HAND_SIZE.w, HAND_SIZE.h, HAND_SIZE.d })
-    else
-      local col = Color.fromString(t.c)
-      spawnObjectData({ data = {
-        Name = "HandTrigger", FogColor = t.c, Locked = true,
-        ColorDiffuse = { r = col.r, g = col.g, b = col.b, a = 0 },
-        Transform = { posX = 0, posY = 0, posZ = 0, rotX = 0, rotY = 0, rotZ = 0,
-          scaleX = HAND_SIZE.w, scaleY = HAND_SIZE.h, scaleZ = HAND_SIZE.d },
-      }, position = { t.x, HAND_SIZE.y, t.z }, rotation = { 0, t.yaw, 0 } })
+      local p = h.getPosition()
+      if math.abs(p.x - t.x) > 0.1 or math.abs(p.z - t.z) > 0.1 then moves[#moves + 1] = { hand = h, t = t } end
     end
   end
+  if #moves == 0 then return false end
+  -- a zone that moves drops what it holds: note its player's cards first and give them back after
+  for _, m in ipairs(moves) do
+    local ok, objs = pcall(function() return Player[m.t.c].getHandObjects() end)
+    m.held = ok and objs or {}
+    m.hand.setPosition({ m.t.x, HAND_SIZE.y, m.t.z })
+  end
   Wait.frames(function()   -- into the hand's new place: a card dropped in a hand zone joins that hand
-    for _, t in ipairs(targets) do
-      for _, obj in ipairs(held[t.c]) do
-        obj.setPosition({ t.x, HAND_SIZE.y, t.z })   -- the zone's centre: it's too small to spread them out
+    for _, m in ipairs(moves) do
+      for _, obj in ipairs(m.held) do
+        obj.setPosition({ m.t.x, HAND_SIZE.y, m.t.z })   -- the zone's centre: it's too small to spread them out
       end
     end
   end, 10)
@@ -611,7 +561,7 @@ end
 -- at (optional): { spot = where it goes, stand = whose } instead of the next free pedestal (a pasted list).
 function spawnPokemon(name, color, at)
   local files = roster[name]
-  if not files then return nil end
+  if not (files and files.standee) then return nil end
   local spot, stand
   if at then spot, stand = at.spot, at.stand else spot, stand = freeSpot(color or "Grey", "dex") end
   local pos = spot and Vector(spot.x, spot.y + 0.5, spot.z) or Vector(NO_SEAT_SPOT[1], NO_SEAT_SPOT[2], NO_SEAT_SPOT[3])
@@ -621,21 +571,13 @@ function spawnPokemon(name, color, at)
     Nickname = name,
     Tags = { "Pokemon" },
     Memo = JSON.encode({ pokemon = name, hp = maxHp(name), maxHp = maxHp(name), owner = teamColor(color) }),
-  }
-  if files.standee then
     -- the standee: the art on a round base whose arrow points the way the Pokémon faces (the art's left);
     -- a tint (statuses) recolours all of it
-    data.Name = "Custom_Model"
-    data.ColorDiffuse = { r = 1, g = 1, b = 1 }
-    data.CustomMesh = { MeshURL = BASE_URL .. STANDEE_MESH, DiffuseURL = BASE_URL .. files.standee, NormalURL = "",
-      ColliderURL = BASE_URL .. STANDEE_MESH, Convex = true, MaterialIndex = 3, TypeIndex = 1, CastShadows = true }  -- matte (cardboard): plastic glare washed out the base
-  else
-    -- an older roster without standees: the flat two-sided figurine
-    pos = Vector(pos.x, pos.y + 1, pos.z)
-    data.Name = "Figurine_Custom"
-    data.CustomImage = { ImageURL = BASE_URL .. files.front, ImageSecondaryURL = BASE_URL .. files.back,
-      ImageScalar = FIGURE_SCALE, WidthScale = 0 }
-  end
+    Name = "Custom_Model",
+    ColorDiffuse = { r = 1, g = 1, b = 1 },
+    CustomMesh = { MeshURL = BASE_URL .. STANDEE_MESH, DiffuseURL = BASE_URL .. files.standee, NormalURL = "",
+      ColliderURL = BASE_URL .. STANDEE_MESH, Convex = true, MaterialIndex = 3, TypeIndex = 1, CastShadows = true },  -- matte (cardboard): plastic glare washed out the base
+  }
   return spawnObjectData({ data = data, position = pos, rotation = Vector(0, yaw, 0) })
 end
 
@@ -698,13 +640,9 @@ function currentBoard()
   end
 end
 
--- Renamed arenas: a board saved under its old name still counts as the arena (Snow is now Nixtorm).
-RENAMED_ARENAS = { Snow = "Nixtorm" }
-
--- The arena name a board on the table stands for (its name, or the new name of a renamed arena).
+-- The arena name a board on the table stands for (its name).
 function boardArena(board)
-  local name = board and board.getName()
-  return name and (RENAMED_ARENAS[name] or name)
+  return board and board.getName()
 end
 
 -- { {name="Pugilis", current=true}, ... } sorted by name
@@ -826,7 +764,7 @@ function setTableDepth(depth)
   end
   local panel = currentBackdrop()
   if panel then fitBackdrop(panel, lay) end
-  Wait.frames(ensureHandZones, 2)   -- once the table's new size shows in its bounds
+  Wait.frames(placeHandZones, 2)   -- once the table's new size shows in its bounds
 end
 
 -- After a load: the table's stretch for the board on it.
@@ -834,10 +772,7 @@ function fitTableToBoard()
   for _, o in ipairs(getAllObjects()) do
     if o.hasTag("Board3D") then
       local a = arenas[boardArena(o)]
-      if a then
-        setTableDepth(a.depth)
-        ensureTurnTrack(a.turns)
-      end
+      if a then setTableDepth(a.depth) end
       return
     end
   end
@@ -1971,17 +1906,12 @@ function pieceSetup(obj)
     obj.interactable = false
     return
   end
-  if obj.hasTag("SpectatorStand") then   -- the turn track's slots (the token snaps to them) and its gold last turn
-    if #(obj.getSnapPoints() or {}) ~= TURN_TRACK.turns then obj.setSnapPoints(turnSnaps()) end
+  if obj.hasTag("SpectatorStand") then   -- its turn track's gold last turn
     showLastTurn(obj)
     return
   end
   if obj.hasTag("Pedestal") then   -- a Pokémon dropped near snaps onto its middle
     if #(obj.getSnapPoints() or {}) ~= 1 then obj.setSnapPoints({ { position = { 0, PEDESTAL_TOP, 0 }, rotation_snap = false } }) end
-    return
-  end
-  if obj.hasTag("TurnTrack") then  -- the separate track of an older layout: the spectator stand has it now
-    obj.destruct()
     return
   end
   if obj.hasTag("Flag") then
@@ -2078,10 +2008,7 @@ end
 
 function onObjectSpawn(obj)
   pieceSetup(obj)
-  if obj.hasTag("Stand") then
-    Wait.time(function() setupStand(obj) end, 0.5)
-  elseif obj.hasTag("Pokemon") then
-    plainStandee(obj)
+  if obj.hasTag("Pokemon") then
     Wait.time(refreshPedestals, 1.5)   -- once it has landed
   elseif obj.hasTag("Pedestal") then
     Wait.time(refreshPedestals, 0.5)
@@ -2099,7 +2026,6 @@ end
 -- Click the number and type 120 to set it, -35 to take damage or +20 to heal (kept between 0 and its max).
 -- Current and max HP live in the Pokémon's memo (it keeps them when it moves); the max comes from the sheet.
 ----------------------------------------------------------------------------------------------------
-STAND_MESH, STAND_TEX = "props/stand-v2.obj", "props/stand-wood-v2.jpg"   -- the plain stand: the signs are on the pedestals
 PEDESTAL = { mesh = "props/pedestal-v1.obj", plain = "props/pedestal-plain-v1.obj",
   collider = "props/pedestal-collider-v1.obj", tex = "props/pedestal-v1.jpg" }
 SIGN = { y = 2.8, face = 0.03 }   -- a pedestal's sign: its centre above the pedestal's bottom (build_props.py PED_SIGN_Y)
@@ -2359,46 +2285,6 @@ function columnCards(stand, x, half)
   return out
 end
 
--- A stand gets the plain model (reloading it; it comes back through onObjectSpawn), then its own pedestals: the old
--- fixed ones (backgammon discs) give way to 9 for a whole team, or 6 if a team is already on it. Then its card
--- snap points and the pedestals' signs.
-function setupStand(stand)
-  if not (stand and stand.hasTag("Stand")) then return end
-  local mesh = (stand.getCustomObject() or {}).mesh or ""
-  if mesh ~= "" and not mesh:find(STAND_MESH, 1, true) then
-    stand.setCustomObject({ mesh = BASE_URL .. STAND_MESH, diffuse = BASE_URL .. STAND_TEX })
-    stand.reload()
-    return
-  end
-  local st = memoTable(stand)
-  local count = #standPedestals(stand)
-  if count == 0 then
-    local busy = #columnCards(stand, 0, STAND.length / 2 + 1) > 0
-    for _, o in ipairs(getAllObjects()) do
-      if o ~= stand and onStandTop(stand, o.getPosition()) then
-        if (o.name or ""):find("backgammon_piece", 1, true) then
-          o.destruct()
-        elseif o.hasTag("Pokemon") then   -- lifted a little: the new pedestal is a hair taller
-          busy = true
-          local p = o.getPosition()
-          o.setPosition({ p.x, p.y + 0.2, p.z })
-        end
-      end
-    end
-    st.slots = busy and 6 or 9
-    stand.memo = JSON.encode(st)
-    for _, x in ipairs(SLOTS[st.slots]) do spawnPedestal(slotSpot(stand, x), stand.getRotation().y) end
-  elseif st.slots ~= 9 and st.slots ~= 6 then
-    st.slots = count >= 9 and 9 or 6
-    stand.memo = JSON.encode(st)
-  end
-  local n = standSlots(stand)
-  straightenStand(stand)
-  stand.setSnapPoints({})                      -- card slots: a clean slate (older ones snapped rotation and sat
-  stand.setSnapPoints(standSnapPoints(n))      -- higher than the cards rest), then the plain ones
-  refreshPedestals()
-end
-
 ----------------------------------------------------------------------------------------------------
 -- The spectator stand (tag "SpectatorStand", props/spectators-v3) at the table's right end, clear of every board
 -- (between Yaksha's gift boxes), as tall as the team stands: along its board side the turn track (below), along its
@@ -2410,8 +2296,10 @@ end
 -- Picking a map makes it 9 again just as it was: the 6 slide back to their own slots (each pedestal remembers its
 -- slot of the 9, memo "home"), the sat-out pedestals come back where they were, and everyone comes home with their
 -- cards, the benched to the slot they left (the Pokémon's memo "home"), so the team's order is as before.
+-- The stand, its 6 pedestals and the turn token are part of the saved table, like the team stands and their
+-- pedestals: the script doesn't make them (only a team stand's sat-out pedestals, and a new token, on a map pick).
 ----------------------------------------------------------------------------------------------------
-SPECTATORS = { mesh = "props/spectators-v3.obj", tex = "props/spectators-v3.jpg", pos = { 37.0, 0.961, 0 }, yaw = 180,
+SPECTATORS = { pos = { 37.0, 0.961, 0 }, yaw = 180,
   top = 2.6,
   z = { 12.5, 7.5, 2.5 },    -- seat i: z = -z[i] on the near half, +z[i] on the far half (each player's end first)
   seatX = 0.1, cardX = 2.65, -- across the stand (from its middle, toward the table's end): the pedestals, the card stacks
@@ -2428,66 +2316,6 @@ function spectatorStand()
     if o.hasTag("SpectatorStand") then return o end
   end
   return nil
-end
-
--- The spectator stand and its 6 pedestals, if any are missing. An older stand (another model: the earlier ones had
--- no turn track) gives way to the current one, and each half's pedestals go to their seats with the Pokémon on them.
-local function spawnSpectatorStand()
-  local turns = 10
-  local board = currentBoard()
-  local a = board and arenas[boardArena(board)]
-  if a and a.turns then turns = a.turns end
-  local stand = spawnObjectData({
-    data = {
-      Name = "Custom_Model", Nickname = "Spectator stand", Tags = { "SpectatorStand" }, Locked = true,
-      Memo = JSON.encode({ turns = turns }),
-      Transform = { posX = 0, posY = 0, posZ = 0, rotX = 0, rotY = 0, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1 },
-      CustomMesh = { MeshURL = BASE_URL .. SPECTATORS.mesh, DiffuseURL = BASE_URL .. SPECTATORS.tex, NormalURL = "",
-        ColliderURL = BASE_URL .. SPECTATORS.mesh, Convex = true, MaterialIndex = 3, TypeIndex = 0, CastShadows = true },
-    },
-    position = SPECTATORS.pos, rotation = { 0, SPECTATORS.yaw, 0 },
-  })
-  if stand then pieceSetup(stand) end   -- (again once it has loaded: onObjectSpawn)
-end
-
-function ensureSpectators()
-  local stand = spectatorStand()
-  local want = Vector(SPECTATORS.pos[1], SPECTATORS.pos[2], SPECTATORS.pos[3])
-  if stand and not ((stand.getCustomObject() or {}).mesh or ""):find(SPECTATORS.mesh, 1, true) then
-    stand.destruct()
-    stand = nil
-  end
-  if not stand then
-    spawnSpectatorStand()
-  else
-    local at = stand.getPosition()
-    if math.abs(at.x - want.x) + math.abs(at.z - want.z) > 0.01 then stand.setPosition(want) end
-  end
-  for _, near_ in ipairs({ true, false }) do
-    local have = {}
-    for _, o in ipairs(getAllObjects()) do
-      if o.hasTag("Pedestal") and memoTable(o).spect and (o.getPosition().z < 0) == near_ then have[#have + 1] = o end
-    end
-    table.sort(have, function(a, b) return math.abs(a.getPosition().z) > math.abs(b.getPosition().z) end)
-    for i, z in ipairs(SPECTATORS.z) do
-      local spot = Vector(want.x + SPECTATORS.seatX, want.y + SPECTATORS.top, want.z + (near_ and -z or z))
-      local ped = have[i]
-      if not ped then
-        spawnPedestal(spot, near_ and 0 or 180, true, JSON.encode({ spect = true }))
-      else
-        local p = ped.getPosition()
-        local d = spot - p
-        if math.abs(d.x) + math.abs(d.y) + math.abs(d.z) > 0.01 then
-          local mon = restingOn(ped)
-          ped.setPosition(spot)
-          if mon then
-            local q = mon.getPosition()
-            mon.setPosition({ q.x + d.x, q.y + d.y, q.z + d.z })
-          end
-        end
-      end
-    end
-  end
 end
 
 -- Where a spectator seat's cards stack: beside its pedestal, on the stand's outer side (i = 0 at the bottom).
@@ -2943,7 +2771,7 @@ function restoreCards(mon, ped, stand)
   local wanted, order = {}, type(st.cards) == "table" and st.cards or {}
   for _, g in ipairs(order) do wanted[g] = true end
   local seat = st.seat and getObjectFromGUID(st.seat)
-  local seats = seat and { seat } or spectatorSeats(stand)   -- (one benched by an older version: its side's seats)
+  local seats = seat and { seat } or spectatorSeats(stand)   -- (its seat is gone: its side's seats)
   st.cards, st.home, st.seat = nil, nil, nil
   mon.memo = JSON.encode(st)
   local rot = cardRotation(stand)
@@ -3001,14 +2829,6 @@ local function slotZ(i)
   return (2 * i - TURN_TRACK.turns - 1) * TURN_TRACK.slot / 2
 end
 
-function turnSnaps()
-  local snaps = {}
-  for i = 1, TURN_TRACK.turns do
-    snaps[i] = { position = { TURN_TRACK.x, SPECTATORS.top, slotZ(i) }, rotation = { 0, 0, 0 }, rotation_snap = false }
-  end
-  return snaps
-end
-
 -- The arena's last turn (the stand's memo's turn count) in gold: a gold square over its slot with its number, turned
 -- to read from the board side like the slots' own numbers.
 function showLastTurn(stand)
@@ -3037,12 +2857,8 @@ local function spawnToken()
   })
 end
 
--- A new map: its last turn in gold, the token back on 1 (a new one if it's gone). (The separate track of an older
--- layout goes.)
+-- A new map: its last turn in gold, the token back on 1 (a new one if it's gone).
 function setTurnTrack(turns)
-  for _, o in ipairs(getAllObjects()) do
-    if o.hasTag("TurnTrack") then o.destruct() end
-  end
   local stand = spectatorStand()
   if stand then
     local st = memoTable(stand)
@@ -3061,50 +2877,6 @@ function setTurnTrack(turns)
     token.setRotation({ 0, 0, 0 })
   else
     spawnToken()
-  end
-end
-
--- Is the token on the track? (on the stand's slots row)
-local function onTrack(token)
-  local p, first = token.getPosition(), firstTurnSpot()
-  return math.abs(p.x - first.x) < 1.5 and math.abs(p.z - SPECTATORS.pos[3]) < TURN_TRACK.turns * TURN_TRACK.slot / 2 + 0.5
-    and p.y > first.y - 0.6
-end
-
--- After a load: the stand shows the last turn of the arena on the table, and there's a token (left where it is, if
--- it's on the track: one from an older layout goes back to 1).
-function ensureTurnTrack(turns)
-  local stand = spectatorStand()
-  for _, o in ipairs(getAllObjects()) do
-    if o.hasTag("TurnTrack") then o.destruct() end
-  end
-  if stand and memoTable(stand).turns ~= (turns or 10) then
-    local st = memoTable(stand)
-    st.turns = turns or 10
-    stand.memo = JSON.encode(st)
-    showLastTurn(stand)
-  end
-  for _, o in ipairs(getAllObjects()) do
-    if o.hasTag("TurnToken") then
-      if not onTrack(o) and not o.held_by_color then
-        o.setPosition(firstTurnSpot())
-        o.setRotation({ 0, 0, 0 })
-      end
-      return
-    end
-  end
-  spawnToken()
-end
-
--- Pokémon use the plain standee (no sign of their own) and no labels of their own.
-function plainStandee(obj)
-  local custom = obj.name == "Custom_Model" and (obj.getCustomObject() or {}) or {}
-  local mesh = custom.mesh or ""
-  if mesh:find("models/standee-", 1, true) and not mesh:find(STANDEE_MESH, 1, true) then
-    obj.setCustomObject({ mesh = BASE_URL .. STANDEE_MESH, collider = BASE_URL .. STANDEE_MESH })
-    obj.reload()
-  elseif (obj.UI.getXml() or "") ~= "" then
-    obj.UI.setXml("")
   end
 end
 
