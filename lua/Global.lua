@@ -18,6 +18,8 @@ arena's last turn in gold) and its Poké Ball token.
   * Swirl:    pick a status, then pick up a Pokémon to give it that status (it's tinted in the status's
               type colour). One main status at a time; Confused and Flinched can stack on top.
               "Clear status" returns a Pokémon to normal.
+  * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then click a tile (or a
+              Pokémon). Tinted squares in the type's colour; a tile with both a weather and a terrain is striped.
   * Map:      pick which arena goes on the table (3D boards from arenas/index.json, with snap points and pieces).
 Flags take the colour of the last Pokémon put down on their tile (left-click one to make it neutral); capture zones
 take the colour of the player with more Pokémon in them.
@@ -25,6 +27,8 @@ Water gates (Fontaine): click the arrows on a gate (or right-click it) to open o
 drains or fills.
 Gears (Valora): click the turning arrow on a gear (or right-click it) to turn it 270 degrees, carrying what stands
 on it round; a numbered gear's doors button opens or closes its blockers.
+Attack: a Pokémon's hover text is its attack from the sheet; the small button on the back of its base (or its
+right-click menu) shows the tiles the attack reaches from where it stands, the way its arrow points.
 HP: the sign above each pedestal shows "current/max" HP of its Pokémon (wherever it is); click the number and type 120 (set), -35 or +20.
 
 The roster (figures/index.json) and the cards (cards/index.json) are downloaded from the PCTTS site when the
@@ -36,11 +40,12 @@ BASE_URL = "https://pctts.github.io/tts/"
 ICONS = {
   pokeball = "ui/icons/pokeball-v3.png", map = "ui/icons/map-v3.png", status = "ui/icons/status-v3.png",
   item = "ui/icons/item-v3.png", skill = "ui/icons/skill-v3.png", ability = "ui/icons/ability-v3.png",
-  hide = "ui/icons/hide-v3.png", flip = "ui/icons/flip-v3.png",
+  hide = "ui/icons/hide-v3.png", flip = "ui/icons/flip-v3.png", weather = "ui/icons/weather-v3.png",
 }
 PIECE_ICONS = { die = "ui/icons/die-v3.png", updown = "ui/icons/updown-v3.png",   -- buttons on arena pieces
   turnccw = "ui/icons/turnccw-v3.png", turncw = "ui/icons/turncw-v3.png", doors = "ui/icons/doors-v3.png",
   fling = "ui/icons/fling-v3.png", bench = "ui/icons/spectate-v3.png",
+  attack = "ui/icons/attack-v3.png",   -- on a Pokémon's base: show the tiles its attack reaches
   ["glide-ne"] = "ui/icons/glide-ne-v3.png", ["glide-nw"] = "ui/icons/glide-nw-v3.png",   -- a platform's L, by the
   ["glide-se"] = "ui/icons/glide-se-v3.png", ["glide-sw"] = "ui/icons/glide-sw-v3.png" }  -- arms from its bend
 -- Toolbar geometry in UI units. Icons are drawn at 64 px, close to their on-screen size: TTS doesn't smooth
@@ -52,6 +57,7 @@ TOOLS = {
   { kind = "abilities", icon = "ability" },   -- Pokémon ability cards
   { kind = "skills", icon = "skill" },        -- Warrior skill cards
   { kind = "status", icon = "status" },       -- Give a status
+  { kind = "weather", icon = "weather" },     -- Set weather and terrain on the board's tiles
   { kind = "maps", icon = "map" },            -- Choose the map
   { kind = "hide", icon = "hide", action = "toggleHidden" },   -- Hidden zones for blind deployment (no panel)
   { kind = "flip", icon = "flip", action = "flipBoard" },      -- Turn the map round: the players swap sides (no panel)
@@ -144,10 +150,13 @@ catalog = {}         -- kind -> { index = name -> data, list = sorted search ent
 for _, k in ipairs(SEARCH_KINDS) do catalog[k] = { index = {}, list = {}, keys = {}, lookup = {} } end
 roster = catalog.dex.index
 cardBacks = {}       -- kind -> back image path
-stats = {}           -- Pokémon name -> { hp, atk, def, spd, rng, types } (data/pokemon.json)
-arenas = {}          -- arena name -> { mesh, texture, table, depth, snaps, pieces } (arenas/index.json)
+stats = {}           -- Pokémon name -> { hp, atk, def, spd, rng, types, move } (data/pokemon.json)
+arenas = {}          -- arena name -> { mesh, texture, table, depth, snaps, pieces, grid } (arenas/index.json)
 openPanel, searchHits, mapRows, spawnCount = {}, {}, {}, {}
 armed = {}           -- [colour] = status key waiting for that player to pick up a Pokémon
+weatherArmed, weatherRange = {}, {}   -- [colour] = the weather that player is setting, and how many tiles it reaches
+attackers = {}       -- [guid] = true for each Pokémon showing its attack tiles
+attackDrawn = ""     -- a signature of the attack tiles as last drawn (who stands where, facing which way)
 queries = {}         -- [colour .. kind] = what that player last typed in that search box
 listViewers = { items = {}, skills = {}, abilities = {} }  -- [kind][colour] = true while that player sees the full list
 listNames, builtLists = {}, {}             -- names in each full list as built, and a signature of them
@@ -163,7 +172,7 @@ listNames, builtLists = {}, {}             -- names in each full list as built, 
 DATA = {
   { key = "roster", url = ROSTER_URL, use = function(t) setCatalog("dex", t) end },
   { key = "cards", url = CARDS_URL, use = function(t) setCards(t) end },
-  { key = "stats", url = STATS_URL, use = function(t) stats = t; refreshPedestals() end },
+  { key = "stats", url = STATS_URL, use = function(t) stats = t; refreshPedestals(); refreshFigures() end },
   { key = "arenas", url = ARENAS_URL, use = function(t) arenas = t; Wait.time(fitTableToBoard, 1) end },
 }
 STATE_MARK, STATE_SEP = "PCTTS-STATE-1", "\n\30\n"   -- a raw \30 (record separator) can't appear in JSON text
@@ -240,6 +249,10 @@ READERS = {
     for _, f in ipairs(rows) do
       t[f[1]] = { hp = tonumber(f[2]), atk = tonumber(f[3]), def = tonumber(f[4]), spd = tonumber(f[5]),
         rng = tonumber(f[6]), types = splitPlain(f[7] or "", ",") }
+      if orNil(f[8]) then   -- its attack (pat: the tiles it reaches, 18 digits: attackTiles)
+        t[f[1]].move = { name = f[8], type = orNil(f[9]), power = orNil(f[10]), acc = orNil(f[11]), cov = orNil(f[12]),
+          class = orNil(f[13]), pat = orNil(f[14]), text = orNil(f[15]) }
+      end
     end
     return t
   end,
@@ -262,6 +275,18 @@ READERS = {
         cur.flip = { mesh = f[2], texture = f[3], snaps = {}, pieces = {} }
       elseif f[1] == "fsnaps" and cur and cur.flip and (f[2] or "") ~= "" then
         for i, p in ipairs(splitPlain(f[2], ";")) do cur.flip.snaps[i] = numbers(p) end
+      elseif (f[1] == "grid" or (f[1] == "fgrid" and cur and cur.flip)) and cur then   -- the arena tile by tile
+        local g = { cols = tonumber(f[2]), rows = tonumber(f[3]), tile = tonumber(f[4]), cells = {} }
+        for r, row in ipairs(splitPlain(f[5] or "", ";")) do
+          g.cells[r] = {}
+          for c, cell in ipairs(splitPlain(row, ",")) do   -- "" = no tile, else level:top, x first for a solid tile
+            local solid = cell:sub(1, 1) == "x"
+            local at = cell:find(":", 1, true)
+            g.cells[r][c] = at and { level = tonumber(cell:sub(solid and 2 or 1, at - 1)), top = tonumber(cell:sub(at + 1)),
+              solid = solid } or false
+          end
+        end
+        if f[1] == "fgrid" then cur.flip.grid = g else cur.grid = g end
       elseif (f[1] == "piece" or (f[1] == "fpiece" and cur and cur.flip)) and cur then
         local p = {}
         for k = 2, #f do
@@ -317,10 +342,12 @@ function onLoad(saved)
       if obj.hasTag("Portal") or obj.hasTag("Bridge") or obj.hasTag("Zone") or obj.hasTag("Trap")
         or obj.hasTag("GateFrame") or obj.hasTag("Gate") or obj.hasTag("Water") or obj.hasTag("Gear") or obj.hasTag("Door")
         or obj.hasTag("Flower") or obj.hasTag("Pedestal") or obj.hasTag("SpectatorStand")
-        or obj.hasTag("Platform") or obj.hasTag("ArenaBackdrop") or obj.hasTag("Board3D") or obj.hasTag("Pillar") then
+        or obj.hasTag("Platform") or obj.hasTag("ArenaBackdrop") or obj.hasTag("Board3D") or obj.hasTag("Pillar")
+        or obj.hasTag("Pokemon") then
         pieceSetup(obj)
       end
     end
+    refreshCatcher()     -- (nobody is setting weather after a load: the board's clear button goes)
     pedestalUI = {}      -- the pedestals' saved UI may have replaced ours
     refreshPedestals()
   end, 2)
@@ -703,6 +730,7 @@ function loadArena(name, entry, base, flip)
     callback_function = function(board)
       board.setSnapPoints(snaps)
       board.interactable = false
+      refreshCatcher()   -- (for a player setting weather as the map changes)
     end,
   })
   for _, p in ipairs(b.pieces or {}) do spawnArenaPiece(p, spot, base, flip) end
@@ -1136,6 +1164,7 @@ function buildUI()
   for name, path in pairs(ICONS) do assets[#assets + 1] = { name = name, url = BASE_URL .. path } end
   UI.setCustomAssets(assets)
   openPanel, armed, queries, pastes, dexShown = {}, {}, {}, {}, {}
+  weatherArmed, weatherRange = {}, {}
   listViewers = { items = {}, skills = {}, abilities = {} }
 
   local xml = { [[
@@ -1179,6 +1208,25 @@ function buildUI()
         c, s.key, swatch, c, s.key, s.label, statusRowColors(s.color, false))
     end
     xml[#xml + 1] = panelXml("status", c, "Give a status", MAPS_BASE + #STATUS_ROWS * ROW_STEP, table.concat(rows, "\n  "))
+
+    -- weather and terrain: a row each (and a clear for each layer), how far it reaches, and a clear for the board
+    rows = {}
+    for _, w in ipairs(WEATHERS) do
+      rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
+        .. '<Panel preferredWidth="28" flexibleWidth="0" color="%s"/>'
+        .. '<Button id="weatherRes_%s_%s" class="row" flexibleWidth="1" onClick="weatherPick" text="%s" colors="%s"/></HorizontalLayout>',
+        w.type and w.color or "#00000000", c, w.key, w.label, weatherRowColors(w, false))
+    end
+    local ranges = { '<Text class="title" preferredWidth="62" flexibleWidth="0" fontSize="14">Range</Text>' }
+    for _, n in ipairs(WEATHER_RANGES) do
+      ranges[#ranges + 1] = string.format('<Button id="weatherRange_%s_%d" class="row" flexibleWidth="1" padding="0 0 0 0" '
+        .. 'textAlignment="MiddleCenter" onClick="weatherRangePick" text="%d" colors="%s"/>', c, n, n,
+        n == WEATHER_RANGE and "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7" or "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4")
+    end
+    rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="false">'
+      .. table.concat(ranges) .. '</HorizontalLayout>'
+    rows[#rows + 1] = string.format('<Button id="weatherClear_%s" class="row" onClick="weatherClearAll" text="Clear the board"/>', c)
+    xml[#xml + 1] = panelXml("weather", c, "Weather and terrain", MAPS_BASE + (#WEATHERS + 2) * ROW_STEP, table.concat(rows, "\n  "))
   end
   for _, kind in ipairs(SEARCH_KINDS) do
     if LIST_KINDS[kind] then xml[#xml + 1] = listXml(kind) end   -- after the panels, so drawn on top of them
@@ -1221,6 +1269,11 @@ local function show(c, kind)
     armed[c] = nil
     refreshStatus(c)
   end
+  if kind ~= "weather" and weatherArmed[c] then   -- and the weather panel: the weather being set
+    weatherArmed[c] = nil
+    refreshWeather(c)
+    refreshCatcher()
+  end
 end
 
 function closePanel(player)
@@ -1237,6 +1290,7 @@ function toolClick(player, _, id)
   if kind == "maps" then refreshMaps(c) end
   show(c, kind)
   if kind == "status" then refreshStatus(c) end
+  if kind == "weather" then refreshWeather(c) end
 end
 
 function searchChanged(player, value, id)
@@ -1385,11 +1439,7 @@ function paintFigure(obj, st)
   local r, g, b = 1, 1, 1
   if def then r, g, b = hexRGB(mixHex("#FFFFFF", def.color, def.strength or STATUS_TINT)) end
   obj.setColorTint({ r = r, g = g, b = b })
-  local labels = {}
-  if st.status then labels[#labels + 1] = STATUS_BY_KEY[st.status].label end
-  if st.confused then labels[#labels + 1] = "Confused" end
-  if st.flinched then labels[#labels + 1] = "Flinched" end
-  obj.setDescription(#labels > 0 and ("Status: " .. table.concat(labels, ", ")) or "")
+  obj.setDescription(figureText(st))   -- its statuses, then its attack
 end
 
 function applyStatus(obj, key)
@@ -1410,6 +1460,7 @@ function onObjectPickUp(color, obj)
     Wait.time(refreshPedestals, 0.3)
     Wait.time(refreshZones, 0.3)
   end
+  if weatherArmed[color] and obj.hasTag("Pokemon") then weatherAt(color, obj.getPosition()) end   -- round its tile
   local key = armed[color]
   if not key or not isFigure(obj) then return end
   armed[color] = nil
@@ -2113,6 +2164,10 @@ function pieceSetup(obj)
   if not obj then return end
   if obj.hasTag("ArenaBackdrop") or obj.hasTag("Board3D") or obj.hasTag("Pillar") then   -- unselectable
     obj.interactable = false
+    return
+  end
+  if obj.hasTag("Pokemon") then   -- its hover text, and the attack button on its base
+    pokemonSetup(obj)
     return
   end
   if obj.hasTag("SpectatorStand") then   -- its turn track's gold last turn
@@ -3406,4 +3461,428 @@ end
 
 function seatSoon(card, delay)
   Wait.time(function() seatCard(card) end, delay or 0.5)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Overlays on the board's tiles: weather and terrain, and the tiles a Pokémon's attack reaches.
+-- Everything is drawn with vector lines on the board itself (a line as thick as it is long is a flat see-through
+-- square, at its tile's own height): nothing to bump into, the board keeps them when the game is saved, and they go
+-- with the board when another map is picked. The arena's tiles come from the index ("grid": tools/build_arena_index.py).
+--
+-- Weather and terrain: a tile holds one of each (the rules), each a tint in its type's colour; a tile with both is
+-- striped in the two. Set by hand from the toolbar's weather panel: pick one and how far it reaches, then click a
+-- tile (or a Pokémon: its tile). It spreads tile to tile through the sides, at most one level up or down a step,
+-- never through a wall or over a gap, so weather set in a pit stays there unless stairs lead out. What's set is
+-- kept in the board's memo: { weather = "..s.", terrain = "..g." }, a letter per tile, row by row from the far side.
+--
+-- Attack tiles: the button on the back of a Pokémon's base (or its right-click menu) shows the tiles its attack
+-- reaches from where it stands and the way it faces (its base's arrow, to the nearest quarter turn), in the colours
+-- of the sheet's move grid: attack, move, push, optional attack, optional move. They follow the Pokémon as it is
+-- carried and turned. The figure's memo keeps `attack = true` while they show.
+----------------------------------------------------------------------------------------------------
+WEATHERS = {
+  { key = "sun", label = "Sun", type = "Fire", layer = "weather", char = "s" },
+  { key = "rain", label = "Rain", type = "Water", layer = "weather", char = "r" },
+  { key = "snow", label = "Snow", type = "Ice", layer = "weather", char = "n" },
+  { key = "sand", label = "Sandstorm", type = "Rock", layer = "weather", char = "d" },
+  { key = "electric", label = "Electric terrain", type = "Electric", layer = "terrain", char = "e" },
+  { key = "grassy", label = "Grassy terrain", type = "Grass", layer = "terrain", char = "g" },
+  { key = "misty", label = "Misty terrain", type = "Fairy", layer = "terrain", char = "m" },
+  { key = "psychic", label = "Psychic terrain", type = "Psychic", layer = "terrain", char = "p" },
+  { key = "noweather", label = "Clear weather", layer = "weather", char = "." },
+  { key = "noterrain", label = "Clear terrain", layer = "terrain", char = "." },
+}
+WEATHER_BY_KEY, WEATHER_BY_CHAR = {}, {}
+for _, w in ipairs(WEATHERS) do
+  w.color = w.type and TYPE_COLORS[w.type] or "#9E9E9E"
+  WEATHER_BY_KEY[w.key] = w
+  if w.type then WEATHER_BY_CHAR[w.char] = w end
+end
+WEATHER_RANGES = { 0, 1, 2, 3, 4 }   -- how far from the clicked tile (0 = that tile only)
+WEATHER_RANGE = 2                    -- most abilities, stones and seeds: within 2
+SPREAD_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }   -- a tile's neighbours: its four sides
+OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weather and terrain tints
+  attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
+ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
+ATTACK_BUTTON = { x = 0.3, z = 0.34, y = 0.16, size = 34, icon = 28,   -- on the back of the base, either side of the art
+  off = "#00000059|#FFFFFF66|#FFFFFF99|#00000059", on = "#3DDC84D9|#7BF0AEE6|#B4F7D1F2|#3DDC84D9" }
+
+-- The tiles of the arena whose board this is (the board's own when it lies turned half round): { cols, rows, tile,
+-- cells[row][col] = { level, top, solid } or false }, or nil before the arena list has come in.
+function boardGrid(board)
+  local a = board and arenas[boardArena(board)]
+  if not a then return nil end
+  return (boardFlipped(board) and a.flip and a.flip.grid) or a.grid
+end
+
+-- Which tile a spot on the table is over: column and row (from 1; row 1 is the board's far side), or nil.
+function tileAt(board, grid, pos)
+  local p = board.positionToLocal(pos)
+  local c = math.floor(p.x / grid.tile + grid.cols / 2) + 1
+  local r = math.floor(grid.rows / 2 - p.z / grid.tile) + 1
+  if c < 1 or c > grid.cols or r < 1 or r > grid.rows then return nil end
+  return c, r
+end
+
+local function tileOf(grid, c, r)
+  local row = grid.cells[r]
+  return row and row[c] or nil
+end
+
+-- The tiles within `range` steps of a tile, as weather spreads: side to side, a level at a time, round walls and
+-- gaps. { {col, row}, ... }, the starting tile first (if it is one a Pokémon can stand on).
+function spreadFrom(grid, c0, r0, range)
+  local out, seen, frontier = {}, { [(r0 - 1) * grid.cols + c0] = true }, { { c0, r0 } }
+  local start = tileOf(grid, c0, r0)
+  if start and not start.solid then out[1] = { c0, r0 } end
+  for _ = 1, range do
+    local nxt = {}
+    for _, at in ipairs(frontier) do
+      local from = tileOf(grid, at[1], at[2])
+      for _, d in ipairs(SPREAD_STEPS) do
+        local c, r = at[1] + d[1], at[2] + d[2]
+        local t = tileOf(grid, c, r)
+        local i = (r - 1) * grid.cols + c
+        -- (from a spot with no tile of its own, a platform over a gap, it reaches the tiles beside it)
+        if t and not t.solid and not seen[i] and (not from or math.abs(t.level - from.level) <= 1) then
+          seen[i] = true
+          out[#out + 1] = { c, r }
+          nxt[#nxt + 1] = { c, r }
+        end
+      end
+    end
+    frontier = nxt
+  end
+  return out
+end
+
+-- What's set on the board's tiles: the letters of each layer, one per tile ("." = nothing).
+function overlayState(board, grid)
+  local m, n, st = memoTable(board), grid.cols * grid.rows, {}
+  for _, layer in ipairs({ "weather", "terrain" }) do
+    local s, t = m[layer], {}
+    for i = 1, n do
+      t[i] = (type(s) == "string" and #s == n) and s:sub(i, i) or "."
+    end
+    st[layer] = t
+  end
+  return st
+end
+
+-- Set a weather or terrain (or clear that layer) on the tiles within `range` of a tile, over whatever was there.
+function setOverlay(board, grid, key, c, r, range)
+  local def = WEATHER_BY_KEY[key]
+  if not def then return false end
+  local st = overlayState(board, grid)
+  for _, at in ipairs(spreadFrom(grid, c, r, range)) do
+    st[def.layer][(at[2] - 1) * grid.cols + at[1]] = def.char
+  end
+  board.memo = JSON.encode({ weather = table.concat(st.weather), terrain = table.concat(st.terrain) })
+  redrawOverlays()
+  return true
+end
+
+-- Take every weather and terrain off the board.
+function clearOverlays()
+  local board = currentBoard()
+  if not board then return end
+  board.memo = ""
+  redrawOverlays()
+end
+
+local function rgba(hex, alpha)
+  local r, g, b = hexRGB(hex)
+  return { r, g, b, alpha }
+end
+
+-- A flat band on a tile's top: across the whole tile from x1 to x2 (the board's own frame), `width` front to back.
+local function band(lines, x1, x2, y, z, width, color)
+  lines[#lines + 1] = { points = { { x1, y, z }, { x2, y, z } }, color = color, thickness = width,
+    rotation = { 0, 0, 0 }, square = true }
+end
+
+local function tileCentre(grid, c, r)
+  return (c - 0.5 - grid.cols / 2) * grid.tile, (grid.rows / 2 - r + 0.5) * grid.tile
+end
+
+local function weatherLines(board, grid, lines)
+  local st = overlayState(board, grid)
+  local size = grid.tile - 2 * OVERLAY.inset
+  for r = 1, grid.rows do
+    for c = 1, grid.cols do
+      local i = (r - 1) * grid.cols + c
+      local w, t, tile = WEATHER_BY_CHAR[st.weather[i]], WEATHER_BY_CHAR[st.terrain[i]], tileOf(grid, c, r)
+      if tile and (w or t) then
+        local x, z = tileCentre(grid, c, r)
+        local y = tile.top + OVERLAY.lift
+        if w and t then   -- both: stripes, the weather's colour first
+          local step = size / OVERLAY.stripes
+          for k = 1, OVERLAY.stripes do
+            band(lines, x - size / 2, x + size / 2, y, z + size / 2 - (k - 0.5) * step, step,
+              rgba((k % 2 == 1) and w.color or t.color, OVERLAY.alpha))
+          end
+        else
+          band(lines, x - size / 2, x + size / 2, y, z, size, rgba((w or t).color, OVERLAY.alpha))
+        end
+      end
+    end
+  end
+end
+
+-- A Pokémon's attack: its move from the sheet (stats), or nil.
+function moveOf(name)
+  local s = stats[name]
+  return s and s.move or nil
+end
+
+-- The tiles a Pokémon's attack reaches from where it is: { {col, row, code}, ... } with the sheet's codes ("1" attack,
+-- "2" move, "3" push, "4" optional attack, "5" optional move), and a signature of its tile and facing. The pattern is
+-- the sheet's 6 rows of 3: four rows ahead of the Pokémon, its own row (it stands in the middle), and one behind.
+function attackTiles(board, grid, obj)
+  local st = figureState(obj)
+  local m = moveOf(st.pokemon)
+  if not (m and m.pat) or st.seat then return {}, "" end   -- (benched: it isn't on the board)
+  local pos = obj.getPosition()
+  local c0, r0 = tileAt(board, grid, pos)
+  if not c0 then return {}, "" end
+  -- the way it faces, in the board's frame: the arrow on its base points to its own -x
+  local a, b = board.positionToLocal(pos), board.positionToLocal(obj.positionToWorld(Vector(-1, 0, 0)))
+  local dx, dz = b.x - a.x, b.z - a.z
+  local fc, fr = 0, 0   -- one tile ahead: columns, rows (row 1 is the far side: the board's +z)
+  if math.abs(dx) >= math.abs(dz) then fc = dx >= 0 and 1 or -1 else fr = dz >= 0 and -1 or 1 end
+  local rc, rr = -fr, fc   -- one tile to its right
+  local out = {}
+  for i = 1, #m.pat do
+    local code = m.pat:sub(i, i)
+    if code ~= "0" then
+      local ahead, side = 4 - math.floor((i - 1) / 3), (i - 1) % 3 - 1
+      local c, r = c0 + ahead * fc + side * rc, r0 + ahead * fr + side * rr
+      local tile = tileOf(grid, c, r)
+      if tile and not tile.solid then out[#out + 1] = { c, r, code } end
+    end
+  end
+  return out, c0 .. "," .. r0 .. "," .. fc .. "," .. fr
+end
+
+-- The attack tiles of every Pokémon showing them; returns a signature of what was drawn (who stands where, facing
+-- which way), so the watcher redraws only when one of them has moved.
+local function attackLines(board, grid, lines)
+  local sig, size = { board.guid }, grid.tile - 2 * OVERLAY.inset
+  local half = size / 2 - OVERLAY.frame / 2
+  for guid in pairs(attackers) do
+    local obj = getObjectFromGUID(guid)
+    if not obj then
+      attackers[guid] = nil
+    else
+      local tiles, where = attackTiles(board, grid, obj)
+      sig[#sig + 1] = guid .. ":" .. where
+      for _, t in ipairs(tiles) do
+        local tile, color = tileOf(grid, t[1], t[2]), ATTACK_COLORS[t[3]] or ATTACK_COLORS["1"]
+        local x, z = tileCentre(grid, t[1], t[2])
+        local y = tile.top + OVERLAY.attackLift
+        band(lines, x - size / 2, x + size / 2, y, z, size, rgba(color, OVERLAY.fill))
+        lines[#lines + 1] = { points = { { x - half, y, z - half }, { x + half, y, z - half }, { x + half, y, z + half },
+          { x - half, y, z + half } }, color = rgba(color, OVERLAY.edge), thickness = OVERLAY.frame,
+          rotation = { 0, 0, 0 }, loop = true, square = true }
+      end
+    end
+  end
+  table.sort(sig)
+  return table.concat(sig, "|")
+end
+
+function redrawOverlays()
+  local board = currentBoard()
+  local grid = board and boardGrid(board)
+  if not grid then return end
+  local lines = {}
+  weatherLines(board, grid, lines)
+  attackDrawn = attackLines(board, grid, lines)
+  board.setVectorLines(lines)
+end
+
+-- While any Pokémon shows its attack tiles: a few times a second, see whether one of them has moved or turned
+-- (carried, dropped, flung, benched, gone) or the board has changed, and draw again if so.
+function watchAttacks()
+  if attackWatch then return end
+  attackWatch = Wait.time(function()
+    local board = currentBoard()
+    local grid = board and boardGrid(board)
+    if not grid then return end
+    local sig = { board.guid }
+    for guid in pairs(attackers) do
+      local obj = getObjectFromGUID(guid)
+      if obj then
+        local _, where = attackTiles(board, grid, obj)
+        sig[#sig + 1] = guid .. ":" .. where
+      else
+        sig[#sig + 1] = guid .. ":gone"
+      end
+    end
+    table.sort(sig)
+    if table.concat(sig, "|") ~= attackDrawn then redrawOverlays() end
+    if not next(attackers) and attackWatch then
+      Wait.stop(attackWatch)
+      attackWatch = nil
+    end
+  end, 0.25, -1)
+end
+
+local function attackButtonXml(guid, on)
+  local B, out = ATTACK_BUTTON, {}
+  for i, k in ipairs({ -1, 1 }) do   -- one each side of the art, so both players have one facing them
+    local x, z = math.floor(B.x * 100 + 0.5), math.floor(k * B.z * 100 + 0.5)
+    out[i] = string.format('<Button id="atk_%s_%d" position="%d %d %d" width="%d" height="%d" onClick="Global/attackClicked" colors="%s"/>\n'
+      .. '<Image image="attack" position="%d %d %d" width="%d" height="%d" raycastTarget="false" color="#FFFFFFE6" preserveAspect="true"/>\n',
+      guid, i, x, z, math.floor(-B.y * 100 + 0.5), B.size, B.size, on and B.on or B.off,
+      x, z, math.floor(-B.y * 100 - 0.5), B.icon, B.icon)
+  end
+  return table.concat(out)
+end
+
+-- What a figure's hover text says: its statuses, then its attack from the sheet.
+function figureText(st)
+  local lines, labels = {}, {}
+  if st.status and STATUS_BY_KEY[st.status] then labels[#labels + 1] = STATUS_BY_KEY[st.status].label end
+  if st.confused then labels[#labels + 1] = "Confused" end
+  if st.flinched then labels[#labels + 1] = "Flinched" end
+  if #labels > 0 then lines[#lines + 1] = "Status: " .. table.concat(labels, ", ") end
+  local m = moveOf(st.pokemon)
+  if m then
+    local kind = {}
+    if m.type then kind[#kind + 1] = m.type end
+    if m.class then kind[#kind + 1] = m.class end
+    lines[#lines + 1] = m.name .. (#kind > 0 and (" (" .. table.concat(kind, ", ") .. ")") or "")
+    local nums = {}
+    if m.power then nums[#nums + 1] = "Power " .. m.power end
+    if m.acc then nums[#nums + 1] = "Accuracy " .. m.acc end
+    if m.cov then nums[#nums + 1] = m.cov end
+    if #nums > 0 then lines[#lines + 1] = table.concat(nums, " | ") end
+    if m.text then lines[#lines + 1] = m.text end
+  end
+  return table.concat(lines, "\n")
+end
+
+-- A Pokémon's tint and hover text, the attack button on its base and its menu entry (after it spawns, on load, and
+-- when the sheet's data comes in: TTS keeps none of the buttons and menus).
+function pokemonSetup(obj)
+  local st = figureState(obj)
+  paintFigure(obj, st)
+  local m = moveOf(st.pokemon)
+  obj.clearContextMenu()
+  if m and m.pat then
+    obj.UI.setCustomAssets({ { name = "attack", url = BASE_URL .. PIECE_ICONS.attack } })
+    obj.UI.setXml(attackButtonXml(obj.guid, st.attack))
+    obj.addContextMenuItem("Attack tiles", function() toggleAttack(obj) end)
+    if st.attack then
+      attackers[obj.guid] = true
+      watchAttacks()
+    end
+  end
+end
+
+function refreshFigures()
+  for _, obj in ipairs(getAllObjects()) do
+    if obj.hasTag("Pokemon") then pokemonSetup(obj) end
+  end
+end
+
+function toggleAttack(obj)
+  local st = figureState(obj)
+  local m = moveOf(st.pokemon)
+  if not (m and m.pat) then return end
+  st.attack = (not st.attack) or nil
+  obj.memo = JSON.encode(st)
+  obj.UI.setXml(attackButtonXml(obj.guid, st.attack))
+  attackers[obj.guid] = st.attack
+  redrawOverlays()
+  if st.attack then watchAttacks() end
+end
+
+function attackClicked(_, _, id)
+  local obj = getObjectFromGUID((id or ""):match("^atk_(%w+)_") or "")
+  if obj then toggleAttack(obj) end
+end
+
+----------------------------------------------------------------------------------------------------
+-- The weather panel: pick a weather or terrain (or a clear) and how far it reaches, then click the board. While a
+-- player has one picked, one clear button lies over the whole board for them (the board itself can't be clicked);
+-- the tile is the one under their pointer, or under the Pokémon they point at.
+----------------------------------------------------------------------------------------------------
+function weatherRowColors(def, isArmed)
+  return statusRowColors(def.color, isArmed)
+end
+
+function refreshWeather(c)
+  for _, w in ipairs(WEATHERS) do
+    UI.setAttribute("weatherRes_" .. c .. "_" .. w.key, "colors", weatherRowColors(w, weatherArmed[c] == w.key))
+  end
+  local range = weatherRange[c] or WEATHER_RANGE
+  for _, n in ipairs(WEATHER_RANGES) do
+    UI.setAttribute("weatherRange_" .. c .. "_" .. n, "colors", n == range and "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7"
+      or "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4")
+  end
+end
+
+-- The clear button over the board, for the players who have a weather picked (none: no button).
+function refreshCatcher()
+  local board = currentBoard()
+  if not board then return end
+  local who = {}
+  for _, col in ipairs(COLORS) do
+    if weatherArmed[col] then who[#who + 1] = col end
+  end
+  local grid = #who > 0 and boardGrid(board) or nil
+  if not grid then
+    if (board.UI.getXml() or "") ~= "" then board.UI.setXml("") end
+    return
+  end
+  local top = 0
+  for r = 1, grid.rows do
+    for c = 1, grid.cols do
+      local t = tileOf(grid, c, r)
+      if t and t.top > top then top = t.top end
+    end
+  end
+  board.UI.setXml(string.format('<Button id="boardCatch" visibility="%s" position="0 0 %d" width="%d" height="%d" '
+    .. 'onClick="Global/boardClicked" colors="#FFFFFF01|#FFFFFF01|#FFFFFF01|#FFFFFF01"/>', table.concat(who, "|"),
+    math.floor(-(top + 0.3) * 100), math.floor(grid.cols * grid.tile * 100), math.floor(grid.rows * grid.tile * 100)))
+end
+
+function weatherPick(player, _, id)
+  local c = player.color
+  local key = id:match("^weatherRes_%a+_(%a+)$")
+  weatherArmed[c] = (weatherArmed[c] ~= key) and key or nil
+  refreshWeather(c)
+  refreshCatcher()
+end
+
+function weatherRangePick(player, _, id)
+  local c = player.color
+  weatherRange[c] = tonumber(id:match("_(%d+)$")) or WEATHER_RANGE
+  refreshWeather(c)
+end
+
+function weatherClearAll()
+  clearOverlays()
+end
+
+-- Set the player's picked weather round a spot on the table (if it's over the board).
+function weatherAt(color, pos)
+  local key = weatherArmed[color]
+  local board = key and currentBoard()
+  local grid = board and boardGrid(board)
+  if not grid then return false end
+  local c, r = tileAt(board, grid, pos)
+  if not c then return false end
+  return setOverlay(board, grid, key, c, r, weatherRange[color] or WEATHER_RANGE)
+end
+
+function boardClicked(player)
+  local ok, pos = pcall(function()
+    local over = player.getHoverObject()
+    if over and over.hasTag("Pokemon") then return over.getPosition() end   -- its tile, wherever on it the pointer is
+    return player.getPointerPosition()
+  end)
+  if ok and pos then weatherAt(player.color, pos) end
 end

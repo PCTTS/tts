@@ -9,6 +9,10 @@ markers spawn1.../spawn2..., at the tile's top: the hidden zones for blind deplo
 (the board sits on the table with no rotation; an arena with a map.json variant "flip" also has a "flip" entry, the board
 the game uses instead when it turns the map half round), and its depth front to back (a board deeper than the usual play
 area stretches the table: Global.lua setTableDepth). Global.lua downloads the index when the game loads.
+"grid" is the arena tile by tile for the overlays the game draws on the tiles (weather, terrain, attack patterns):
+{cols, rows, tile, cells}; cells[row][col] (row 0 = the far side, as in map.json) is null where there is no tile,
+else [level, top] or, for a solid tile (a wall: nothing stands on it and weather goes round it), [level, top, 1].
+Weather spreads between neighbouring tiles at most one level apart.
 """
 import json, sys
 from pathlib import Path
@@ -38,10 +42,16 @@ def _arena_entry(folder):
     info = json.loads((folder / board["geometry"]).read_text(encoding="utf-8"))
     rel = folder.relative_to(REPO).as_posix()
     R, C, T = info["rows"], info["cols"], info["tile"]
-    snaps, spawns = [], {"1": [], "2": []}
+    snaps, spawns, cells = [], {"1": [], "2": []}, []
     for r, row in enumerate(data["grid"]):
+        cells.append([])
         for c, ch in enumerate(row):
             tile = data["legend"][ch]
+            if tile.get("void"):
+                cells[-1].append(None)
+            else:
+                surface = info["floor0"] + tile.get("level", 0) * info["level_height"] - tile.get("sink", 0.0)
+                cells[-1].append([tile.get("level", 0), round(surface, 4)] + ([1] if tile.get("solid") else []))
             if tile.get("void") or tile.get("solid"):   # nothing stands on solid tiles (walls)
                 continue
             if tile.get("snap") is False:   # a piece over the tile carries its snap point (Valora's gear plates)
@@ -56,7 +66,8 @@ def _arena_entry(folder):
                    "pos": [round(v, 4) for v in p["pos"]], **p["model"]} for p in items]   # (+ pair, tiles, tile)
     return name, {"mesh": f"{rel}/{board['mesh']}", "texture": f"{rel}/{board['texture']}",
                   "table": data.get("table", ""), "depth": round(R * T, 4), "width": round(C * T, 4),
-                  "turns": data.get("turns", 10), "snaps": snaps, "spawns": spawns, "pieces": out_pieces}
+                  "turns": data.get("turns", 10), "snaps": snaps, "spawns": spawns, "pieces": out_pieces,
+                  "grid": {"cols": C, "rows": R, "tile": round(T, 5), "cells": cells}}
 
 
 def main():
@@ -69,7 +80,7 @@ def main():
                 # its own board for when the game turns the map half round (the turn-round button): the files, snap
                 # points and pieces that replace the arena's then, in that board's own frame
                 turned = arena_entry(folder, "flip")[1]
-                entry["flip"] = {k: turned[k] for k in ("mesh", "texture", "snaps", "pieces")}
+                entry["flip"] = {k: turned[k] for k in ("mesh", "texture", "snaps", "pieces", "grid")}
             print(f"{name}: {entry['mesh']}, {entry['texture']}, {len(entry['snaps'])} snap points, {len(entry['pieces'])} pieces")
     (REPO / "arenas" / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
     fast_data.main()   # the plain-text copy the game reads (JSON is far too slow in TTS)

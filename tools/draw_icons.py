@@ -245,8 +245,35 @@ def turn_round(d):
         d.polygon(P(*[v for q in (tip, b1, b2) for v in q]), fill=255)
 
 
+def weather(d):
+    """Weather and terrain: the sun coming out from behind a cloud."""
+    sx, sy, sr = 44, 44, 19                                 # the sun, upper left
+    ring(d, sx, sy, sr, sr - STROKE)
+    for k in range(8):                                      # its rays
+        a = math.radians(45 * k)
+        d.line(P(sx + 28 * math.cos(a), sy + 28 * math.sin(a), sx + 39 * math.cos(a), sy + 39 * math.sin(a)),
+               fill=255, width=round((STROKE - 2) * K))
+
+    def cloud(grow, fill):                                  # three puffs on a flat base, spanning 26..122 x 52..116
+        for cx, cy, r in ((52, 92, 24), (80, 78, 26), (102, 96, 20)):
+            d.ellipse(P(cx - r - grow, cy - r - grow, cx + r + grow, cy + r + grow), fill=fill)
+        d.rounded_rectangle(P(28 - grow, 88 - grow, 122 + grow, 116 + grow), radius=(14 + grow) * K, fill=fill)
+    cloud(7, 0)                                             # a gap between it and the sun behind
+    cloud(0, 255)
+    cloud(-STROKE, 0)                                       # hollow: an outline like the other icons
+    d.rectangle(P(50, 82, 104, 100), fill=0)                # (the slivers the three puffs leave where they meet)
+
+
+def target(d):
+    """On a Pokémon's base: show the tiles its attack reaches. A target, bold enough to read very small."""
+    ring(d, 64, 64, 44, 44 - 13)
+    d.ellipse(P(64 - 13, 64 - 13, 64 + 13, 64 + 13), fill=255)
+    for x1, y1, x2, y2 in ((64, 2, 64, 30), (64, 98, 64, 126), (2, 64, 30, 64), (98, 64, 126, 64)):   # the four ticks
+        d.line(P(x1, y1, x2, y2), fill=255, width=round(13 * K))
+
+
 SHAPES = {"pokeball": pokeball, "map": folded_map, "status": swirl, "item": potion, "skill": swords, "ability": sparkle,
-          "hide": hidden_eye, "flip": turn_round,
+          "hide": hidden_eye, "flip": turn_round, "weather": weather, "attack": target,
           "die": die, "updown": updown, "turnccw": turn, "turncw": lambda d: turn(d, False), "doors": doors,
           "fling": fling, "spectate": spectate,
           **{f"glide-{a}": glide(a) for a in ("ne", "nw", "se", "sw")}}

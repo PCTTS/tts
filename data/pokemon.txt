@@ -1,705 +1,705 @@
 PCTTS-DATA-1 stats
-Abomasnow	290	189	210	125	3	Grass,Ice
-Abomasnow Mega	290	269	260	65	3	Grass,Ice
-Absol	240	275	180	155	4	Dark
-Absol Mega	240	315	180	235	4	Dark
-Absol Mega Z	240	323	180	307	4	Dark,Ghost
-Accelgor	270	205	135	295	4	Bug
-Aegislash Blade	230	285	125	125	3	Steel,Ghost
-Aegislash Shield	230	125	285	125	3	Steel,Ghost
-Aerodactyl	270	215	145	265	4	Rock,Flying
-Aerodactyl Mega	270	275	185	305	4	Rock,Flying
-Aggron	250	250	245	105	2	Steel,Rock
-Aggron Mega	250	310	315	105	2	Steel
-Alakazam	220	275	135	245	3	Psychic
-Alakazam Mega	220	355	175	305	3	Psychic
-Alcremie	240	240	237	133	3	Fairy
-Alomomola	440	155	130	135	3	Water
-Altaria	260	160	265	165	3	Dragon,Fairy
-Altaria Mega	260	240	285	165	3	Dragon,Fairy
-Ambipom	260	205	150	235	4	Normal
-Amoonguss	338	215	205	92	2	Grass,Poison
-Ampharos	290	265	169	126	3	Electric,Dragon
-Ampharos Mega	290	365	209	106	3	Electric,Dragon
-Annihilape	330	235	180	185	3	Fighting,Ghost
-Appletun	330	245	210	65	2	Grass,Dragon
-Araquanid	246	145	249	89	3	Water,Bug
-Arbok	230	220	210	190	3	Poison
-Arboliva	266	255	224	105	3	Grass,Normal
-Arcanine	290	225	165	195	3	Fire
-Arcanine Hisui	300	235	165	185	3	Fire,Rock
-Archaludon	290	255	200	175	3	Steel,Dragon
-Archeops	260	285	135	225	4	Rock,Flying
-Arctovish	290	230	215	115	3	Water,Ice
-Arctozolt	290	250	195	115	3	Electric,Ice
-Ariados	310	210	220	110	3	Bug,Poison
-Armaldo	260	275	200	105	3	Rock,Bug
-Armarouge	280	255	185	155	3	Fire,Psychic
-Aromatisse	312	263	196	79	3	Fairy
-Articuno	290	195	229	175	3	Ice,Flying
-Articuno Galar	290	255	190	195	3	Psychic,Flying
-Audino	346	160	239	105	3	Normal,Fairy
-Audino Mega	346	200	319	105	3	Normal,Fairy
-Aurorus	356	203	170	121	3	Rock,Ice
-Avalugg	300	239	235	76	2	Ice
-Avalugg Hisui	300	259	225	81	2	Ice,Rock
-Azelf	260	255	145	235	4	Psychic,Fairy
-Azumarill	310	135	175	115	3	Water,Fairy
-Banette	238	304	173	135	3	Ghost,Normal
-Banette Mega	238	404	203	155	3	Ghost,Normal
-Barbaracle	254	235	220	141	3	Rock,Water
-Barbaracle Mega	254	305	255	181	3	Rock,Fighting
-Barreskewda	232	251	115	277	4	Water
-Basculegion F	350	205	145	161	3	Water,Ghost
-Basculegion M	350	229	145	161	3	Water,Ghost
-Bastiodon	230	209	311	100	2	Rock,Steel
-Baxcalibur	340	295	183	179	3	Dragon,Ice
-Baxcalibur Mega	340	355	223	179	3	Dragon,Ice
-Beartic	300	250	195	105	3	Ice,Fighting
-Beautifly	230	235	200	185	4	Bug,Flying
-Beedrill	240	250	140	220	4	Bug,Poison
-Beedrill Mega	240	370	140	360	4	Bug,Poison
-Beer	473	63	65	405	3	Water,Poison
-Beheeyem	260	255	175	125	3	Psychic
-Bellibolt	328	241	186	95	3	Electric
-Bellossom	290	205	200	105	3	Grass
-Bewear	350	255	145	125	3	Normal,Fighting
-Bibarel	268	200	195	187	3	Normal,Water
-Blacephalon	216	307	137	219	3	Fire,Ghost
-Blastoise	268	205	216	161	3	Water
-Blastoise Mega	268	305	246	161	3	Water
-Blaziken	270	255	160	165	3	Fire,Fighting
-Blaziken Mega	270	335	180	205	3	Fire,Fighting
-Blissey	620	155	150	115	3	Normal
-Boltund	248	205	150	247	4	Electric
-Bombirdier	250	236	195	169	3	Flying,Dark
-Bouffalant	300	225	210	115	3	Normal
-Brambleghast	220	235	210	185	4	Grass,Ghost
-Braviary	310	251	155	165	4	Normal,Flying
-Braviary Hisui	330	229	156	135	4	Psychic,Flying
-Breloom	230	285	190	145	3	Grass,Fighting
-Bronzong	274	238	267	71	2	Steel,Psychic
-Brute Bonnet	332	259	203	115	3	Grass,Dark
-Bruxish	246	215	190	189	3	Water,Psychic
-Butterfree	260	235	180	175	4	Bug,Flying
-Buzzwole	324	283	197	163	3	Bug,Fighting
-Cacturne	250	245	170	185	3	Grass,Dark
-Calyrex	310	165	200	175	3	Psychic,Grass
-Camerupt	310	235	220	85	3	Fire,Ground
-Camerupt Mega	310	320	290	85	3	Fire,ground
-Carbink	230	190	305	125	3	Rock,Fairy
-Carnivine	258	265	230	97	3	Grass
-Carracosta	258	261	233	98	3	Water,Rock
-Castform Rainy	250	205	210	185	3	Water
-Castform Sandy	250	205	210	185	3	Rock
-Castform Snowy	250	205	210	185	3	Ice
-Castform Sunny	250	205	210	185	3	Fire
-Celebi	310	205	205	205	4	Psychic,Grass
-Celesteela	304	219	209	127	3	Steel,Flying
-Centiskorch	310	235	170	135	3	Fire,Bug
-Ceruledge	260	255	185	175	3	Fire,Ghost
-Cetitan	450	231	125	151	3	Ice
-Chandelure	230	295	185	165	3	Ghost,Fire
-Chandelure Mega	230	355	225	185	3	Ghost,Fire
-Charizard	266	223	167	205	3	Fire,Dragon
-Charizard X Mega	266	275	205	205	3	Fire,Dragon
-Charizard Y Mega	266	233	197	205	3	Fire,Flying
-Chatot	262	189	92	187	3	Normal,Flying
-Cherrim	250	179	153	175	3	Grass
-Chesnaught	286	229	202	133	3	Grass,Fighting
-Chesnaught Mega	286	289	292	93	3	Grass,Fighting
-Chi-Yu	220	275	205	205	3	Dark,Fire
-Chien-Pao	270	245	150	275	4	Dark,Ice
-Chimecho	240	215	195	200	4	Psychic
-Chimecho Mega	240	295	255	200	4	Psychic,Steel
-Cinccino	260	195	155	240	4	Normal
-Cinderace	270	237	155	243	4	Fire
-Clawitzer	252	270	205	123	3	Water
-Claydol	260	175	260	155	3	Ground,Psychic
-Clefable	300	257	168	125	3	Fairy
-Clefable Mega	300	337	208	145	3	Fairy
-Clodsire	370	210	225	45	3	Poison,Ground
-Cloyster	210	210	245	185	3	Water,Ice
-Coalossal	330	225	230	65	2	Rock,Fire
-Cobalion	292	185	206	221	3	Steel,Fighting
-Cofagrigus	251	250	265	84	3	Ghost
-Comfey	212	199	234	205	4	Fairy
-Conkeldurr	320	285	165	95	3	Fighting
-Copperajah	354	285	181	30	2	Steel
-Corsola	315	235	195	105	2	Water,Rock
-Corsola Galar	305	225	215	115	2	Ghost
-Corviknight	306	194	211	139	3	Flying,Steel
-Crabominable	304	279	176	91	2	Fighting,Ice
-Crabominable Mega	304	329	261	71	2	Fighting,Ice
-Cradily	282	233	244	91	2	Rock,Grass
-Cramorant	250	215	210	175	3	Flying,Water
-Crawdaunt	236	236	184	115	3	Water,Dark
-Cresselia	350	155	235	175	3	Psychic
-Crobat	280	185	165	265	4	Poison,Flying
-Crustle	250	260	245	95	2	Bug,Rock
-Cryogonal	270	195	190	215	3	Ice
-Cursola	230	335	220	65	2	Ghost
-Cyclizar	250	200	153	247	4	Dragon,Normal
-Dachsbun	224	185	200	195	3	Fairy
-Darkrai	250	275	185	255	4	Dark
-Darkrai Mega	250	335	265	195	4	Dark
-Darmanitan	320	285	115	195	3	Fire
-Darmanitan Galar	320	285	115	195	3	Ice
-Darmanitan Galar Zen	320	325	115	275	3	Ice,Fire
-Darmanitan Zen	320	285	215	115	3	Fire,Psychic
-Decidueye	266	239	200	145	3	Grass,Ghost
-Decidueye Hisui	286	249	190	125	3	Grass,Fighting
-Dedenne	244	187	182	237	4	Electric,Fairy
-Delcatty	250	240	155	205	3	Normal
-Delibird	220	175	215	240	4	Ice,Flying
-Delphox	260	233	177	213	3	Fire,Psychic
-Delphox Mega	260	333	202	273	3	Fire,Psychic
-Dewgong	290	210	205	145	3	Water,Ice
-Dhelmise	250	291	224	85	2	Ghost,Grass
-Diancie	210	230	305	105	3	Rock,Fairy
-Diancie Mega	210	350	225	225	3	Rock,Fairy
-Diggersby	280	147	174	176	3	Normal,Ground
-Ditto	206	101	101	101	3	Normal
-Dodrio	230	235	160	225	4	Normal,Flying
-Dondozo	410	235	185	75	2	Water
-Donphan	290	260	195	105	3	Ground
-Dracovish	290	220	185	155	3	Water,Dragon
-Dracozolt	290	240	165	155	3	Electric,Dragon
-Dragalge	240	249	268	93	3	Poison,Dragon
-Dragalge Mega	240	319	323	93	3	Poison,Dragon
-Dragapult	286	245	155	289	4	Dragon,Ghost
-Dragonite	292	273	200	165	3	Dragon,Flying
-Dragonite Mega	292	295	245	205	3	Dragon,Flying
-Drampa	266	275	206	103	2	Normal,Dragon
-Drampa Mega	266	325	256	103	2	Normal,Dragon
-Drapion	250	216	189	195	3	Poison,Dark
-Drednaw	290	244	163	153	3	Water,Rock
-Drifblim	410	165	110	165	3	Ghost,Flying
-Druddigon	264	280	205	101	3	Dragon
-Dubwool	254	200	215	181	3	Normal
-Dudunsparce	360	215	160	115	3	Normal
-Dugtrio	200	220	170	260	4	Ground
-Dugtrio Alola	205	235	165	245	4	Ground,Steel
-Duraludon	250	195	240	175	3	Steel,Dragon
-Durant	226	223	178	223	4	Bug,Steel
-Dusknoir	230	235	290	95	3	Ghost
-Dustox	280	190	245	135	4	Bug,Poison
-Eelektross	280	290	165	115	3	Electric
-Eelektross Mega	280	350	175	175	3	Electric
-Eiscue Ice	260	200	205	105	3	Ice
-Eiscue Noice	260	200	125	265	4	Ice
-Eldegoss	270	210	215	155	3	Grass
-Electivire	260	251	157	195	3	Electric,Fighting
-Electrode	230	165	155	305	4	Electric
-Electrode Hisui	230	165	155	305	4	Electric,Grass
-Emboar	330	251	135	135	3	Fire,Ground
-Emboar Mega	330	301	190	155	3	Fire,Ground
-Emolga	220	215	184	231	4	Electric,Flying
-Empoleon	278	237	193	142	3	Water,Steel
-Enamorus I	258	275	155	217	3	Fairy,Flying
-Enamorus T	258	275	220	97	2	Fairy,Flying
-Entei	340	235	165	205	3	Fire
-Escavalier	270	275	245	60	2	Bug,Steel
-Espathra	300	207	128	215	4	Psychic
-Espeon	240	265	159	225	4	Psychic
-Excadrill	330	275	129	181	3	Ground,Steel
-Excadrill Mega	330	335	169	211	3	Ground,steel
-Exeggutor	300	255	180	115	3	Grass,Psychic
-Exeggutor Alola	300	275	180	95	3	Grass,Dragon
-Exploud	318	211	180	141	3	Normal
-Falinks	240	205	165	155	3	Fighting
-Falinks Mega	240	275	205	205	3	Fighting
-Farigiraf	350	225	150	125	3	Normal,Psychic
-Fearow	240	210	160	240	4	Flying
-Feraligatr	280	215	194	161	3	Water
-Feraligatr Mega	280	325	229	161	3	Water,Dragon
-Ferrothorn	258	253	272	67	2	Grass,Steel
-Fezandipiti	286	187	212	203	3	Poison,Fairy
-Flamigo	274	235	156	185	3	Flying,Fighting
-Flapple	250	270	185	145	3	Grass,Dragon
-Flareon	240	300	175	135	4	Fire
-Floatzel	280	215	120	235	4	Water
-Floette Eternal	258	255	200	189	4	Fairy
-Floette Mega	258	315	240	209	4	Fairy
-Florges	266	229	227	155	3	Fairy
-Flutter Mane	220	275	195	275	4	Ghost,Fairy
-Flygon	270	210	165	205	4	Bug,Dragon
-Forretress	260	240	265	85	3	Bug,Steel
-Froslass	250	185	165	250	4	Ice,Ghost
-Froslass Mega	250	305	195	270	4	Ice,Ghost
-Frosmoth	250	285	180	135	3	Ice,Bug
-Furfrou	260	205	176	209	3	Normal
-Furret	280	182	183	205	4	Normal
-Gallade	246	255	185	165	3	Psychic,Fighting
-Gallade Mega	246	335	215	225	3	Psychic,Fighting
-Galvantula	250	219	160	221	4	Bug,Electric
-Garbodor	270	230	195	155	3	Poison
-Garchomp	326	265	185	209	3	Dragon,Ground
-Garchomp Mega	326	345	215	189	3	Dragon,Ground
-Garchomp Mega Z	326	287	175	307	4	Dragon
-Gardevoir	246	255	185	165	3	Psychic,Fairy
-Gardevoir Mega	246	235	205	205	3	Psychic,Fairy
-Garganacl	310	225	225	90	2	Rock
-Gastrodon	332	237	198	83	3	Water,Ground
-Genesect	252	245	195	203	3	Bug,Steel
-Gengar	230	265	139	225	3	Ghost,Poison
-Gengar Mega	230	340	179	265	3	Ghost,Poison
-Gholdengo	284	271	191	173	3	Steel,Ghost
-Gigalith	280	290	205	75	2	Rock
-Glaceon	240	265	210	135	4	Ice
-Glalie	270	220	185	175	3	Ice
-Glalie Mega	270	300	185	215	3	Ice
-Glastrier	310	295	245	65	2	Ice
-Glimmora	276	265	176	177	3	Rock,Poison
-Glimmora Mega	276	305	206	207	3	Rock,Poison
-Gliscor	260	195	205	195	3	Ground,Flying
-Gogoat	356	205	148	141	3	Grass
-Golduck	270	195	210	175	3	Water,Psychic
-Golem	270	265	220	95	3	Rock,Ground
-Golem Alola	270	265	220	95	3	Rock,Electric
-Golisopod	260	255	250	85	3	Bug,Water
-Golisopod Mega	260	305	315	85	3	Bug,Steel
-Golurk	288	282	165	115	3	Ground,Ghost
-Golurk Mega	288	352	215	115	3	Ground,Ghost
-Goodra	290	225	225	165	3	Dragon
-Goodra Hisui	270	225	255	125	3	Dragon,Steel
-Gorebyss	220	287	234	109	3	Water
-Gothitelle	250	245	220	135	3	Psychic,Dark
-Gouging Fire	320	235	219	187	3	Fire,Dragon
-Gourgeist	240	215	222	173	3	Ghost,Grass
-Gourgeist Large	260	225	222	143	3	Ghost,Grass
-Gourgeist Small	220	205	222	203	3	Ghost,Grass
-Gourgeist Super	280	235	222	113	3	Ghost,Grass
-Grafaiai	236	215	174	225	4	Poison,Normal
-Granbull	290	275	190	95	3	Fairy
-Grapploct	270	261	220	99	2	Fighting
-Great Tusk	340	267	189	179	3	Ground,Fighting
-Greedant	350	230	195	75	2	Normal
-Greninja	254	211	143	249	4	Water,Dark
-Greninja Mega	254	271	163	289	4	Water,Dark
-Grimmsnarl	300	255	170	125	3	Dark,Fairy
-Grumpig	270	215	200	165	3	Psychic
-Gumshoos	286	245	200	119	3	Normal
-Guzzlord	556	207	111	91	2	Dark,Dragon
-Gyarados	300	255	184	167	3	Water,Flying
-Gyarados Mega	300	315	244	167	3	Water,Dark
-Hariyama	398	245	125	105	3	Fighting
-Hatterene	224	307	238	81	3	Psychic,Fairy
-Hawlucha	266	189	154	241	4	Fighting,Flying
-Hawlucha Mega	266	281	209	241	4	Fighting,Flying
-Haxorus	262	299	165	199	3	Dragon
-Heatmor	280	215	157	198	3	Fire
-Heatran	292	265	217	159	3	Fire,Steel
-Heatran Mega	292	355	252	139	3	Fire,Steel
-Heliolisk	234	223	170	223	4	Electric,Normal
-Heracross	270	255	175	175	3	Bug,Fighting
-Heracross Mega	270	375	215	155	3	Bug,Fighting
-Hippowdon	326	230	195	99	2	Ground
-Hitmonchan	210	235	248	157	3	Fighting
-Hitmonlee	220	245	207	179	3	Fighting
-Hitmontop	210	205	210	225	3	Fighting
-Honchkrow	310	255	138	147	3	Dark,Flying
-Hoopa Confined	270	305	195	145	3	Psychic,Ghost
-Houndoom	260	245	150	195	4	Dark,Fire
-Houndoom Mega	260	305	210	235	4	Dark,Fire
-Houndstone	274	207	228	141	3	Ghost
-Huntail	220	262	259	109	3	Water
-Hydrapple	322	260	175	93	3	Grass,Dragon
-Hydreigon	294	255	185	201	3	Dark,Dragon
-Hypno	280	221	210	139	3	Psychic
-Illumise	240	151	165	175	3	Bug
-Incineroar	300	240	185	125	3	Fire,Dark
-Indeedee Female	250	205	220	175	3	Psychic,Normal
-Indeedee Male	230	260	165	195	3	Psychic,Normal
-Infernape	262	213	154	221	3	Fire,Fighting
-Inteleon	250	255	135	245	4	Water
-Iron Boulder	290	245	193	253	4	Rock,Psychic
-Iron Bundle	222	253	179	277	4	Ice,Water
-Iron Crown	290	249	213	201	3	Steel,Psychic
-Iron Hands	418	285	181	105	3	Fighting,Electric
-Iron Jugulis	298	249	171	221	4	Dark,Flying
-Iron Leaves	290	265	201	213	4	Grass,Psychic
-Iron Moth	270	285	175	225	4	Fire,Poison
-Iron Thorns	310	273	199	149	3	Rock,Electric
-Iron Treads	290	229	195	217	3	Ground,Steel
-Iron Valiant	258	265	165	237	3	Fairy,Fighting
-Jellicent	310	210	205	125	3	Water,Ghost
-Jirachi	310	205	205	205	3	Steel,Psychic
-Jolteon	240	225	160	265	4	Electric
-Jumpluff	260	145	180	265	4	Grass,Flying
-Jynx	240	245	170	195	3	Ice,Psychic
-Kabutops	230	255	200	165	3	Rock,Water
-Kangaskhan	320	228	187	115	3	Normal
-Kangaskhan Mega	320	288	227	135	3	Normal
-Kartana	228	367	167	223	4	Grass,Steel
-Kecleon	230	185	195	85	3	Normal
-Keldeo	292	263	185	221	3	Water,Fighting
-Kilowattrel	250	215	130	255	4	Electric,Flying
-Kingambit	310	275	210	105	2	Dark,Steel
-Kingdra	260	205	205	180	3	Water,Dragon
-Kingler	220	265	210	155	3	Water
-Klawf	250	250	195	155	3	Rock
-Kleavor	250	275	170	175	3	Bug,Rock
-Klefki	254	200	241	155	3	Steel,Fairy
-Klinklang	230	215	220	185	3	Steel
-Komala	240	255	220	135	3	Normal
-Kommo-O	260	225	235	175	3	Dragon,Fighting
-Kricketune	264	175	257	154	3	Bug
-Krookodile	300	239	145	189	3	Ground,Dark
-Landorus I	288	255	175	207	4	Ground,Flying
-Landorus T	288	295	175	187	4	Ground,Flying
-Lanturn	360	202	149	139	3	Water,Electric
-Lapras	370	176	179	125	3	Water,Ice
-Latias	270	225	225	225	4	Dragon,Psychic
-Latios	270	265	195	225	4	Dragon,Psychic
-Leafeon	240	225	199	195	4	Grass
-Leavanny	260	195	206	189	3	Bug,Grass
-Ledian	250	180	205	215	3	Bug,Flying
-Lickilicky	330	175	215	130	3	Normal
-Liepard	238	206	189	217	4	Dark
-Lilligant	250	225	190	185	3	Grass
-Lilligant Hisui	250	215	170	215	3	Grass,Fighting
-Linoone	266	185	169	230	4	Normal
-Lokix	252	244	165	189	3	Bug,Dark
-Lopunny	240	210	185	215	4	Normal,Fighting
-Lopunny Mega	240	330	195	275	4	Normal,Fighting
-Lucario	250	250	165	185	3	Fighting,Steel
-Lucario Mega	250	310	183	229	3	Fighting,Steel
-Lucario Mega Z	250	348	165	307	3	Fighting,Steel
-Ludicolo	270	240	195	145	3	Water,Grass
-Lumineon	248	168	202	232	3	Water
-Lunatone	290	210	155	145	3	Rock,Psychic
-Lurantis	250	290	205	105	3	Grass
-Luvdisc	196	85	125	199	3	Water
-Luxray	270	245	173	162	3	Electric,Dark
-Lycanroc Dusk	260	239	135	225	4	Rock
-Lycanroc Midday	260	235	135	229	4	Rock
-Lycanroc Midnight	280	246	155	169	4	Rock
-Mabostiff	270	245	165	175	3	Dark
-Machamp	290	265	180	115	3	Fighting
-Magcargo	270	260	225	95	2	Fire,Rock
-Magearna	270	265	235	135	3	Steel,Fairy
-Magearna Mega	270	345	235	195	3	Steel,fairy
-Magmortar	260	255	167	171	3	Fire
-Magnezone	250	265	210	125	3	Steel,Electric
-Malamar	282	204	213	151	3	Dark,Psychic
-Malamar Mega	282	224	258	181	3	Dark,Psychic
-Mamoswine	330	265	145	165	3	Ice,Ground
-Manaphy	310	205	205	205	3	Water
-Mandibuzz	330	150	205	165	4	Dark,Flying
-Manectric	250	235	150	215	4	Electric
-Manectric Mega	250	295	190	275	4	Electric
-Mantine	280	200	225	145	3	Water,Flying
-Maractus	260	261	184	145	3	Grass
-Marowak	250	225	250	125	3	Ground
-Marowak Alola	250	225	250	125	3	Fire,Ghost
-Marshadow	290	255	175	255	3	Fighting,Ghost
-Masquerain	250	245	190	165	3	Bug,Water
-Maushold	258	175	190	227	3	Normal
-Mawile	210	320	185	135	3	Steel,Fairy
-Mawile Mega	210	360	265	135	3	Steel,Fairy
-Medicham	230	145	175	200	3	Fighting,Psychic
-Medicham Mega	230	225	195	240	3	Fighting,Psychic
-Meganium	270	210	205	165	3	Grass,Fairy
-Meganium Mega	270	330	235	165	3	Grass,Fairy
-Melmetal	380	291	213	73	2	Steel
-Meloetta Aria	310	261	210	185	3	Normal,Psychic
-Meloetta Pirouette	310	261	172	261	3	Normal,Fighting
-Meowscarada	262	225	145	251	4	Grass,Dark
-Meowstic Mega	310	325	225	245	4	Psychic
-Meowstic-F	258	194	185	213	3	Psychic
-Meowstic-M	258	194	185	213	3	Psychic
-Mesprit	270	215	215	165	3	Psychic,Fairy
-Metagross	270	275	225	145	3	Steel,Psychic
-Metagross Mega	270	295	265	225	3	Steel,Psychic
-Mew	310	205	205	205	4	Psychic
-Mienshao	240	255	140	215	4	Fighting
-Mightyena	250	215	160	175	3	Dark
-Milotic	300	205	209	198	3	Water
-Miltank	300	165	180	205	3	Normal
-Mimikyu	220	225	208	197	3	Ghost,Fairy
-Minior Core	230	205	125	245	4	Rock,Flying
-Minior Meteor	230	125	255	125	3	Rock,Flying
-Minun	230	175	120	195	3	Electric
-Mismagius	230	215	190	215	3	Ghost,Fairy
-Moltres	290	255	180	185	3	Fire,Flying
-Moltres Galar	290	205	220	185	3	Dark,Flying
-Morpeko Full Belly	226	225	200	199	3	Electric,Dark
-Morpeko Hangry	226	225	200	199	3	Electric,Dark
-Mothim	250	238	185	177	4	Bug,Flying
-Mr. Mime	220	225	220	185	3	Psychic,Fairy
-Mr. Rime	225	200	200	225	3	Ice,Psychic
-Mudsdale	310	255	210	75	3	Ground
-Muk	320	235	190	105	3	Poison
-Muk Alola	320	235	190	105	3	Poison,Dark
-Munkidori	286	265	161	217	3	Poison,Psychic
-Musharna	342	239	185	84	3	Psychic
-Naganadel	256	259	151	247	4	Poison,Dragon
-Nidoking	272	229	174	175	3	Poison,Ground
-Nidoqueen	290	209	194	157	3	Poison,Ground
-Nihilego	328	259	183	211	3	Rock,Poison
-Ninetales	256	167	200	227	4	Fire
-Ninetales Alola	256	187	184	223	4	Ice,Fairy
-Ninjask	232	185	108	325	4	Bug,Flying
-Noctowl	310	227	161	152	4	Psychic,Flying
-Noivern	280	199	165	251	4	Flying,Dragon
-Obstagoon	296	185	187	195	3	Dark,Normal
-Octillery	260	285	210	95	3	Water
-Ogerpon	270	245	145	225	3	Grass,mask
-Oinkologne	340	200	175	135	3	Normal
-Okidogi	286	261	206	165	3	Poison,Fighting
-Omastar	250	255	220	125	3	Rock,Water
-Oranguru	300	185	215	125	3	Normal,Psychic
-Orbeetle	245	165	255	185	3	Bug,Psychic
-Oricorio Baile	260	211	170	209	3	Fire,Flying
-Oricorio Pa'u	260	211	170	209	3	Psychic,Flying
-Oricorio Pom-Pom	260	211	170	209	3	Electric,Flying
-Oricorio Sensu	260	211	170	209	3	Ghost,Flying
-Orthworm	280	225	210	135	3	Steel
-Overqwil	280	235	165	175	3	Dark,Poison
-Pachirisu	230	160	215	245	3	Electric
-Palafin Hero	310	325	189	205	3	Water
-Palafin Zero	310	145	159	205	3	Water
-Palossand	280	235	260	75	2	Ghost,Ground
-Pangoro	300	263	166	121	3	Fighting,Dark
-Parasect	300	260	195	95	3	Bug,Grass
-Passimian	310	245	155	165	3	Fighting
-Pawmot	250	235	150	215	4	Electric,Fighting
-Pecharunt	286	181	253	181	3	Poison,Ghost
-Pelipper	260	195	175	135	3	Water,Flying
-Perserker	250	265	230	105	3	Steel
-Persian	240	210	165	235	4	Normal
-Persian Alola	240	155	190	235	4	Dark
-Pheromosa	252	279	79	307	4	Bug,Fighting
-Phione	280	190	190	190	3	Water
-Pidgeot	276	210	150	214	4	Normal,Flying
-Pidgeot Mega	276	320	165	254	4	Normal,Flying
-Pincurchin	236	207	230	35	2	Electric
-Pinsir	240	260	175	175	3	Bug
-Pinsir Mega	240	320	215	215	3	Bug,Flying
-Plusle	230	175	120	195	3	Electric
-Politoed	290	185	180	145	3	Water
-Poliwrath	290	210	205	145	3	Water,Fighting
-Polteageist	230	273	202	145	3	Ghost
-Porygon-Z	280	275	150	185	3	Normal
-Primarina	270	260	195	125	3	Water,Fairy
-Primeape	255	240	160	195	3	Fighting
-Probopass	240	195	300	115	2	Rock,Electric
-Purugly	252	169	200	229	4	Normal
-Pyroar	282	223	143	217	3	Fire,Normal
-Pyroar Mega	282	263	183	257	3	Fire,Normal
-Pyukumuku	270	125	265	15	2	Water
-Quagsire	340	215	220	75	3	Water,Ground
-Quaquaval	280	245	160	175	3	Water,Fighting
-Qwilfish	240	220	215	175	3	Poison,Water
-Rabsca	260	255	230	105	3	Bug,Psychic
-Raging Bolt	360	279	185	155	3	Electric,Dragon
-Raichu	230	251	164	205	3	Electric
-Raichu Alola	240	195	170	245	4	Electric,Psychic
-Raichu Mega X	240	285	225	245	4	Electric
-Raichu Mega Y	240	335	170	285	4	electric
-Raikou	290	235	180	235	4	Electric
-Rampardos	304	335	115	121	3	Rock
-Rapidash	240	205	190	215	4	Fire,Fairy
-Rapidash Galar	240	205	190	215	4	Psychic,Fairy
-Raticate	250	197	179	224	3	Normal
-Raticate Alola	290	207	185	168	3	Dark,Normal
-Regice	270	205	305	105	2	Ice
-Regidrago	510	205	105	165	3	Dragon
-Regileki	270	205	105	405	4	Electric
-Regirock	270	205	305	105	2	Rock
-Registeel	270	170	305	105	2	Steel
-Relicanth	310	215	210	115	3	Water,Rock
-Reuniclus	330	265	175	80	3	Psychic
-Revavroom	270	243	162	185	3	Steel,Poison
-Rhyperior	340	285	189	85	2	Ground,Rock
-Ribombee	230	212	155	253	4	Bug,Fairy
-Rillaboom	310	225	165	175	3	Grass
-Roaring Moon	320	283	177	243	3	Dragon,Dark
-Roserade	230	260	175	185	3	Grass,Poison
-Rotom	220	215	198	217	4	Electric,Ghost
-Rotom Fan	210	235	228	177	4	Electric,Flying
-Rotom Frost	210	235	228	177	4	Electric,Ice
-Rotom Heat	210	235	228	177	4	Electric,Fire
-Rotom Mow	210	235	228	177	4	Electric,Grass
-Rotom Wash	210	235	228	177	4	Electric,Water
-Runerigus	251	250	265	84	3	Ground,Ghost
-Sableye	270	175	300	105	3	Dark,Ghost
-Sableye Mega	270	195	410	45	3	Dark,Ghost
-Salamence	300	275	165	205	3	Dragon,Flying
-Salamence Mega	300	295	225	245	3	Dragon,Flying
-Salazzle	246	227	138	239	4	Poison,Fire
-Samurott	300	225	180	145	3	Water
-Samurott Hisui	290	221	164	175	3	Water,Dark
-Sandaconda	254	239	210	147	3	Ground
-Sandslash	260	265	180	145	3	Ground
-Sandslash Alola	260	215	230	145	3	Ice,Steel
-Sandy Shocks	280	247	187	207	3	Electric,Ground
-Sawk	260	255	160	175	3	Fighting
-Sawsbuck	270	225	160	195	3	Normal,Grass
-Sceptile	250	215	155	245	4	Grass,Dragon
-Sceptile Mega	250	295	165	295	4	Grass,Dragon
-Scizor	250	280	185	135	3	Bug,Steel
-Scizor Mega	250	320	245	155	3	Bug,Steel
-Scolipede	230	185	173	262	4	Bug,Poison
-Scolipede Mega	230	265	263	160	4	Bug,Poison
-Scovillain	240	231	224	155	3	Grass,Fire
-Scovillain Mega	240	291	264	155	3	Grass,Fire
-Scrafty	240	235	254	121	3	Dark,Fighting
-Scrafty Mega	240	315	294	141	3	Dark,Fighting
-Scream Tail	340	135	219	227	3	Fairy,Psychic
-Seaking	270	234	175	171	3	Water
-Seismitoad	320	222	155	153	3	Water,Ground
-Serperior	260	164	195	231	4	Grass,Dragon
-Seviper	276	205	234	135	3	Poison
-Sharpedo	250	245	140	215	4	Water,Dark
-Sharpedo Mega	250	285	195	235	4	Water,Dark
-Shaymin Land	310	205	205	205	3	Grass
-Shaymin Sky	310	245	155	259	4	Grass,Flying
-Shiftry	290	230	140	190	3	Grass,Dark
-Shiinotic	260	270	215	105	3	Grass,Fairy
-Shuckle	200	25	465	15	2	Bug,Rock
-Sigilyph	254	211	186	199	4	Psychic,Flying
-Silvally	300	195	195	195	3	Normal
-Simipour	260	211	172	207	3	Water
-Simisage	260	211	172	207	3	Grass
-Simisear	260	211	172	207	3	Fire
-Sinistcha	252	271	209	145	3	Grass,Ghost
-Sirfetch'd	234	285	196	135	3	Fighting
-Skarmory	240	215	250	145	3	Steel,Flying
-Skarmory Mega	240	335	250	225	3	Steel,Flying
-Skeledirge	318	225	180	137	3	Fire,Ghost
-Skuntank	316	201	160	173	3	Poison,Dark
-Slaking	410	325	170	205	3	Normal
-Slitherwing	280	275	189	167	3	Bug,Fighting
-Slowbro	300	250	205	95	2	Water,Psychic
-Slowbro Galar	330	220	205	95	2	Poison,Psychic
-Slowbro Mega	300	280	275	95	2	Water,Psychic
-Slowking	300	255	215	80	2	Water,Psychic
-Slowking Galar	300	250	235	65	2	Poison,Psychic
-Slurpuff	274	175	229	172	3	Fairy
-Sneasler	270	265	145	245	4	Fighting,Poison
-Snorlax	430	225	180	65	2	Normal
-Solrock	290	210	155	145	3	Rock,Psychic
-Spectrier	310	295	145	265	4	Ghost
-Spidops	250	258	267	75	3	Bug
-Spinda	230	125	125	125	3	Normal
-Spiritomb	225	219	300	106	3	Ghost,Dark
-Stakataka	232	270	317	31	2	Rock,Steel
-Staraptor	280	245	125	205	4	Normal,Flying
-Staraptor Mega	280	285	185	225	4	Fighting,Flying
-Starmie	230	205	180	235	4	Water,Psychic
-Starmie Mega	230	285	220	245	4	Water,Psychic
-Steelix	276	240	269	65	2	Steel,Ground
-Steelix Mega	276	320	329	65	2	Steel,Ground
-Stonjourner	310	255	160	145	3	Rock
-Stoutland	280	225	185	165	3	Normal
-Stunfisk	328	225	218	79	2	Ground,Electric
-Stunfisk Galar	328	255	188	79	2	Ground,Steel
-Sudowoodo	280	240	225	105	2	Rock
-Suicune	310	185	235	175	3	Water
-Sunflora	260	265	195	130	3	Grass
-Swampert	310	230	185	125	3	Water,Ground
-Swampert Mega	310	310	225	145	3	Water,Ground
-Swanna	260	204	185	201	4	Water,Flying
-Swellow	230	205	190	225	4	Normal,Flying
-Swoobat	244	184	179	243	4	Psychic,Flying
-Sylveon	300	225	200	125	4	Fairy
-Talonflame	266	167	160	257	4	Fire,Flying
-Tangrowth	310	240	195	105	3	Grass
-Tapu Bulu	250	265	215	155	3	Grass,Fairy
-Tapu Fini	250	195	250	175	3	Water,Fairy
-Tapu Koko	250	235	165	265	4	Electric,Fairy
-Tapu Lele	250	265	195	195	3	Psychic,Fairy
-Tatsugiri	246	255	180	169	3	Dragon,Water
-Tatsugiri Mega	246	285	240	191	3	Dragon,Water
-Tauros	260	205	170	225	4	Normal
-Tauros Aqua	260	225	180	205	4	Fighting,Water
-Tauros Blaze	260	225	180	205	4	Fighting,Fire
-Tauros Combat	260	225	180	205	4	Fighting
-Tentacruel	270	175	200	205	3	Water,Poison
-Terrakion	292	263	185	221	3	Rock,Fighting
-Thievul	250	189	206	205	4	Dark
-Throh	350	205	200	95	2	Fighting
-Thundurus I	268	255	155	227	4	Electric,Flying
-Thundurus T	268	295	155	207	4	Electric,Flying
-Ting-Lu	420	225	195	95	2	Dark,Ground
-Tinkaton	280	175	197	193	3	Fairy,Steel
-Toedscruel	270	185	190	205	3	Ground,Grass
-Togedemaru	240	224	189	197	3	Electric,Steel
-Togekiss	280	245	215	165	3	Fairy,Flying
-Torkoal	270	175	245	75	2	Fire
-Tornadus I	268	255	155	227	4	Flying
-Tornadus T	268	225	175	247	4	Flying
-Torterra	300	238	195	117	3	Grass,Ground
-Toucannon	270	265	190	125	3	Normal,Flying
-Toxapex	275	186	299	90	2	Poison,Water
-Toxicroak	276	197	157	220	3	Poison,Fighting
-Toxtricity	260	263	172	155	3	Electric,Poison
-Trevenant	280	240	198	132	3	Ghost,Grass
-Tropius	308	260	175	107	3	Grass,Flying
-Tsareena	254	245	201	150	3	Grass
-Turtonator	230	247	266	107	3	Fire,Dragon
-Typhlosion	266	223	168	205	3	Fire
-Typhlosion Hisui	266	243	168	195	3	Fire,Ghost
-Tyranitar	310	273	215	127	3	Rock,Dark
-Tyranitar Mega	310	333	275	147	3	Rock,Dark
-Tyrantrum	274	247	182	147	3	Rock,Dragon
-Umbreon	300	135	245	135	4	Dark
-Unfezant	270	235	154	191	4	Normal,Flying
-Unown	206	149	101	101	3	Psychic
-Ursaluna	370	285	190	105	3	Ground,Normal
-Ursaluna Bloodmoon	336	275	190	109	3	Ground,Normal
-Ursaring	290	275	170	115	3	Normal,Ground
-Urshifu Rapid Strike	310	265	165	199	3	Fighting,Water
-Urshifu Single Strike	310	265	165	199	3	Fighting,Dark
-Uxie	260	200	265	125	3	Psychic,Fairy
-Vanilluxe	252	225	210	163	3	Ice,Fairy
-Vaporeon	370	225	160	135	4	Water
-Veluza	290	254	161	145	3	Water,Psychic
-Venomoth	250	185	195	220	4	Bug,Poison
-Venusaur	270	215	200	165	3	Grass,Poison
-Venusaur Mega	270	258	259	165	3	Grass,Poison
-Vespiquen	280	235	250	85	3	Bug,Flying
-Victini	310	205	205	205	4	Psychic,Fire
-Victreebel	270	255	180	145	3	Grass,Poison
-Victreebel Mega	270	315	225	145	3	Grass,Poison
-Vikavolt	264	295	170	121	2	Bug,Electric
-Vileplume	260	255	210	125	3	Grass,Poison
-Virizion	292	185	206	221	3	Grass,Fighting
-Vivillon	270	185	172	223	4	Bug,Flying
-Volbeat	240	151	165	175	3	Bug
-Volcanion	270	265	215	145	3	Fire,Water
-Volcarona	280	275	175	205	3	Bug,Fire
-Wailord	450	185	95	125	3	Water
-Walking Wake	308	255	179	223	3	Water,Dragon
-Walrein	330	210	185	125	3	Ice,Water
-Watchog	270	214	207	159	3	Normal
-Weavile	250	245	155	255	3	Dark,Ice
-Weezing	260	250	215	125	3	Poison
-Weezing Galar	260	250	215	125	3	Poison,Fairy
-Whimsicott	230	193	190	237	4	Grass,Fairy
-Whiscash	370	196	159	125	3	Water,Ground
-Wigglytuff	390	186	179	95	3	Normal,Fairy
-Wishiwashi	200	285	270	95	2	Water
-Wishiwashi (Single)	200	45	50	85	4	Water
-Wo-Chien	280	195	240	145	3	Dark,Grass
-Wormadam Hidden	250	163	220	120	3	Bug,Dark
-Wormadam Mind	250	163	220	120	3	Bug,Ghost
-Wormadam Sand	250	163	220	120	3	Bug,Ground
-Wormadam Trash	250	163	220	120	3	Bug,Steel
-Wugtrio	200	215	190	245	4	Water
-Wyrdeer	316	246	153	135	3	Normal,Psychic
-Xatu	240	195	220	195	3	Psychic,Flying
-Xurkitree	276	351	147	171	3	Electric
-Yanmega	282	237	147	195	4	Bug,Flying
-Zangoose	256	235	174	185	3	Normal
-Zapdos	290	255	180	205	3	Electric,Flying
-Zapdos Galar	290	255	185	205	3	Fighting,Flying
-Zarude	320	245	205	215	3	Dark,Grass
-Zebstrika	260	195	158	237	4	Electric
-Zeraora	286	229	160	291	4	Electric
-Zeraora Mega	286	319	160	311	4	Electric
-Zoroark	230	245	160	215	4	Dark
-Zoroark Hisui	220	255	150	225	4	Normal,Ghost
-Zygarde 10%	218	215	182	235	4	Dragon,Ground
+Abomasnow	290	189	210	125	3	Grass,Ice	Wood Hammer	Grass	55	100	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Abomasnow Mega	290	269	260	65	3	Grass,Ice	Flash Freeze	Ice	42	100	Surrounding	Special	000000000111101111	targets are treated as being in the snow weather condition until the end of the round. this effect overrides the effect of standing in a different weather
+Absol	240	275	180	155	4	Dark	Sucker Punch	Dark	38	100	1 Tile, Jumps 2	Physical, Contact	000000020010000000	this attack deals 1.5x damage if the target has not taken its turn this round
+Absol Mega	240	315	180	235	4	Dark	Eerie Omen	Dark	44	95	Column 2, 1 Away	Special	000010010000000000	this attack lowers targets range
+Absol Mega Z	240	323	180	307	4	Dark,Ghost	Premonition Blade	Dark	44	95	1 Tile	Physical, Contact	000000000010000000	this attack raises the attack of a friendly pokemon within 2
+Accelgor	270	205	135	295	4	Bug	Infestation	Bug	12	100	1 Tile	Special	000000000010000000	this attack hits 4-5 times and lowers targets range
+Aegislash Blade	230	285	125	125	3	Steel,Ghost	Sword of Truth	Steel	41	100	1 Tile	Physical, Contact	000000000010000000	pokemon hit by this attack cannot change form until the end of this turn, unless that change is reverting to their base form
+Aegislash Shield	230	125	285	125	3	Steel,Ghost	Shadow Sneak	Ghost	26	100	1 Tile	Physical, Noncontact	000000000010000000	
+Aerodactyl	270	215	145	265	4	Rock,Flying	Stone Spinner	Rock	44	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	clears terrain on all targeted and occupied spaces during attack
+Aerodactyl Mega	270	275	185	305	4	Rock,Flying	Collapsing Crush	Rock	44	90	1 Tile	Physical, Contact	000000000010000000	you may lower targets range to 0 for their next turn. if you do, your range is lowered to 0 until the end of your next turn
+Aggron	250	250	245	105	2	Steel,Rock	Corkscrew Crash	Steel	42	100	Jumps 2, Surrounding	Physical, Contact	000111121111000000	Rotate all targets hit 1 tile clockwise or counterclockwise
+Aggron Mega	250	310	315	105	2	Steel	Destructive Dash	Steel	49	100	Moves 1, Triangle	Physical, Contact	000000010121000000	push targets 1 tile directly away from user
+Alakazam	220	275	135	245	3	Psychic	Psychic	Psychic	44	100	Diamond	Special	000010101010000000	this attack has a 10% chance to lower targets defense
+Alakazam Mega	220	355	175	305	3	Psychic	Mind Trick	Psychic	43	95	Star	Special	000010111010000000	targets cannot gain stat stages from any pokemon abilities until the end of the next round
+Alcremie	240	240	237	133	3	Fairy	Misty Explosion	Fairy	42	100	Surrounding	Special	000000000111101111	this attack has 1.5x power in misty terrain
+Alomomola	440	155	130	135	3	Water	Liquidation	Water	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 20% chance to lower targets defense
+Altaria	260	160	265	165	3	Dragon,Fairy	Dragon Breath	Dragon	42	100	Column 2	Special	000000010010000000	this attack has a 30% chance to apply the paralyzed status condition
+Altaria Mega	260	240	285	165	3	Dragon,Fairy	Cloud Spray	Fairy	44	85	T	Special	000000111010000000	lowers targets accuracy and evasion
+Ambipom	260	205	150	235	4	Normal	Double Slap	Normal	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Amoonguss	338	215	205	92	2	Grass,Poison	Pollen Puff	Bug	46	100	1 Tile, 1 Away	Special	000000010000000000	when targetting friendly pokemon, restore 1/8 of its hp
+Ampharos	290	265	169	126	3	Electric,Dragon	Thunder	Electric	60	80	1 Tile, 1 or 2 Away	Special	000040040000000000	this attack has a 30% chance to apply the paralyzed status condition
+Ampharos Mega	290	365	209	106	3	Electric,Dragon	Twisting Strike	Dragon	44	100	Surrounding	Physical, Contact	000000000111101111	all targets are rotated one tile clockwise or one tile counter clockwise
+Annihilape	330	235	180	185	3	Fighting,Ghost	Rage Fist	Ghost	35	100	1 Tile	Physical, Contact	000000000010000000	Gain 10 power for each time this pokemon has been hit this turn
+Appletun	330	245	210	65	2	Grass,Dragon	Apple Acid	Grass	40	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers the targets defense
+Araquanid	246	145	249	89	3	Water,Bug	Liquidation	Water	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 20% chance to lower targets defense
+Arbok	230	220	210	190	3	Poison	Venoshock	Poison	38	100	Row 3, 1 Away	Special	000000111000000000	deals double damage to statused pokemon
+Arboliva	266	255	224	105	3	Grass,Normal	Terrain Pulse	Normal	41	100	Row 3	Special	000000000111000000	this attack deals double damage in terrain and its type changes to match the terrain.this attack always ignores effects that would change this moves type
+Arcanine	290	225	165	195	3	Fire	Flare Blitz	Fire	54	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Arcanine Hisui	300	235	165	185	3	Fire,Rock	Head Smash	Rock	59	80	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Archaludon	290	255	200	175	3	Steel,Dragon	Electro Shot	Electric	50	100	1 Tile, 1 Away	Special	000000010000000000	this attack charges when targetting, then raises attack and hits at start of next turn. this all occurs immediately in the rain
+Archeops	260	285	135	225	4	Rock,Flying	Dual Wingbeat	Flying	32	90	1 Tile	Physical, Contact	000000000010000000	this attack hits twice
+Arctovish	290	230	215	115	3	Water,Ice	Fishous Rend	Water	42	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if the target has not taken its turn yet this round
+Arctozolt	290	250	195	115	3	Electric,Ice	Bolt Beak	Electric	40	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if the target has not taken its turn yet this round
+Ariados	310	210	220	110	3	Bug,Poison	Toxic Thread	Poison	39	100	1 Tile	Special	000000000010000000	this attack applies the poisoned status condition. this attack lowers the targets speed
+Armaldo	260	275	200	105	3	Rock,Bug	X Scissor	Bug	47	100	X	Physical, Contact	000000101010101000	
+Armarouge	280	255	185	155	3	Fire,Psychic	Armor Cannon	Fire	54	100	1 Tile, 1 Away	Special	000000010000000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Aromatisse	312	263	196	79	3	Fairy	Draining Kiss	Fairy	43	100	1 Tile	Special	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Articuno	290	195	229	175	3	Ice,Flying	Freeze Shock	Ice	48	90	2x3	Special	000000111111000000	this attack has a 20% chance to apply the paralyzed status condition. this attack fails if the target was damaged from an attack by the user during the previous round
+Articuno Galar	290	255	190	195	3	Psychic,Flying	Freezing Glare	Psychic	42	100	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the frostbitten status condition
+Audino	346	160	239	105	3	Normal,Fairy	Double Slap	Normal	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Audino Mega	346	200	319	105	3	Normal,Fairy	Fairy Punch	Fairy	45	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Aurorus	356	203	170	121	3	Rock,Ice	Freeze Dry	Ice	46	100	T	Special	000000111010000000	super effective against Water type. this attack has a 20% chance to apply the frostbitten status condition
+Avalugg	300	239	235	76	2	Ice	Avalanche	Ice	38	100	Column 2	Physical, Noncontact	000000010010000000	this attack deals double damage if the user has already taken damage this round
+Avalugg Hisui	300	259	225	81	2	Ice,Rock	Mountain Gale	Ice	48	85	Moves 1, H	Physical, Noncontact	000101111121000000	this attack has a 30% chance to flinch targets
+Azelf	260	255	145	235	4	Psychic,Fairy	Mystical Power	Psychic	32	90	T	Special	000000111010000000	this attack raises users attack
+Azumarill	310	135	175	115	3	Water,Fairy	Play Rough	Fairy	46	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to lower targets attack
+Banette	238	304	173	135	3	Ghost,Normal	Phantom Force	Ghost	40	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	dissapears, attacks at the start of next turn
+Banette Mega	238	404	203	155	3	Ghost,Normal	Vanishing Presence	Ghost	43	100	1 Tile	Physical, Contact	000000000010000000	user vanishes, then attacks and deals damage at the start of the following turn. when this pokemon deals damage, it becomes immune to enemy effects that check for proximity until the end of the following round
+Barbaracle	254	235	220	141	3	Rock,Water	Cross Chop	Fighting	45	80	X	Physical, Contact	000000101010101000	this attack has +1 crit stage
+Barbaracle Mega	254	305	255	181	3	Rock,Fighting	Crustacean Bash	Fighting	45	100	Adjacent	Physical, Contact	000000000010101010	if this attack deals more than 1/3rd the targets hp, lower targets defense
+Barreskewda	232	251	115	277	4	Water	Waterfall	Water	41	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has a 20% chance to flinch targets
+Basculegion F	350	205	145	161	3	Water,Ghost	Spectral Lance	Ghost	41	100	Column 2	Special	000000010010000000	this attack has a 20% chance to lower targets attack
+Basculegion M	350	229	145	161	3	Water,Ghost	Wave Crash	Water	58	100	Moves 1, Triangle	Physical, Contact	000000010121000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Bastiodon	230	209	311	100	2	Rock,Steel	Rollout	Rock	16	90	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attacks power doubles each turn it hits in succession
+Baxcalibur	340	295	183	179	3	Dragon,Ice	Glaive Rush	Dragon	54	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	user takes 1.5x damage for the rest of the turn when attacked
+Baxcalibur Mega	340	355	223	179	3	Dragon,Ice	Greatsword	Dragon	50	100	Moves 1, Reverse U	Physical, Contact	000000111121000000	for the rest of the round, when this pokemon is attacked it takes 1.3x damage
+Beartic	300	250	195	105	3	Ice,Fighting	Icicle Crash	Ice	45	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 30% chance to flinch targets
+Beautifly	230	235	200	185	4	Bug,Flying	Silver Wind	Bug	38	100	Adjacent	Special	000000000010101010	this attack has a 30% chance to raise all core stats stats (attack, defense, speed, and range)
+Beedrill	240	250	140	220	4	Bug,Poison	Twineedle	Bug	26	100	Column 2	Physical, Noncontact	000000010010000000	this attack hits twice. this attack has a 20% chance to apply the poisoned status condition on each hit
+Beedrill Mega	240	370	140	360	4	Bug,Poison	Trineedle	Bug	20	100	Column 3	Physical, Noncontact	000010010010000000	this attack hits 3 times. each hit has a 50% chance to apply the poisoned status condition
+Beer	473	63	65	405	3	Water,Poison	Big Swig	Poison	21	50	Surrounding	Special	000000000111101111	Hits 4-12 times. Does not stop if one hit misses. user becomes confused
+Beheeyem	260	255	175	125	3	Psychic	Expanding Force	Psychic	38	100	3x3	Special	000111111111000000	this attack deals double damage in psychic terrain
+Bellibolt	328	241	186	95	3	Electric	Parabolic Charge	Electric	42	100	Column 2	Special	000000010010000000	user restores hp equal to 1/2 the damage dealt
+Bellossom	290	205	200	105	3	Grass	Magical Leaf	Grass	42	x	Column 2	Special	000000010010000000	this attack skips accuracy checks
+Bewear	350	255	145	125	3	Normal,Fighting	Hammer Arm	Fighting	52	90	1 Tile	Physical, Contact	000000000010000000	this attack lowers the users speed
+Bibarel	268	200	195	187	3	Normal,Water	Hyper Fang	Normal	43	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to flinch targets
+Blacephalon	216	307	137	219	3	Fire,Ghost	Mind Blown	Fire	48	100	Adjacent	Special	000000000010101010	pushes targets 1 tile away from user
+Blastoise	268	205	216	161	3	Water	Hydro Cannon	Water	70	90	Column 2	Special	000000010010000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Blastoise Mega	268	305	246	161	3	Water	Hydroblast	Water	48	90	Column 3	Special	000010010010000000	this attack deals 1.2x damage for each target over 1 this attack hits
+Blaziken	270	255	160	165	3	Fire,Fighting	Blaze Kick	Fire	42	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to apply the burned status condition. this attack has +1 crit stage
+Blaziken Mega	270	335	180	205	3	Fire,Fighting	Fiery Duel	Fire	49	100	1 Tile	Physical, Contact	000000000010000000	if the target attacks a pokemon other than the user during its next attack, it deals .75x damage
+Blissey	620	155	150	115	3	Normal	Egg Bomb	Normal	45	75	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	
+Boltund	248	205	150	247	4	Electric	Wild Charge	Electric	47	100	Moves 1, Row 3	Physical, Contact	000000111020000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Bombirdier	250	236	195	169	3	Flying,Dark	Knock Off	Dark	38	100	1 Tile	Physical, Contact	000000000010000000	this attack removes the targets item if possible and deals 1.5x damage if an item is removed this way
+Bouffalant	300	225	210	115	3	Normal	Head Charge	Normal	52	100	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Brambleghast	220	235	210	185	4	Grass,Ghost	Leafage	Grass	19	100	Surrounding	Special	000000000111101111	this attack hits 3 times
+Braviary	310	251	155	165	4	Normal,Flying	Sky Drop	Flying	49	100	1 Tile	Physical, Contact	000000000010000000	Picks up opponent, drops at the begining of next turn after other start of turn effects (dropping counts as turn)
+Braviary Hisui	330	229	156	135	4	Psychic,Flying	Esper Wing	Psychic	42	100	1 Tile	Special	000000000010000000	this attack raises users speed
+Breloom	230	285	190	145	3	Grass,Fighting	Close Combat	Fighting	53	100	1 Tile	Physical, Contact	000000000010000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Bronzong	274	238	267	71	2	Steel,Psychic	Metal Burst	Steel	45	95	T	Physical, Contact	000000111010000000	damage is calculated using individual targets attack stats
+Brute Bonnet	332	259	203	115	3	Grass,Dark	Solar Beam	Grass	52	100	1 Tile, 1 Away	Special	000000010000000000	targets first turn, hits at the start of next turn. hits instantly in the sun
+Bruxish	246	215	190	189	3	Water,Psychic	Wave Crash	Water	58	100	Moves 1, Triangle	Physical, Contact	000000010121000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Butterfree	260	235	180	175	4	Bug,Flying	Bug Bite	Bug	43	100	1 Tile	Physical, Contact	000000000010000000	eats the targets berry if held
+Buzzwole	324	283	197	163	3	Bug,Fighting	Drain Punch	Fighting	41	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Cacturne	250	245	170	185	3	Grass,Dark	Needle Arm	Grass	41	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to flinch targets. this attack deals double damage if the target has any evasion stat stage bonuses
+Calyrex	310	165	200	175	3	Psychic,Grass	Synchronize	Psychic	43	100	Surrounding	Special	000000000111101111	deals 1.5x damage if target shares at least one type with user
+Camerupt	310	235	220	85	3	Fire,Ground	Eruption	Fire	60	100	X, 1 Away	Special	000101010101000000	scales down with missing hp by %, minimum damage of 35
+Camerupt Mega	310	320	290	85	3	Fire,ground	Quicksand	Ground	45	100	Surrounding	Physical, Noncontact	000000000111101111	50% chance to lower targets speed by 1, 50% chance to lower targets range by 1
+Carbink	230	190	305	125	3	Rock,Fairy	Smack Down	Rock	44	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	grounds target until the end of the turn
+Carnivine	258	265	230	97	3	Grass	Ensnare	Grass	47	95	1 Tile	Physical, Contact	000000000010000000	this attack lwoers the targets range and deals 1.1x damager for each remaining range the target has
+Carracosta	258	261	233	98	3	Water,Rock	Razor Shell	Water	45	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to lower targets defense
+Castform Rainy	250	205	210	185	3	Water	Weather Ball	Water	45	100	1 Tile, 1 Away	Special	000000010000000000	
+Castform Sandy	250	205	210	185	3	Rock	Weather Ball	Rock	45	100	1 Tile, 1 Away	Special	000000010000000000	
+Castform Snowy	250	205	210	185	3	Ice	Weather Ball	Ice	45	100	1 Tile, 1 Away	Special	000000010000000000	
+Castform Sunny	250	205	210	185	3	Fire	Weather Ball	Fire	45	100	1 Tile, 1 Away	Special	000000010000000000	
+Celebi	310	205	205	205	4	Psychic,Grass	Forests Curse	Grass	46	100	Star	Special	000010111010000000	targeted pokemon gain the grass type until the end of the turn, even if that would make them have 3 types
+Celesteela	304	219	209	127	3	Steel,Flying	Flash Cannon	Steel	41	100	Star	Special	000010111010000000	this attack has a 10% chance to lower targets defense
+Centiskorch	310	235	170	135	3	Fire,Bug	Fire Lash	Fire	42	100	Row 3	Physical, Contact	000000000111000000	this attack lowers the targets defense
+Ceruledge	260	255	185	175	3	Fire,Ghost	Bitter Blade	Fire	38	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Cetitan	450	231	125	151	3	Ice	Ice Spinner	Ice	40	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	removes effect of terrain for all target spaces and spaces pokemon occupied
+Chandelure	230	295	185	165	3	Ghost,Fire	Fire Spin	Fire	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Chandelure Mega	230	355	225	185	3	Ghost,Fire	Flame Dance	Fire	19	85	Reverse U	Special	000000000111101000	this attack has a 30% chance to apply the burned status condition. this attack deals 1.3x damage to any burned targets. this attack hits 3 times
+Charizard	266	223	167	205	3	Fire,Dragon	Flamethrower	Fire	45	100	Column 3	Special	000010010010000000	this attack has a 10% chance to apply the burned status condition
+Charizard X Mega	266	275	205	205	3	Fire,Dragon	Dragon Maul	Dragon	46	100	1 Tile	Physical, Contact	000000000010000000	this attack counts as a special, physical contact, and physical noncontact
+Charizard Y Mega	266	233	197	205	3	Fire,Flying	Sunbeam	Fire	42	100	Column 3	Special	000010010010000000	targets are treated as being in the sun weather condition until the end of the round. this effect overrides the effect of standing in a different weather
+Chatot	262	189	92	187	3	Normal,Flying	Disruptive Ruckus	Normal	43	100	Adjacent	Special	000000000010101010	pokemon that are hit by this attack must turn and move 1 tile directly away from the user. ignores effects that prevent push back
+Cherrim	250	179	153	175	3	Grass	Solar Beam	Grass	52	100	1 Tile, 1 Away	Special	000000010000000000	targets first turn, hits at the start of next turn. hits instantly in the sun
+Chesnaught	286	229	202	133	3	Grass,Fighting	Seed Bomb	Grass	47	100	X, 1 Away	Physical, Noncontact	000101010101000000	corners deal half damage and ignore type matchups
+Chesnaught Mega	286	289	292	93	3	Grass,Fighting	Vine Eruption	Grass	44	95	Wheel	Physical, Noncontact	000111101111000000	this attack lowers targets range
+Chi-Yu	220	275	205	205	3	Dark,Fire	Overheat	Fire	55	90	2x3	Special	000000111111000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Chien-Pao	270	245	150	275	4	Dark,Ice	Ice Spinner	Ice	40	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	removes effect of terrain for all target spaces and spaces pokemon occupied
+Chimecho	240	215	195	200	4	Psychic	Psyshock	Psychic	43	100	1 Tile, 1 Away	Special	000000010000000000	
+Chimecho Mega	240	295	255	200	4	Psychic,Steel	Eerie Chimes	Psychic	47	x	Column 2	Special	000000010010000000	this attack skips accuracy checks
+Cinccino	260	195	155	240	4	Normal	Tail Slap	Normal	23	85	Row 3	Physical, Contact	000000000111000000	this attack hits 2-5 times
+Cinderace	270	237	155	243	4	Fire	Pyro Ball	Fire	48	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 10% chance to apply the burned status condition
+Clawitzer	252	270	205	123	3	Water	Clamp	Water	12	100	1 Tile	physical, contact	000000000010000000	this attack hits 4-5 times and lowers targets range
+Claydol	260	175	260	155	3	Ground,Psychic	Extrasensory	Psychic	41	100	Row 3, Row 3 2 Away	Special	000111000111000000	this attack has a 10% chance to flinch targets
+Clefable	300	257	168	125	3	Fairy	Disarming Voice	Fairy	40	x	Surrounding	Special	000000000111101111	this attack skips accuracy checks
+Clefable Mega	300	337	208	145	3	Fairy	Magic Blast	Fairy	45	100	1 Tile, 1 Away	Special	000000010000000000	if the targets attack has a secondary effect, copy that secondary effect
+Clodsire	370	210	225	45	3	Poison,Ground	Poison Sting	Poison	37	100	Column 3	Physical, Noncontact	000010010010000000	this attack applies the poisoned status condition. if damaging a poisoned pokemon, replace it with badly poisoned at second stage of buildup
+Cloyster	210	210	245	185	3	Water,Ice	Icicle Spear	Ice	16	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits 2-5 times
+Coalossal	330	225	230	65	2	Rock,Fire	Heat Crash	Fire	40	100	1 Tile	Physical, Contact	000000000010000000	this attack gains 1 bp for every 15 speed slower user is than target
+Cobalion	292	185	206	221	3	Steel,Fighting	Sacred Sword	Fighting	45	100	1 Tile	Physical, Contact	000000000010000000	ignores targets stat stages that would reduce damage
+Cofagrigus	251	250	265	84	3	Ghost	Shadow Claw	Ghost	46	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Comfey	212	199	234	205	4	Fairy	Fairy Lock	Fairy	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers the targets range
+Conkeldurr	320	285	165	95	3	Fighting	Superpower	Fighting	55	100	1 Tile, Knocks Back 1	Physical, Contact	000000030010000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Copperajah	354	285	181	30	2	Steel	Heavy Slam	Steel	40	100	1 Tile	Physical, Contact	000000000010000000	this attack gains 1 bp for every 15 speed slower user is than target
+Corsola	315	235	195	105	2	Water,Rock	Rock Tomb	Rock	38	95	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack lowers targets range and speed
+Corsola Galar	305	225	215	115	2	Ghost	Hex	Ghost	39	100	1 Tile	Special	000000000010000000	this attack deals double damage if the target is suffering from a status condition
+Corviknight	306	194	211	139	3	Flying,Steel	Steel Drop	Steel	42	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack is both a steel and flying attack
+Crabominable	304	279	176	91	2	Fighting,Ice	Ice Punch	Ice	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 20% chance to apply the frostbitten status condition
+Crabominable Mega	304	329	261	71	2	Fighting,Ice	Hammer Smash	Fighting	48	95	1 Tile	Physical, Noncontact	000000000010000000	this attack ignores any attack drops on the pokemon using it
+Cradily	282	233	244	91	2	Rock,Grass	Ancient Power	Rock	38	100	Row 3, 1 Away	Physical, Noncontact	000000111000000000	this attack has a 30% chance to raise all stats
+Cramorant	250	215	210	175	3	Flying,Water	Dive	Water	51	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	user dives down becoming untargettable, attacks at the start of next turn
+Crawdaunt	236	236	184	115	3	Water,Dark	Crab Hammer	Water	49	90	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Cresselia	350	155	235	175	3	Psychic	Mind Hold	Psychic	44	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers targets range 2 stages
+Crobat	280	185	165	265	4	Poison,Flying	Cross Poison	Poison	40	100	X	Physical, Contact	000000101010101000	this attack has a 30% chance to apply the poisoned status condition. this attack has +1 crit stage
+Crustle	250	260	245	95	2	Bug,Rock	Rock Wrecker	Rock	70	90	1 Tile, 1 or 2 Away	Physical, Noncontact	000040040000000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Cryogonal	270	195	190	215	3	Ice	Frost Breath	Ice	32	90	2x3	Special	000000111111000000	this attack always crits
+Cursola	230	335	220	65	2	Ghost	Cursed Image	Ghost	43	100	Surrounding	Special	000000000111101111	this attack has a 20% chance to lower targets defense
+Cyclizar	250	200	153	247	4	Dragon,Normal	Breaking Swipe	Dragon	40	100	Row 3	Physical, Contact	000000000111000000	this attack lowers targets attack
+Dachsbun	224	185	200	195	3	Fairy	Toasty Tackle	Fairy	41	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the burned status condition. if user was hit by a fire move this turn or last turn, this attack does 1.5x damage
+Darkrai	250	275	185	255	4	Dark	Dark Pulse	Dark	44	100	Column 3	Special	000010010010000000	this attack has a 20% chance to flinch targets
+Darkrai Mega	250	335	265	195	4	Dark	Dream Devourer	Dark	43	100	Row 3, 1 Away	Special	000000111000000000	user restores hp equal to 1/2 the damage dealt if the target is drowsy
+Darmanitan	320	285	115	195	3	Fire	Fire Blast	Fire	51	85	Star, Left and Right	Special	000010111010101000	this attack has a 10% chance to apply the burned status condition
+Darmanitan Galar	320	285	115	195	3	Ice	Icicle Crash	Ice	45	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 30% chance to flinch targets
+Darmanitan Galar Zen	320	325	115	275	3	Ice,Fire	Fire Spin	Fire	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Darmanitan Zen	320	285	215	115	3	Fire,Psychic	Psychic	Psychic	44	100	Diamond	Special	000010101010000000	this attack has a 10% chance to lower targets defense
+Decidueye	266	239	200	145	3	Grass,Ghost	Spirit Shackle	Ghost	40	100	2x3	Physical, Noncontact	000000111111000000	this attack lowers targets range
+Decidueye Hisui	286	249	190	125	3	Grass,Fighting	Triple Arrow	Fighting	44	90	Row 3, 1 Away	Physical, Noncontact	000000111000000000	this attack has +1 crit stage and has a 50% chance to lower targets defense
+Dedenne	244	187	182	237	4	Electric,Fairy	Nuzzle	Electric	25	100	1 Tile	Physical, Contact	000000000010000000	applies the paralyzed status condition
+Delcatty	250	240	155	205	3	Normal	Fury Swipes	Normal	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Delibird	220	175	215	240	4	Ice,Flying	Present	Normal	37	100	1 Tile, 1 Away	Special	000000010000000000	heals allies equal max damage that would have been done
+Delphox	260	233	177	213	3	Fire,Psychic	Mystical Fire	Fire	38	100	Column 2	Special	000000010010000000	this attack lowers targets attack
+Delphox Mega	260	333	202	273	3	Fire,Psychic	Witches Brew	Fire	43	100	T	Special	000000111010000000	this attack lowers a random core stat of each target (attack, defense, speed, range)
+Dewgong	290	210	205	145	3	Water,Ice	Triple Axel	Ice	10	90	1 Tile	Physical, Contact	000000000010000000	this attack hits three times, and each hit has double the power of the previous
+Dhelmise	250	291	224	85	2	Ghost,Grass	Anchor Shot	Steel	41	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack lowers the targets range
+Diancie	210	230	305	105	3	Rock,Fairy	Diamond Storm	Rock	47	95	Row 3, 1 Away	Physical, Noncontact	000000111000000000	this attack has a 50% chance to raise users defense
+Diancie Mega	210	350	225	225	3	Rock,Fairy	Stone Shot	Rock	24	90	Column 2	Physical, Noncontact	000000010010000000	this attack hits twice
+Diggersby	280	147	174	176	3	Normal,Ground	Dig	Ground	51	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	digs under the Ground on first turn, pops out at the begining of the next
+Ditto	206	101	101	101	3	Normal	Transform	Normal	0	100	1 Tile	N/A	000000000010000000	user becomes an amalgam form of the target pokemon until the end of its next turn
+Dodrio	230	235	160	225	4	Normal,Flying	Tri Attack	Normal	41	100	Row 3, 1 Away	Special	000000111000000000	this attack has a 20% chance to inflict one of the following status conditions (burned, paralyzed, or frostbitten)
+Dondozo	410	235	185	75	2	Water	Order Up	Dragon	39	100	1 Tile	Physical, Noncontact	000000000010000000	this attack raises users attack and raises a second stat if tatsugiri is in this pokemons mouth (attack for curly, defense for droopy, and speed for stretchy)
+Donphan	290	260	195	105	3	Ground	Earthquake	Ground	49	100	Surrounding	Physical, Noncontact	000000000111101111	
+Dracovish	290	220	185	155	3	Water,Dragon	Fishous Rend	Water	42	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if the target has not taken its turn yet this round
+Dracozolt	290	240	165	155	3	Electric,Dragon	Bolt Beak	Electric	40	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if the target has not taken its turn yet this round
+Dragalge	240	249	268	93	3	Poison,Dragon	Draco Meteor	Dragon	57	90	Star	Special	000010111010000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Dragalge Mega	240	319	323	93	3	Poison,Dragon	Draconic Deludge	Dragon	43	100	3x3	Special	000111111111000000	this attack has a 50% chance to apply the poisoned status condition. this attack deals 1.3x damage if the target is poisoned
+Dragapult	286	245	155	289	4	Dragon,Ghost	Dragon Darts	Dragon	32	100	Row 3 1 Away, Open 1 Tile 1 Away	Physical, Noncontact	000000101000000000	this attack hits twice. if two targets are in range, hit both once instead. This attack ignores the damage reduction from hitting many targets.
+Dragonite	292	273	200	165	3	Dragon,Flying	Dual Chop	Dragon	33	90	1 Tile	Physical, Contact	000000000010000000	this attack hits twice
+Dragonite Mega	292	295	245	205	3	Dragon,Flying	Dragon Dash	Dragon	41	100	Moves 1, 2, or 3, 1 Tile	Physical, Noncontact	040050050050000000	this attack deals 1.15x damage for each tile moved during attack
+Drampa	266	275	206	103	2	Normal,Dragon	Dragon Rage	Dragon	44	100	Column 2	Special	000000010010000000	this attack deals a minimum of 40 damage, regardless of immunities
+Drampa Mega	266	325	256	103	2	Normal,Dragon	True Fury	Dragon	46	90	X, 1 Away	Special	000101010101000000	this attack deals 1.2x damage per ko'd ally
+Drapion	250	216	189	195	3	Poison,Dark	Cross Poison	Poison	40	100	X	Physical, Contact	000000101010101000	this attack has a 30% chance to apply the poisoned status condition. this attack has +1 crit stage
+Drednaw	290	244	163	153	3	Water,Rock	Rock Tomb	Rock	38	95	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack lowers targets range and speed
+Drifblim	410	165	110	165	3	Ghost,Flying	Scary Face	Ghost	44	100	Row 3	Special	000000000111000000	this attack lowers targets speed
+Druddigon	264	280	205	101	3	Dragon	Dragon Tail	Dragon	40	90	Row 3	Physical, Contact	000000000111000000	pushes back, forces switch
+Dubwool	254	200	215	181	3	Normal	Retaliate	Normal	37	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if an ally fainted this round or last round
+Dudunsparce	360	215	160	115	3	Normal	Hyper Drill	Normal	48	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	ignores defense bonuses
+Dugtrio	200	220	170	260	4	Ground	Earthquake	Ground	49	100	Surrounding	Physical, Noncontact	000000000111101111	
+Dugtrio Alola	205	235	165	245	4	Ground,Steel	Iron Head	Steel	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to flinch targets
+Duraludon	250	195	240	175	3	Steel,Dragon	Steel Roller	Steel	40	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	removes effect of terrain for all target spaces and spaces pokemon occupied
+Durant	226	223	178	223	4	Bug,Steel	Iron Head	Steel	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to flinch targets
+Dusknoir	230	235	290	95	3	Ghost	Shadow Punch	Ghost	43	X	1 Tile	Physical, Contact	000000000010000000	this attack skips accuracy checks
+Dustox	280	190	245	135	4	Bug,Poison	Silver Wind	Bug	38	100	Adjacent	Special	000000000010101010	this attack has a 30% chance to raise all core stats stats (attack, defense, speed, and range)
+Eelektross	280	290	165	115	3	Electric	Thundercloud	Electric	47	100	X, 1 Away	Special	000101010101000000	user restores hp equal to 1/4 the damage dealt
+Eelektross Mega	280	350	175	175	3	Electric	Gigavolt	Electric	41	100	Row 3, 0 or 1 Away	Special	000000444444000000	the next non electric attack that hits one of the targets of this attack deals 1.3x damage
+Eiscue Ice	260	200	205	105	3	Ice	Icicle Crash	Ice	45	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 30% chance to flinch targets
+Eiscue Noice	260	200	125	265	4	Ice	Icicle Crash	Ice	45	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 30% chance to flinch targets
+Eldegoss	270	210	215	155	3	Grass	Bullet Seed	Grass	16	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits 2-5 times
+Electivire	260	251	157	195	3	Electric,Fighting	Supercell Slam	Electric	50	95	Moves 1, 1 Tile	Physical, Contact	000000010020000000	user loses 1/4 its total hp if this attack misses
+Electrode	230	165	155	305	4	Electric	Shocking Pulse	Electric	36	100	Surrounding	Special	000000000111101111	this attack lowers targets attack 2 stages
+Electrode Hisui	230	165	155	305	4	Electric,Grass	Chloroblast	Grass	62	95	Column 3	Special	000010010010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Emboar	330	251	135	135	3	Fire,Ground	Fire Blast	Fire	51	85	Star, Left and Right	Special	000010111010101000	this attack has a 10% chance to apply the burned status condition
+Emboar Mega	330	301	190	155	3	Fire,Ground	Hellfire	Fire	45	85	3x3	Special	000111111111000000	this attack applies the burned status condition to targets
+Emolga	220	215	184	231	4	Electric,Flying	Volt Switch	Electric	43	100	1 Tile 1 Away, Moves Back 1	Special	000000010000000020	switches with pokemon behind
+Empoleon	278	237	193	142	3	Water,Steel	Water Pledge	Water	41	100	Column 2	Special	000000010010000000	Deals 1.5x damage if target was attacked by grass or water pledge this turn
+Enamorus I	258	275	155	217	3	Fairy,Flying	Springtide Storm	Fairy	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 30% chance to lower targets attack
+Enamorus T	258	275	220	97	2	Fairy,Flying	Springtide Storm	Fairy	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 30% chance to lower targets attack
+Entei	340	235	165	205	3	Fire	Fire Lash	Fire	42	100	Row 3	Physical, Contact	000000000111000000	this attack lowers the targets defense
+Escavalier	270	275	245	60	2	Bug,Steel	Steamroller	Bug	44	100	Row 3, Jumps 2	Physical, Contact	000000020111000000	Ignores resistances
+Espathra	300	207	128	215	4	Psychic	Lumina Crash	Psychic	41	100	1 Tile	Special	000000000010000000	this attack lowers targets defense
+Espeon	240	265	159	225	4	Psychic	Psybeam	Psychic	41	100	Column 3	Special	000010010010000000	this attack has a 30% chance to apply the confused status condition
+Excadrill	330	275	129	181	3	Ground,Steel	Drill Run	Ground	41	95	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has +1 crit stage
+Excadrill Mega	330	335	169	211	3	Ground,steel	Horn Drill	Ground	43	95	Moves 1, Triangle	Physical, Contact	000000010121000000	if a pokemon has 1/5 of its total hp or less before the damage calculation, this attack instantly kills the target
+Exeggutor	300	255	180	115	3	Grass,Psychic	Coconut Drop	Grass	44	100	Adjacent	Physical, Noncontact	000000000010101010	Deals 1.5x damage if user consumed a berry this turn or last turn.
+Exeggutor Alola	300	275	180	95	3	Grass,Dragon	Dragon Hammer	Dragon	47	100	Column 2	Physical, Contact	000000010010000000	
+Exploud	318	211	180	141	3	Normal	Boomburst	Normal	55	100	Surrounding	Special	000000000111101111	
+Falinks	240	205	165	155	3	Fighting	Close Combat	Fighting	53	100	1 Tile	Physical, Contact	000000000010000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Falinks Mega	240	275	205	205	3	Fighting	Stabbing Strike	Fighting	44	100	1 Tile	Physical, Contact	000000000010000000	the next attack that damages this pokemon deals .75x damage
+Farigiraf	350	225	150	125	3	Normal,Psychic	Twin Beam	Psychic	28	100	Column 2	Special	000000010010000000	this attack hits twice
+Fearow	240	210	160	240	4	Flying	Drill Peck	Flying	46	100	1 Tile	Physical, Contact	000000000010000000	ignores targets defense bonuses
+Feraligatr	280	215	194	161	3	Water	Death Roll	Water	41	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage to enemies below 1/3rd hp
+Feraligatr Mega	280	325	229	161	3	Water,Dragon	Devour	Dragon	45	90	1 Tile	Physical, Contact	000000000010000000	this attack steals all targets stat stage changes, then lowers targets range
+Ferrothorn	258	253	272	67	2	Grass,Steel	Corkscrew Crash	Steel	42	100	Jumps 2, Surrounding	Physical, Contact	000111121111000000	Rotate all targets hit 1 tile clockwise or counterclockwise
+Fezandipiti	286	187	212	203	3	Poison,Fairy	Nature's Madness	Fairy	42	100	Column 2	Special	000000010010000000	deals a minimum of 40 damage
+Flamigo	274	235	156	185	3	Flying,Fighting	Low Kick	Fighting	32	100	1 Tile	Physical, Contact	000000000010000000	this attack gains 1 power for every 10 defense target has
+Flapple	250	270	185	145	3	Grass,Dragon	Grav Apple	Grass	39	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack lowers the targets defense and grounds them until the end of the round
+Flareon	240	300	175	135	4	Fire	Fire Fang	Fire	41	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to apply the burned status condition, and a 10% chance to flinch the target
+Floatzel	280	215	120	235	4	Water	Flip Turn	Water	43	100	1 Tile	Physical, Contact	000000000010000000	moves back 1 tile after hitting
+Floette Eternal	258	255	200	189	4	Fairy	Light of Ruin	Fairy	54	90	Column 2, 1 Away	Special	000010010000000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Floette Mega	258	315	240	209	4	Fairy	True Light of Ruin	Fairy	51	90	Column 2, 1 Away	Special	000010010000000000	this attack lowers targets accuracy
+Florges	266	229	227	155	3	Fairy	Alluring Voice	Fairy	40	100	Diamond	Special	000010101010000000	this attack applies the confused status condition if the taget had a stat raise occur this round
+Flutter Mane	220	275	195	275	4	Ghost,Fairy	Fairy Lock	Fairy	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers the targets range
+Flygon	270	210	165	205	4	Bug,Dragon	Lands Wrath	Ground	46	100	Adjacent	Physical, Noncontact	000000000010101010	flying and floating targets become grounded until the end of the turn, but do not take dmage from this attack
+Forretress	260	240	265	85	3	Bug,Steel	Gyro Ball	Steel	30	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	gains 1 power for each 5 speed below target
+Froslass	250	185	165	250	4	Ice,Ghost	Icy Wind	Ice	38	95	Row 3	Special	000000000111000000	this attack lowers targets range
+Froslass Mega	250	305	195	270	4	Ice,Ghost	Ghostly Gale	Ice	43	100	Reverse U	Special	000000000111101000	this attack deals 1.3x damage when used in snow
+Frosmoth	250	285	180	135	3	Ice,Bug	Powder Snow	Ice	39	100	2x3	Special	000000111111000000	this attack has a 20% chance to lower the targets speed and a 20% chance to lower the targets range. this attack has a 20% chance to apply the frostbitten status condition
+Furfrou	260	205	176	209	3	Normal	Uproar	Normal	50	100	Surrounding	Special	000000000111101111	user must attack on the following turn if there are ANY valid targets
+Furret	280	182	183	205	4	Normal	Double Edge	Normal	59	100	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Gallade	246	255	185	165	3	Psychic,Fighting	Psycho Cut	Psychic	41	100	Column 2	Physical, Noncontact	000000010010000000	this attack has +1 crit stage
+Gallade Mega	246	335	215	225	3	Psychic,Fighting	Psywave Cutter	Psychic	46	85	Reverse T	Physical, Noncontact	000000010111000000	this attack deals a minimum of 50 damage, even if the target would normally be immune to the attack
+Galvantula	250	219	160	221	4	Bug,Electric	Electroweb	Electric	45	100	Star, Left and Right	Special	000010111010101000	this attack lowers targets speed
+Garbodor	270	230	195	155	3	Poison	Gastro Acid	Poison	48	95	Triangle	Special	000000000010101000	any pokemon who are damaged by this move are treated as not having an ability until the end of the round
+Garchomp	326	265	185	209	3	Dragon,Ground	Dragon Rush	Dragon	45	85	Diamond, Jumps 2	Physical, Contact	000010121010000000	this attack has a 20% chance to flinch targets
+Garchomp Mega	326	345	215	189	3	Dragon,Ground	Cataclysm	Ground	53	80	Surrounding	Physical, Noncontact	000000000111101111	this attack lowers the targets range
+Garchomp Mega Z	326	287	175	307	4	Dragon	Dragon Star	Dragon	45	100	Jumps 2, Surrounding	Special	000111121111000000	this attack grounds any non grounded targets, and lowers the range of grounded targets
+Gardevoir	246	255	185	165	3	Psychic,Fairy	Psychic Scream	Psychic	43	100	Reverse U	Special	000000000111101000	the next time any target of this move is attacked, if the attack hits, the attacker can force the target to move 1 tile in a direction of their choice
+Gardevoir Mega	246	235	205	205	3	Psychic,Fairy	Black Hole	Psychic	42	95	Star	Special	000010111010000000	lower targets range by 1 and push one target of your choice into the center tile
+Garganacl	310	225	225	90	2	Rock	Salt Cure	Rock	24	100	Diamond	Physical, Noncontact	000010101010000000	targets take 1/8 damage at the end of the turn (1/4 if Water or Steel)
+Gastrodon	332	237	198	83	3	Water,Ground	Bubble Beam	Water	43	100	Column 2, 1 Away	Special	000010010000000000	this attack lowers targets speed and range
+Genesect	252	245	195	203	3	Bug,Steel	Technoblast	Normal	45	100	Column 3	Special	000010010010000000	always deals neutral damage to target
+Gengar	230	265	139	225	3	Ghost,Poison	Scary Face	Ghost	44	100	Row 3	Special	000000000111000000	this attack lowers targets speed
+Gengar Mega	230	340	179	265	3	Ghost,Poison	Door to Insanity	Ghost	43	100	1 Tile	Special	000000000010000000	this attack applies the confused status condition
+Gholdengo	284	271	191	173	3	Steel,Ghost	Make It Rain	Steel	51	100	Row 3, 1 Away	Special	000000111000000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Gigalith	280	290	205	75	2	Rock	Stone Edge	Rock	45	90	Star	Physical, Noncontact	000010111010000000	this attack has +1 crit stage
+Glaceon	240	265	210	135	4	Ice	Icy Wind	Ice	38	95	Row 3	Special	000000000111000000	this attack lowers targets range
+Glalie	270	220	185	175	3	Ice	Powder Snow	Ice	39	100	2x3	Special	000000111111000000	this attack has a 20% chance to lower the targets speed and a 20% chance to lower the targets range. this attack has a 20% chance to apply the frostbitten status condition
+Glalie Mega	270	300	185	215	3	Ice	Rockalanche	Rock	45	90	T	Physical, Noncontact	000000111010000000	this attack flinches targets
+Glastrier	310	295	245	65	2	Ice	Mist	Ice	44	100	Triangle	Special	000000000010101000	this pokemons stats cannot be lowered for the rest of this turn
+Glimmora	276	265	176	177	3	Rock,Poison	Toxic Spin	Poison	42	100	Surrounding	Special	000000000111101111	rotates all pokemon hit 1 tile clockwise or counter clockwise. this attack has a 20% chance to apply the poisoned status condition
+Glimmora Mega	276	305	206	207	3	Rock,Poison	Toxic Spinner	Poison	43	100	Surrounding	Physical, Noncontact	000000000111101111	this attack has a 50% chance to apply the poisoned status condition. if targets are already poisoned, make the poison deal twice as much damage as it normally would have at the end of this turn
+Gliscor	260	195	205	195	3	Ground,Flying	Acrobatics	Flying	38	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if users held item has been used
+Gogoat	356	205	148	141	3	Grass	Trailblaze	Grass	42	100	1 Tile	Physical, Contact	000000000010000000	this attack raises users range and speed
+Golduck	270	195	210	175	3	Water,Psychic	Chilling Water	Water	36	100	X, 1 Away	Special	000101010101000000	this attack lowers the targets attack
+Golem	270	265	220	95	3	Rock,Ground	Sand Tomb	Ground	12	85	Wheel	Physical, Noncontact	000111101111000000	this attack hits 4-5 times
+Golem Alola	270	265	220	95	3	Rock,Electric	Wild Charge	Electric	47	100	Moves 1, Row 3	Physical, Contact	000000111020000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Golisopod	260	255	250	85	3	Bug,Water	First Impression	Bug	38	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack deals 1.5x damage if the target has not been hit by this pokemons first impression yet
+Golisopod Mega	260	305	315	85	3	Bug,Steel	First Impression	Bug	38	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack deals 1.5x damage if the target has not been hit by this pokemons first impression yet
+Golurk	288	282	165	115	3	Ground,Ghost	Shadow Punch	Ghost	43	X	1 Tile	Physical, Contact	000000000010000000	this attack skips accuracy checks
+Golurk Mega	288	352	215	115	3	Ground,Ghost	Rocket Fist	Ghost	41	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	if this attack is not very effective, this attack hits twice
+Goodra	290	225	225	165	3	Dragon	Twister	Dragon	13	90	Diamond	Special	000010101010000000	this attack hits 4-5 times
+Goodra Hisui	270	225	255	125	3	Dragon,Steel	Shelter	Steel	39	100	Adjacent	Physical, Contact	000000000010101010	this attack raises users defense
+Gorebyss	220	287	234	109	3	Water	Scald	Water	41	100	Column 2	Special	000000010010000000	this attack has a 30% chance to apply the burned status condition
+Gothitelle	250	245	220	135	3	Psychic,Dark	Future Sight	Psychic	53	100	2x3, 1 Away	Special	000111111000000000	targets when attacking, hits at the end of next turn(before any other end of turn effects, targets cannot be targeted again until attack hits. Happens even if user is killed)
+Gouging Fire	320	235	219	187	3	Fire,Dragon	Raging Fury	Fire	35	100	Adjacent	Physical, Noncontact	000000000010101010	this attack hits 2-3 times. this attack lowers users range by 1. until the end of the turn any pokemon who make contact with this pokemon have the burned status condition applied to them.
+Gourgeist	240	215	222	173	3	Ghost,Grass	Phantom Force	Ghost	40	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	dissapears, attacks at the start of next turn
+Gourgeist Large	260	225	222	143	3	Ghost,Grass	Phantom Force	Ghost	40	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	dissapears, attacks at the start of next turn
+Gourgeist Small	220	205	222	203	3	Ghost,Grass	Phantom Force	Ghost	40	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	dissapears, attacks at the start of next turn
+Gourgeist Super	280	235	222	113	3	Ghost,Grass	Phantom Force	Ghost	40	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	dissapears, attacks at the start of next turn
+Grafaiai	236	215	174	225	4	Poison,Normal	Venom Drench	Poison	55	85	Column 2, 1 Away	Physical, Noncontact	000010010000000000	this attack lowers targets attack and speed
+Granbull	290	275	190	95	3	Fairy	Play Rough	Fairy	46	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to lower targets attack
+Grapploct	270	261	220	99	2	Fighting	Octolock	Fighting	29	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers the targets attack, defense, and range
+Great Tusk	340	267	189	179	3	Ground,Fighting	Headlong Rush	Ground	52	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Greedant	350	230	195	75	2	Normal	Covet	Normal	40	100	1 Tile	Physical, Contact	000000000010000000	this attack steals the targets item
+Greninja	254	211	143	249	4	Water,Dark	Water Shuriken	Water	12	100	1 Tile, 1 Away	Special	000000010000000000	this attack hits 2-5 times and has +1 crit stage
+Greninja Mega	254	271	163	289	4	Water,Dark	Chameleon Shuriken	Water	11	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits 4-5 times
+Grimmsnarl	300	255	170	125	3	Dark,Fairy	Spirit Break	Fairy	38	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers targets attack 1 stage
+Grumpig	270	215	200	165	3	Psychic	Zen Headbutt	Psychic	40	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 20% chance to flinch targets
+Gumshoos	286	245	200	119	3	Normal	Thrash	Normal	44	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times and lowers range to 1 until the end of the next round
+Guzzlord	556	207	111	91	2	Dark,Dragon	Breaking Swipe	Dragon	40	100	Row 3	Physical, Contact	000000000111000000	this attack lowers targets attack
+Gyarados	300	255	184	167	3	Water,Flying	Aqua Tail	Water	44	90	Row 3, Knocks Back 1 Tile	Physical, Contact	000000333111000000	
+Gyarados Mega	300	315	244	167	3	Water,Dark	Lake of Rage	Water	45	95	Reverse U	Physical, Contact	000000000111101000	if this attack deals less than 60 damage to the target, lower targets attack
+Hariyama	398	245	125	105	3	Fighting	Arm Thrust	Fighting	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Hatterene	224	307	238	81	3	Psychic,Fairy	Psycho Cut	Psychic	41	100	Column 2	Physical, Noncontact	000000010010000000	this attack has +1 crit stage
+Hawlucha	266	189	154	241	4	Fighting,Flying	Flying Press	Fighting	49	95	Moves 1, 1 Tile	Physical, Contact	000000010020000000	This attack counts as Flying AND Fighting type
+Hawlucha Mega	266	281	209	241	4	Fighting,Flying	Top Rope Press	Fighting	46	100	Moves 1, Triangle	Physical, Contact	000000010121000000	this attack is fighting, flying, and rock type at the same time
+Haxorus	262	299	165	199	3	Dragon	Outrage	Dragon	41	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times and lowers range to 1 until the end of the next round
+Heatmor	280	215	157	198	3	Fire	Inferno	Fire	55	50	Wheel	Special	000111101111000000	this attck applies the burned status condition to targets
+Heatran	292	265	217	159	3	Fire,Steel	Magma Storm	Fire	47	75	Surrounding	Special	000000000111101111	Targets lose 1/8hp at the end of this turn
+Heatran Mega	292	355	252	139	3	Fire,Steel	Magma Eruption	Fire	40	100	Surrounding	Special	000000000111101111	target cannot deal more than 1/2 of a pokemons hp in a single attack until the end of the turn
+Heliolisk	234	223	170	223	4	Electric,Normal	Parabolic Charge	Electric	42	100	Column 2	Special	000000010010000000	user restores hp equal to 1/2 the damage dealt
+Heracross	270	255	175	175	3	Bug,Fighting	Arm Thrust	Fighting	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Heracross Mega	270	375	215	155	3	Bug,Fighting	Horn Stab	Fighting	44	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers targets defense
+Hippowdon	326	230	195	99	2	Ground	Sand Tomb	Ground	12	85	Wheel	Physical, Noncontact	000111101111000000	this attack hits 4-5 times
+Hitmonchan	210	235	248	157	3	Fighting	Focus Punch	Fighting	83	100	1 Tile	Physical, Contact	000000000010000000	user cannot move next turn (can attack)
+Hitmonlee	220	245	207	179	3	Fighting	Double Kick	Fighting	28	100	1 Tile	Physical, Contact	000000000010000000	this attack hits twice
+Hitmontop	210	205	210	225	3	Fighting	Triple Kick	Fighting	10	90	1 Tile	Physical, Contact	000000000010000000	this attack hits three times, and each hit has double the power of the previous
+Honchkrow	310	255	138	147	3	Dark,Flying	Night Slash	Dark	41	100	Row 3	Physical, Contact	000000000111000000	this attack has +1 crit stage
+Hoopa Confined	270	305	195	145	3	Psychic,Ghost	Hyperspace Hole	Psychic	46	100	1 Tile, 1 Away	Special	000000010000000000	this attack skips accuracy checks
+Houndoom	260	245	150	195	4	Dark,Fire	Fire Fang	Fire	41	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to apply the burned status condition, and a 10% chance to flinch the target
+Houndoom Mega	260	305	210	235	4	Dark,Fire	Firery Jaws	Fire	46	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply the burned status condition. if the target is already burned, this attack flinches the target
+Houndstone	274	207	228	141	3	Ghost	Last Respects	Ghost	35	100	1 Tile	Physical, Noncontact	000000000010000000	this attack gains 10 base power for every ko'd ally
+Huntail	220	262	259	109	3	Water	Jet Stream	Water	41	100	Moves 1, 2, or 3, 1 Tile	Physical, Contact	040050050050000000	this pokemon moves as far forward as it can when it attacks and does not suffer normal distance damage penalties
+Hydrapple	322	260	175	93	3	Grass,Dragon	Fickle Beam	Dragon	38	100	Column 3	Special	000010010010000000	this attack has a 30% chance to deal double damage
+Hydreigon	294	255	185	201	3	Dark,Dragon	Dragon Pulse	Dragon	48	100	Column 3	Special	000010010010000000	
+Hypno	280	221	210	139	3	Psychic	Psybeam	Psychic	41	100	Column 3	Special	000010010010000000	this attack has a 30% chance to apply the confused status condition
+Illumise	240	151	165	175	3	Bug	Skitter Shock	Electric	44	100	1 Tile	Physical, Contact	000000000010000000	this pokemons attack type changes to bug if it would deal more damage
+Incineroar	300	240	185	125	3	Fire,Dark	Darkest Lariat	Dark	43	100	Adjacent	Physical, Contact	000000000010101010	this attack ignores targets stat stage changes that would make this move do less damage
+Indeedee Female	250	205	220	175	3	Psychic,Normal	Psychic Scream	Psychic	43	100	Reverse U	Special	000000000111101000	the next time any target of this move is attacked, if the attack hits, the attacker can force the target to move 1 tile in a direction of their choice
+Indeedee Male	230	260	165	195	3	Psychic,Normal	Psychic Scream	Psychic	43	100	Reverse U	Special	000000000111101000	the next time any target of this move is attacked, if the attack hits, the attacker can force the target to move 1 tile in a direction of their choice
+Infernape	262	213	154	221	3	Fire,Fighting	Burning Jealousy	Fire	38	95	X	Special	000000101010101000	this attack applies the burned status condition to any targets that have a stat stage increase to any stat
+Inteleon	250	255	135	245	4	Water	Snipe Shot	Water	40	100	Column 2	Special	000000010010000000	this attack has +1 crit stage and ignores abilities that would block/redirect hit
+Iron Boulder	290	245	193	253	4	Rock,Psychic	Mighty Cleave	Rock	44	100	1 Tile	Physical, Noncontact	000000000010000000	ignores targets defense bonuses
+Iron Bundle	222	253	179	277	4	Ice,Water	Freeze Dry	Ice	46	100	T	Special	000000111010000000	super effective against Water type. this attack has a 20% chance to apply the frostbitten status condition
+Iron Crown	290	249	213	201	3	Steel,Psychic	Tachyon Cutter	Steel	25	100	Reverse Triangle	Special	000000101010000000	this attack hits twice
+Iron Hands	418	285	181	105	3	Fighting,Electric	Force Palm	Fighting	39	100	1 Tile, Knocks Back 1	Physical, Contact	000000030010000000	this attack has a 30% chance to apply the paralyzed status condition
+Iron Jugulis	298	249	171	221	4	Dark,Flying	Dark Pulse	Dark	44	100	Column 3	Special	000010010010000000	this attack has a 20% chance to flinch targets
+Iron Leaves	290	265	201	213	4	Grass,Psychic	Psyblade	Psychic	44	100	1 Tile	Physical, Contact	000000000010000000	damage is 1.5x in Electric terrain
+Iron Moth	270	285	175	225	4	Fire,Poison	Ember	Fire	46	95	1 Tile, 1 Away	Special	000000010000000000	attack bounces to adjacent targets of your choice
+Iron Thorns	310	273	199	149	3	Rock,Electric	Steel Roller	Steel	40	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	removes effect of terrain for all target spaces and spaces pokemon occupied
+Iron Treads	290	229	195	217	3	Ground,Steel	Bulldoze	Ground	41	100	Adjacent	Physical, Noncontact	000000000010101010	this attack lowers targets speed and range
+Iron Valiant	258	265	165	237	3	Fairy,Fighting	Spirit Break	Fairy	38	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers targets attack 1 stage
+Jellicent	310	210	205	125	3	Water,Ghost	Ghastly Form	Ghost	44	100	Row 3, 1 Away	Special	000000111000000000	after attacking, this pokemon may jump behind one of the targets the attack succeeded on
+Jirachi	310	205	205	205	3	Steel,Psychic	Wishing Well	Steel	45	100	Surrounding	special	000000000111101111	pokemon hit by this attack cannot crit on their next attack. this attack has a 20% chance to raise defense
+Jolteon	240	225	160	265	4	Electric	Thunderclap	Electric	38	100	1 Tile, Jumps 2	Special	000000020010000000	this attack deals 1.5x damage if the target has not taken its turn this round
+Jumpluff	260	145	180	265	4	Grass,Flying	Bullet Seed	Grass	16	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits 2-5 times
+Jynx	240	245	170	195	3	Ice,Psychic	Ice Punch	Ice	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 20% chance to apply the frostbitten status condition
+Kabutops	230	255	200	165	3	Rock,Water	Razor Shell	Water	45	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to lower targets defense
+Kangaskhan	320	228	187	115	3	Normal	Crush Claw	Normal	38	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to lower targets defense
+Kangaskhan Mega	320	288	227	135	3	Normal	Power Up Smash	Normal	47	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to raise users attack
+Kartana	228	367	167	223	4	Grass,Steel	Leaf Blade	Grass	45	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Kecleon	230	185	195	85	3	Normal	Crackdown	Normal	44	100	Column 2	Physical, Contact	000000010010000000	this attack can only hit one target. if two targets are present, check to hit the closer target first. if the attack misses, the second target can be attacked
+Keldeo	292	263	185	221	3	Water,Fighting	Sacred Sword	Fighting	45	100	1 Tile	Physical, Contact	000000000010000000	ignores targets stat stages that would reduce damage
+Kilowattrel	250	215	130	255	4	Electric,Flying	Electro Ball	Electric	26	100	1 Tile, 1 Away	Special	000000010000000000	gain 1 power for every 5 speed above target
+Kingambit	310	275	210	105	2	Dark,Steel	Kotow Cleave	Dark	44	x	1 Tile	Physical, Contact	000000000010000000	this attack skips accuracy checks
+Kingdra	260	205	205	180	3	Water,Dragon	Twister	Dragon	13	90	Diamond	Special	000010101010000000	this attack hits 4-5 times
+Kingler	220	265	210	155	3	Water	Crab Hammer	Water	49	90	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Klawf	250	250	195	155	3	Rock	Rock Blast	Rock	16	100	1 Tile, 1 Away	Physical, Contact	000000010000000000	this attack hits 2-5 times
+Kleavor	250	275	170	175	3	Bug,Rock	Stone Axe	Rock	38	90	Row 3	Physical, Contact	000000000111000000	lays a set of spikes on target tiles. any pokemon that end on those tiles until the end of next turn take 1/8 hp treated as rocky type damage
+Klefki	254	200	241	155	3	Steel,Fairy	Magical Torque	Fairy	43	90	Surrounding	Physical, Contact	000000000111101111	this attack has a 30% chance to apply the confused status condition
+Klinklang	230	215	220	185	3	Steel	Gear Grind	Steel	35	85	1 Tile	Physical, Contact	000000000010000000	this attack hits twice
+Komala	240	255	220	135	3	Normal	Snore	Normal	42	100	Surrounding	Special	000000000111101111	deals 1.5x damage to drowsy targets
+Kommo-O	260	225	235	175	3	Dragon,Fighting	Clanging Scales	Dragon	50	100	Row 3	Special	000000000111000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Kricketune	264	175	257	154	3	Bug	Fury Cutter	Bug	10	90	Row 3	Physical, Contact	000000000111000000	this attack's base power doubles every turn this hits in sucession
+Krookodile	300	239	145	189	3	Ground,Dark	Crunch	Dark	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 40% chance to lower targets defense
+Landorus I	288	255	175	207	4	Ground,Flying	Sandsear Storm	Ground	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the burned status condition
+Landorus T	288	295	175	187	4	Ground,Flying	Sandsear Storm	Ground	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the burned status condition
+Lanturn	360	202	149	139	3	Water,Electric	Volt Switch	Electric	43	100	1 Tile 1 Away, Moves Back 1	Special	000000010000000020	switches with pokemon behind
+Lapras	370	176	179	125	3	Water,Ice	Ice Ball	Ice	45	100	1 Tile, Knocks Back 1	Physical, Noncontact	000000030010000000	Moves forward 1 after dealing damage
+Latias	270	225	225	225	4	Dragon,Psychic	Scale Shot	Dragon	16	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits 2-5 times, and raises users speed
+Latios	270	265	195	225	4	Dragon,Psychic	Draco Meteor	Dragon	57	90	Star	Special	000010111010000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Leafeon	240	225	199	195	4	Grass	Worry Seed	Grass	45	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	replace targets ability with insomnia until the end of turn
+Leavanny	260	195	206	189	3	Bug,Grass	Silk Trap	Bug	41	100	Adjacent	Physical, Noncontact	000000000010101010	this attack lowers targets range and speed
+Ledian	250	180	205	215	3	Bug,Flying	Struggle Bug	Bug	34	100	Column 2	Special	000000010010000000	this attack lowers targets attack
+Lickilicky	330	175	215	130	3	Normal	Thrash	Normal	44	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times and lowers range to 1 until the end of the next round
+Liepard	238	206	189	217	4	Dark	Snarl	Dark	39	100	Surrounding	Special	000000000111101111	this attack lowers targets attack
+Lilligant	250	225	190	185	3	Grass	Petal Dance	Grass	41	100	Adjacent	Special	000000000010101010	this attack its 2-3 times and lowers range to 1 until the end of the next round
+Lilligant Hisui	250	215	170	215	3	Grass,Fighting	Axe Kick	Fighting	58	90	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has a 30% chance to apply the confused status condition. this pokemon loses 1/4th its hp if this attack misses or fails
+Linoone	266	185	169	230	4	Normal	Extreme Speed	Normal	41	100	Moves 2, 1 Tile	Physical, Contact	000010020000000000	
+Lokix	252	244	165	189	3	Bug,Dark	Sucker Punch	Dark	38	100	1 Tile, Jumps 2	Physical, Contact	000000020010000000	this attack deals 1.5x damage if the target has not taken its turn this round
+Lopunny	240	210	185	215	4	Normal,Fighting	Low Sweep	Fighting	41	100	Row 3	Physical, Contact	000000000111000000	this attack lowers targets speed
+Lopunny Mega	240	330	195	275	4	Normal,Fighting	Kickbox	Fighting	51	80	Moves 1, 1 Tile	Physical, Contact	000000010020000000	if this attack misses, it deals 1/4th of the damage it would have to the target
+Lucario	250	250	165	185	3	Fighting,Steel	Aura Sphere	Fighting	45	x	1 Tile, Knocks Back 1	Special	000000030010000000	this attack skips accuracy check
+Lucario Mega	250	310	183	229	3	Fighting,Steel	Aura Burst	Fighting	46	100	Triangle	Special	000000000010101000	targets cannot benefit from positive auras until the end of the next turn
+Lucario Mega Z	250	348	165	307	3	Fighting,Steel	Aura Blast	Steel	46	x	1 Tile, 1 Away	Special	000000010000000000	this attack cannot be 4x resisted and skips accuracy checks
+Ludicolo	270	240	195	145	3	Water,Grass	Waterfall	Water	41	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has a 20% chance to flinch targets
+Lumineon	248	168	202	232	3	Water	Bubble Beam	Water	43	100	Column 2, 1 Away	Special	000010010000000000	this attack lowers targets speed and range
+Lunatone	290	210	155	145	3	Rock,Psychic	Stone Spinner	Rock	44	100	Diamond, Jumps 2	Physical, Contact	000010121010000000	clears terrain on all targeted and occupied spaces during attack
+Lurantis	250	290	205	105	3	Grass	Leaf Blade	Grass	45	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Luvdisc	196	85	125	199	3	Water	Heart Scale	Normal	0	0	N/A	N/A		this pokemon uses the attack of a pokemon of its choice within 2
+Luxray	270	245	173	162	3	Electric,Dark	Thunder	Electric	60	80	1 Tile, 1 or 2 Away	Special	000040040000000000	this attack has a 30% chance to apply the paralyzed status condition
+Lycanroc Dusk	260	239	135	225	4	Rock	Accelrock	Rock	41	100	Row 3	Physical, Noncontact	000000000111000000	this attack raises the range of allies within 2
+Lycanroc Midday	260	235	135	229	4	Rock	Stone Edge	Rock	45	90	Star	Physical, Noncontact	000010111010000000	this attack has +1 crit stage
+Lycanroc Midnight	280	246	155	169	4	Rock	Rock Slide	Rock	41	90	Column 3	Physical, Noncontact	000010010010000000	this attack has a 30% chance to flinch targets
+Mabostiff	270	245	165	175	3	Dark	Jaw Lock	Dark	45	100	1 Tile	Physical, Contact	000000000010000000	lower user and targets range
+Machamp	290	265	180	115	3	Fighting	Cross Chop	Fighting	45	80	X	Physical, Contact	000000101010101000	this attack has +1 crit stage
+Magcargo	270	260	225	95	2	Fire,Rock	Lava Plume	Fire	40	100	Surrounding	Special	000000000111101111	this attack has a 30% chance to apply the burned status condition
+Magearna	270	265	235	135	3	Steel,Fairy	Fluer Cannon	Fairy	50	90	Column 2	Special	000000010010000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Magearna Mega	270	345	235	195	3	Steel,fairy	Fleur Shot	Fairy	46	100	Column 2	Special	000000010010000000	this attack cannot trigger on hit effects
+Magmortar	260	255	167	171	3	Fire	Lava Plume	Fire	40	100	Surrounding	Special	000000000111101111	this attack has a 30% chance to apply the burned status condition
+Magnezone	250	265	210	125	3	Steel,Electric	Magnet Bomb	Steel	44	100	X, 1 Away	Physical, Noncontact	000101010101000000	this attack skips accuracy checks
+Malamar	282	204	213	151	3	Dark,Psychic	Lash Out	Dark	41	100	Adjacent	Physical, Contact	000000000010101010	this attack deals double damage if one of the targets stats has a stat stage change
+Malamar Mega	282	224	258	181	3	Dark,Psychic	Puncture	Dark	47	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers the targets defense and steals any positive attack stat stage changes
+Mamoswine	330	265	145	165	3	Ice,Ground	Ice Ball	Ice	45	100	1 Tile, Knocks Back 1	Physical, Noncontact	000000030010000000	Moves forward 1 after dealing damage
+Manaphy	310	205	205	205	3	Water	Whirlpool	Water	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Mandibuzz	330	150	205	165	4	Dark,Flying	Quash	Dark	46	100	1 Tile	Special	000000000010000000	targeted pokemon cannot take their turn on their owners next turn unless it is the only valid pokemon to take its turn
+Manectric	250	235	150	215	4	Electric	Thunder Fang	Electric	41	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to apply the paralyzed status condition. this attack has a 10% chance to flinch the target
+Manectric Mega	250	295	190	275	4	Electric	Electro Beam	Electric	45	90	Column 3	Special	000010010010000000	pokemon who would usually resist this attack take neutral damage from it. pokemon that would normally be immune to this attack resist it instead
+Mantine	280	200	225	145	3	Water,Flying	Bounce	Flying	50	85	1 Tile, 1 Away	Physical, Contact	000000010000000000	jumps into the air and becomes untargetable, then crashes down at the start of next turn. this attack has a 50% chance to apply the paralyzed status condition
+Maractus	260	261	184	145	3	Grass	Snap Trap	Grass	12	100	1 Tile	Physical, Noncontact	000000000010000000	this attack hits 4-5 times and lowers targets range
+Marowak	250	225	250	125	3	Ground	Bonemerang	Ground	26	90	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack hits twice. this attack has +1 crit stage
+Marowak Alola	250	225	250	125	3	Fire,Ghost	Shadow Bone	Ghost	46	100	1 Tile	Physical, Noncontact	000000000010000000	this attack has a 20% chance to lower targets defense
+Marshadow	290	255	175	255	3	Fighting,Ghost	Spectral Thief	Ghost	41	100	1 Tile	Physical, Contact	000000000010000000	steals targets positive stat changes before attacking
+Masquerain	250	245	190	165	3	Bug,Water	Fell Stinger	Bug	37	100	1 Tile	Physical, Contact	000000000010000000	this attack raises users attack 3 stages when this pokemon gets a KO
+Maushold	258	175	190	227	3	Normal	Population Bomb	Normal	12	90	1 Tile	Physical, Contact	000000000010000000	this attack hits 1-10 times
+Mawile	210	320	185	135	3	Steel,Fairy	Magical Torque	Fairy	43	90	Surrounding	Physical, Contact	000000000111101111	this attack has a 30% chance to apply the confused status condition
+Mawile Mega	210	360	265	135	3	Steel,Fairy	Snapping Jaws	Fairy	19	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2 times and lowers targets range
+Medicham	230	145	175	200	3	Fighting,Psychic	Force Palm	Fighting	39	100	1 Tile, Knocks Back 1	Physical, Contact	000000030010000000	this attack has a 30% chance to apply the paralyzed status condition
+Medicham Mega	230	225	195	240	3	Fighting,Psychic	High Jump Dropkick	Fighting	50	80	Moves 1, 1 Tile	Physical, Contact	000000010020000000	if this attack misses, target has the confused status condition applied
+Meganium	270	210	205	165	3	Grass,Fairy	Giga Drain	Grass	41	100	T	Special	000000111010000000	user restores hp equal to 1/2 the damage dealt
+Meganium Mega	270	330	235	165	3	Grass,Fairy	Solar Shot	Grass	44	100	2x3	Special	000000111111000000	this attack sets sun for 2 turns on all affected tiles
+Melmetal	380	291	213	73	2	Steel	Double Iron Bash	Steel	24	100	1 Tile	Physical, Contact	000000000010000000	this attack hits twice. this attack has a 30% chance to flinch targets on each hit
+Meloetta Aria	310	261	210	185	3	Normal,Psychic	Relic Song	Normal	46	100	Surrounding	Special	000000000111101111	this attack has a 20% chance to apply the drowsy status condition
+Meloetta Pirouette	310	261	172	261	3	Normal,Fighting	Focus Blast	Fighting	54	70	1 Tile, 1 Away	Special	000000010000000000	
+Meowscarada	262	225	145	251	4	Grass,Dark	Flower Trick	Grass	32	x	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack skips accuracy checks and always crits
+Meowstic Mega	310	325	225	245	4	Psychic	Psychic Ball	Psychic	39	95	1 Tile, 1 or 2 Away	Special	000040040000000000	targetted pokemon gain a weakness to a type of your choice until the end of the round (stacks like normal weakness/resistances)
+Meowstic-F	258	194	185	213	3	Psychic	Shadow Ball	Ghost	43	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 20% chance to lower targets defense
+Meowstic-M	258	194	185	213	3	Psychic	Energy Ball	Grass	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 10% chance to lower targets defense
+Mesprit	270	215	215	165	3	Psychic,Fairy	Mystical Power	Psychic	32	90	T	Special	000000111010000000	this attack raises users attack
+Metagross	270	275	225	145	3	Steel,Psychic	Meteor Mash	Steel	48	100	1 Tile, Knocks Back 1	Physical, Contact	000000030010000000	this attack has a 20% chance to raise users attack
+Metagross Mega	270	295	265	225	3	Steel,Psychic	Meteor Punch	Steel	38	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to flinch targets
+Mew	310	205	205	205	4	Psychic	Psychic	Psychic	44	100	Diamond	Special	000010101010000000	this attack has a 10% chance to lower targets defense
+Mienshao	240	255	140	215	4	Fighting	High Jump Kick	Fighting	65	90	Moves 1, 1 Tile	Physical, Contact	000000010020000000	User takes 1/4 if misses
+Mightyena	250	215	160	175	3	Dark	Embargo	Dark	44	100	1 Tile	Physical, Contact	000000000010000000	targets cannot use consumable items and do not benefit from passive item bonuses from their own held item
+Milotic	300	205	209	198	3	Water	Scald	Water	41	100	Column 2	Special	000000010010000000	this attack has a 30% chance to apply the burned status condition
+Miltank	300	165	180	205	3	Normal	Rollout	Rock	16	90	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attacks power doubles each turn it hits in succession
+Mimikyu	220	225	208	197	3	Ghost,Fairy	Eldritch Horror	Fairy	51	80	1 Tile	Physical, Contact	000000000010000000	target can only move directly away from this pokemon
+Minior Core	230	205	125	245	4	Rock,Flying	Power Gem	Rock	45	100	X, 1 Away	Special	000101010101000000	
+Minior Meteor	230	125	255	125	3	Rock,Flying	Power Gem	Rock	45	100	X, 1 Away	Special	000101010101000000	
+Minun	230	175	120	195	3	Electric	Spark	Electric	42	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the paralyzed status condition
+Mismagius	230	215	190	215	3	Ghost,Fairy	Shadow Ball	Ghost	43	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 20% chance to lower targets defense
+Moltres	290	255	180	185	3	Fire,Flying	Heat Wave	Fire	43	90	U	Special	000000101111000000	this attack has a 10% chance to apply the burned status condition
+Moltres Galar	290	205	220	185	3	Dark,Flying	Fiery Wrath	Dark	45	100	U	Special	000000101111000000	this attack has a 20% chance to flinch targets
+Morpeko Full Belly	226	225	200	199	3	Electric,Dark	Aura Wheel	Electric	50	100	1 Tile	Physical, Noncontact	000000000010000000	this attack raises users speed
+Morpeko Hangry	226	225	200	199	3	Electric,Dark	Aura Wheel	Dark	50	100	1 Tile	Physical, Noncontact	000000000010000000	this attack raises users speed
+Mothim	250	238	185	177	4	Bug,Flying	Infestation	Bug	12	100	1 Tile	Special	000000000010000000	this attack hits 4-5 times and lowers targets range
+Mr. Mime	220	225	220	185	3	Psychic,Fairy	Dazzling Gleam	Fairy	40	100	Reverse Triangle	Special	000000101010000000	
+Mr. Rime	225	200	200	225	3	Ice,Psychic	Sculpt	Ice	40	100	1 Tile	Physical, Contact	000000000010000000	upon hitting, create an ice sculpture on an unoccupied tile adjacent to target. the sculpture is treated as an allied pokemon with 1 hp, 1 defense, and cannot avoid attacks
+Mudsdale	310	255	210	75	3	Ground	Body Press	Fighting	41	100	1 Tile	Physical, Contact	000000000010000000	calculate damage with defense instead of attack
+Muk	320	235	190	105	3	Poison	Gunk Shot	Poison	55	85	Column 2, 1 Away	Physical, Noncontact	000010010000000000	this attack has a 30% chance to apply the poisoned status condition
+Muk Alola	320	235	190	105	3	Poison,Dark	Gastro Acid	Poison	48	95	Triangle	Special	000000000010101000	any pokemon who are damaged by this move are treated as not having an ability until the end of the round
+Munkidori	286	265	161	217	3	Poison,Psychic	Psyshock	Psychic	43	100	1 Tile, 1 Away	Special	000000010000000000	
+Musharna	342	239	185	84	3	Psychic	Dream Eater	Psychic	48	100	1 Tile	Special	000000000010000000	user restores hp equal to 1/2 the damage dealt, but can only target drowsy pokemon
+Naganadel	256	259	151	247	4	Poison,Dragon	Poison Jab	Poison	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the poisoned status condition
+Nidoking	272	229	174	175	3	Poison,Ground	Sludge Wave	Poison	45	95	Moves 1, Reverse U	Special	000000111121000000	this attack has a 10% chance to apply the poisoned status condition
+Nidoqueen	290	209	194	157	3	Poison,Ground	Sludge Bomb	Poison	44	100	X, 1 Away	Special	000101010101000000	this attack has a 30% chance to apply the poisoned status condition
+Nihilego	328	259	183	211	3	Rock,Poison	Power Gem	Rock	45	100	X, 1 Away	Special	000101010101000000	
+Ninetales	256	167	200	227	4	Fire	Burning Jealousy	Fire	38	95	X	Special	000000101010101000	this attack applies the burned status condition to any targets that have a stat stage increase to any stat
+Ninetales Alola	256	187	184	223	4	Ice,Fairy	Blizzard	Ice	51	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the frostbitten status condition
+Ninjask	232	185	108	325	4	Bug,Flying	Acrobatics	Flying	38	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage if users held item has been used
+Noctowl	310	227	161	152	4	Psychic,Flying	Uproar	Normal	50	100	Surrounding	Special	000000000111101111	user must attack on the following turn if there are ANY valid targets
+Noivern	280	199	165	251	4	Flying,Dragon	Supersonic	Flying	46	95	1 Tile, 1 Away	Special	000000010000000000	attack bounces to adjacent targets of your choice
+Obstagoon	296	185	187	195	3	Dark,Normal	Punishment	Dark	32	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.2x damage for each stat stage bonus on target
+Octillery	260	285	210	95	3	Water	Octazooka	Water	34	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 50% chance to lower targets accuracy
+Ogerpon	270	245	145	225	3	Grass,mask	Ivy Cudgel	(mask)	48	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Oinkologne	340	200	175	135	3	Normal	Belch	Poison	43	100	Column 2	Special	000000010010000000	deals 1.5x damage if user has eaten a berry this game
+Okidogi	286	261	206	165	3	Poison,Fighting	Gunk Shot	Poison	55	85	Column 2, 1 Away	Physical, Noncontact	000010010000000000	this attack has a 30% chance to apply the poisoned status condition
+Omastar	250	255	220	125	3	Rock,Water	Ancient Power	Rock	38	100	Row 3, 1 Away	Physical, Noncontact	000000111000000000	this attack has a 30% chance to raise all stats
+Oranguru	300	185	215	125	3	Normal,Psychic	Instruct	Psychic	0	0	1 Tile	N/A	000000000010000000	command friendly pokemon to make an attack instead of attacking
+Orbeetle	245	165	255	185	3	Bug,Psychic	Expanding Force	Psychic	38	100	3x3	Special	000111111111000000	this attack deals double damage in psychic terrain
+Oricorio Baile	260	211	170	209	3	Fire,Flying	Revelation Dance	Fire	46	100	Adjacent	Special	000000000010101010	
+Oricorio Pa'u	260	211	170	209	3	Psychic,Flying	Revelation Dance	Psychic	46	100	Adjacent	Special	000000000010101010	
+Oricorio Pom-Pom	260	211	170	209	3	Electric,Flying	Revelation Dance	Electric	46	100	Adjacent	Special	000000000010101010	
+Oricorio Sensu	260	211	170	209	3	Ghost,Flying	Revelation Dance	Ghost	46	100	Adjacent	Special	000000000010101010	
+Orthworm	280	225	210	135	3	Steel	Iron Tail	Steel	45	85	Row 3	Physical, Contact	000000000111000000	this attack has a 30% chance to lower targets defense
+Overqwil	280	235	165	175	3	Dark,Poison	Barb Barrage	Poison	32	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply the poisoned status condition. this attack deals double damage if the target is suffering from a status condition
+Pachirisu	230	160	215	245	3	Electric	Nuzzle	Electric	25	100	1 Tile	Physical, Contact	000000000010000000	applies the paralyzed status condition
+Palafin Hero	310	325	189	205	3	Water	Wave Crash	Water	58	100	Moves 1, Triangle	Physical, Contact	000000010121000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Palafin Zero	310	145	159	205	3	Water	Flip Turn	Water	43	100	1 Tile	Physical, Contact	000000000010000000	moves back 1 tile after hitting
+Palossand	280	235	260	75	2	Ghost,Ground	Scorching Sands	Ground	43	100	T	Special	000000111010000000	this attack has a 30% chance to apply the burned status condition. if the user is suffering from the frostbite status conditon, remove it
+Pangoro	300	263	166	121	3	Fighting,Dark	Sky Uppercut	Fighting	44	90	1 Tile	Physical, Contact	000000000010000000	this attack can hit invulnerable pokemon
+Parasect	300	260	195	95	3	Bug,Grass	Giga Drain	Grass	41	100	T	Special	000000111010000000	user restores hp equal to 1/2 the damage dealt
+Passimian	310	245	155	165	3	Fighting	Drain Punch	Fighting	41	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Pawmot	250	235	150	215	4	Electric,Fighting	Double Shock	Electric	49	100	1 Tile	Physical, Contact	000000000010000000	pokemon loses Electric typing until the end of the turn
+Pecharunt	286	181	253	181	3	Poison,Ghost	Malignant Chain	Poison	45	100	Diamond	Special	000010101010000000	this attack has a 50% chance to apply the badly poisoned status condition
+Pelipper	260	195	175	135	3	Water,Flying	Hydro Pump	Water	51	80	Column 3	Special	000010010010000000	
+Perserker	250	265	230	105	3	Steel	Metal Claw	Steel	45	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to raise users attack
+Persian	240	210	165	235	4	Normal	Slash	Normal	41	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Persian Alola	240	155	190	235	4	Dark	Foul Play	Dark	47	100	1 Tile	Physical, Contact	000000000010000000	uses targets attack stat instead of users
+Pheromosa	252	279	79	307	4	Bug,Fighting	Triple Kick	Fighting	10	90	1 Tile	Physical, Contact	000000000010000000	this attack hits three times, and each hit has double the power of the previous
+Phione	280	190	190	190	3	Water	Whirlpool	Water	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Pidgeot	276	210	150	214	4	Normal,Flying	Fly	Flying	51	90	1 Tile, 1 Away	Physical, Contact	000000010000000000	user takes off, hits target at the begining of next turn (happens before other start of turn effects)
+Pidgeot Mega	276	320	165	254	4	Normal,Flying	Gusting Bellows	Flying	46	95	Reverse U	Special	000000000111101000	this attack applies the confused status condition
+Pincurchin	236	207	230	35	2	Electric	Rising Voltage	Electric	35	100	3x3	Special	000111111111000000	power is multiplied by 2x instead of 1.3x in Electric terrrain
+Pinsir	240	260	175	175	3	Bug	Hercules Bug	Bug	52	100	1 Tile	Physical, Contact	000000000010000000	this attack raises users attack and defense, and lowers users speed and range
+Pinsir Mega	240	320	215	215	3	Bug,Flying	Mandible Grab	Flying	45	100	1 Tile	Physical, Contact	000000000010000000	this attack lowers targets defense
+Plusle	230	175	120	195	3	Electric	Spark	Electric	42	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the paralyzed status condition
+Politoed	290	185	180	145	3	Water	Hydro Pump	Water	51	80	Column 3	Special	000010010010000000	
+Poliwrath	290	210	205	145	3	Water,Fighting	Jet Stream	Water	41	100	Moves 1, 2, or 3, 1 Tile	Physical, Contact	040050050050000000	this pokemon moves as far forward as it can when it attacks and does not suffer normal distance damage penalties
+Polteageist	230	273	202	145	3	Ghost	Tea Time	Ghost	44	100	Surrounding	Special	000000000111101111	if targets item is a consumable, it immediately consumes it and gains its effect
+Porygon-Z	280	275	150	185	3	Normal	Tri Attack	Normal	41	100	Row 3, 1 Away	Special	000000111000000000	this attack has a 20% chance to inflict one of the following status conditions (burned, paralyzed, or frostbitten)
+Primarina	270	260	195	125	3	Water,Fairy	Sparkling Aria	Water	44	100	Column 2	Special	000000010010000000	this attack does 0 damage to allied pokemon and automatically succeeds against them. if a friendly pokemon targetted by this attack has the burned status condition, remove it
+Primeape	255	240	160	195	3	Fighting	Circle Throw	Fighting	48	100	1 Tile	Physical, Contact	000000000010000000	swap positions with target
+Probopass	240	195	300	115	2	Rock,Electric	Magnet Bomb	Steel	44	100	X, 1 Away	Physical, Noncontact	000101010101000000	this attack skips accuracy checks
+Purugly	252	169	200	229	4	Normal	Fury Swipes	Normal	16	100	1 Tile	Physical, Contact	000000000010000000	this attack hits 2-5 times
+Pyroar	282	223	143	217	3	Fire,Normal	Fire pledge	Fire	41	100	Column 2	Special	000000010010000000	Deals 1.5x damage if target was attacked by grass or water pledge this turn
+Pyroar Mega	282	263	183	257	3	Fire,Normal	King of the Jungle	Fire	46	100	Surrounding	Physical, Noncontact	000000000111101111	targetted pokemon's attacks cannot be super effective on any targets until the end of the round
+Pyukumuku	270	125	265	15	2	Water	Counter	Fighting	0	100	1 Tile	Physical, Contact	000000000010000000	can only be used if this pokemon has taken damage, deals damage equal to 1.2x all damage taken this turn
+Quagsire	340	215	220	75	3	Water,Ground	Mud Bomb	Ground	42	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack has a 30% chance to lower targets accuracy
+Quaquaval	280	245	160	175	3	Water,Fighting	Aqua Step	Water	40	100	1 Tile	Physical, Contact	000000000010000000	this attack raises users speed
+Qwilfish	240	220	215	175	3	Poison,Water	Poison Jab	Poison	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the poisoned status condition
+Rabsca	260	255	230	105	3	Bug,Psychic	Trample	Psychic	42	100	1 Tile, Move 2, knocks back 2	Physical, Contact		movement from this attack occurs after knockback
+Raging Bolt	360	279	185	155	3	Electric,Dragon	Thunderclap	Electric	38	100	1 Tile, Jumps 2	Special	000000020010000000	this attack deals 1.5x damage if the target has not taken its turn this round
+Raichu	230	251	164	205	3	Electric	Volt Tackle	Electric	58	100	Moves 1, Row 3	Physical, Contact	000000111020000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn. this attack has a 10% chance to apply the paralyzed status condition
+Raichu Alola	240	195	170	245	4	Electric,Psychic	Electro Ball	Electric	26	100	1 Tile, 1 Away	Special	000000010000000000	gain 1 power for every 5 speed above target
+Raichu Mega X	240	285	225	245	4	Electric	Electro Bash	Electric	45	100	Triangle	Physical, Contact	000000000010101000	this attack deals 1.01x damager for each accuracy over 100 it has per target
+Raichu Mega Y	240	335	170	285	4	electric	Thundershock	Electric	45	100	Row 3, 1 Away	Special	000000111000000000	for the rest of the round when this pokemon is attacked, take .99x damage for each accuracy below 100 attackers would have had while targetting this pokemon
+Raikou	290	235	180	235	4	Electric	Thunder Cage	Electric	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Rampardos	304	335	115	121	3	Rock	Head Smash	Rock	59	80	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Rapidash	240	205	190	215	4	Fire,Fairy	Flame Charge	Fire	50	95	Moves 1, 1 Tile	Physical, Contact	000000010020000000	user loses 1/4 of its total hp if attack misses
+Rapidash Galar	240	205	190	215	4	Psychic,Fairy	Trample	Psychic	42	100	1 Tile, Move 2, knocks back 2	Physical, Contact		movement from this attack occurs after knockback
+Raticate	250	197	179	224	3	Normal	Chip Away	Normal	47	100	1 Tile	Physical, Contact	000000000010000000	ignores targets positive stat changes
+Raticate Alola	290	207	185	168	3	Dark,Normal	Punishment	Dark	32	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.2x damage for each stat stage bonus on target
+Regice	270	205	305	105	2	Ice	Ice Beam	Ice	45	100	Column 3	Special	000010010010000000	this attack has a 20% chance to apply the frostbitten status condition
+Regidrago	510	205	105	165	3	Dragon	Dragon Energy	Dragon	60	100	X, 1 Away	Special	000101010101000000	scales down with missing hp by %, minimum base power of 35
+Regileki	270	205	105	405	4	Electric	Thunder Cage	Electric	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Regirock	270	205	305	105	2	Rock	Accelrock	Rock	41	100	Row 3	Physical, Noncontact	000000000111000000	this attack raises the range of allies within 2
+Registeel	270	170	305	105	2	Steel	Flash Cannon	Steel	41	100	Star	Special	000010111010000000	this attack has a 10% chance to lower targets defense
+Relicanth	310	215	210	115	3	Water,Rock	Water Gun	Water	42	100	Column 2	Special	000000010010000000	attacks range reaches 1 further for each pokemon hit
+Reuniclus	330	265	175	80	3	Psychic	Psychic Noise	Psychic	38	100	Reverse Triangle 1 Away	Special	000101010000000000	prevents target from healing until end of next turn
+Revavroom	270	243	162	185	3	Steel,Poison	Spin Out	Steel	50	100	Reverse T	Physical, Contact	000000010111000000	this attack lowers the users speed
+Rhyperior	340	285	189	85	2	Ground,Rock	Rock Wrecker	Rock	70	90	1 Tile, 1 or 2 Away	Physical, Noncontact	000040040000000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Ribombee	230	212	155	253	4	Bug,Fairy	Moonblast	Fairy	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 30% chance to lower attack
+Rillaboom	310	225	165	175	3	Grass	Grassy Glide	Grass	31	100	1 Tile	Physical, Contact	000000000010000000	this attack deals 1.5x damage and causes user to move 1 tile before hitting when used in grassy terrain
+Roaring Moon	320	283	177	243	3	Dragon,Dark	Jaw Lock	Dark	45	100	1 Tile	Physical, Contact	000000000010000000	lower user and targets range
+Roserade	230	260	175	185	3	Grass,Poison	Petal Dance	Grass	41	100	Adjacent	Special	000000000010101010	this attack its 2-3 times and lowers range to 1 until the end of the next round
+Rotom	220	215	198	217	4	Electric,Ghost	Discharge	Electric	41	100	Surrounding	Special	000000000111101111	this attack has a 30% chance to apply the paralyzed status condition
+Rotom Fan	210	235	228	177	4	Electric,Flying	Air Slash	Flying	38	95	1 Tile	Special	000000000010000000	this attack has a 20% chance to flinch targets
+Rotom Frost	210	235	228	177	4	Electric,Ice	Ice Beam	Ice	45	100	Column 3	Special	000010010010000000	this attack has a 20% chance to apply the frostbitten status condition
+Rotom Heat	210	235	228	177	4	Electric,Fire	Flamethrower	Fire	45	100	Column 3	Special	000010010010000000	this attack has a 10% chance to apply the burned status condition
+Rotom Mow	210	235	228	177	4	Electric,Grass	Leaf Storm	Grass	52	90	Surrounding	Special	000000000111101111	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Rotom Wash	210	235	228	177	4	Electric,Water	Surf	Water	48	100	Moves 1, Reverse U	Special	000000111121000000	
+Runerigus	251	250	265	84	3	Ground,Ghost	Shadow Claw	Ghost	46	100	1 Tile	Physical, Contact	000000000010000000	this attack has +1 crit stage
+Sableye	270	175	300	105	3	Dark,Ghost	Knock Off	Dark	38	100	1 Tile	Physical, Contact	000000000010000000	this attack removes the targets item if possible and deals 1.5x damage if an item is removed this way
+Sableye Mega	270	195	410	45	3	Dark,Ghost	Gem Topple	Dark	48	100	1 Tile	Physical, Noncontact	000000000010000000	this attack lowers the targets range
+Salamence	300	275	165	205	3	Dragon,Flying	Outrage	Dragon	41	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times and lowers range to 1 until the end of the next round
+Salamence Mega	300	295	225	245	3	Dragon,Flying	Dragon Spin	Dragon	46	100	Surrounding	Physical, Contact	000000000111101111	targetted pokemon can only move in a straight line until the end of the round
+Salazzle	246	227	138	239	4	Poison,Fire	Poison Surge	Poison	44	100	Star, Left and Right	Special	000010111010101000	this attack has a 30% chance to apply the badly poisoned status condition
+Samurott	300	225	180	145	3	Water	Water Pledge	Water	41	100	Column 2	Special	000000010010000000	Deals 1.5x damage if target was attacked by grass or water pledge this turn
+Samurott Hisui	290	221	164	175	3	Water,Dark	Ceaseless Edge	Dark	41	90	Row 3	Physical, Contact	000000000111000000	Apply spikes to all target tiles which deal 1/16 hp to any pokemon that end turn on them next turn, multiplied by type effectiveness
+Sandaconda	254	239	210	147	3	Ground	Scorching Sands	Ground	43	100	T	Special	000000111010000000	this attack has a 30% chance to apply the burned status condition. if the user is suffering from the frostbite status conditon, remove it
+Sandslash	260	265	180	145	3	Ground	Stomping Tantrum	Ground	38	100	Adjacent	Physical, Noncontact	000000000010101010	this attack deals double damage if users previous attack failed against any target
+Sandslash Alola	260	215	230	145	3	Ice,Steel	Metal Claw	Steel	45	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to raise users attack
+Sandy Shocks	280	247	187	207	3	Electric,Ground	Charge Beam	Electric	39	100	Column 3	Special	000010010010000000	this attack raises users attack
+Sawk	260	255	160	175	3	Fighting	Reversal	Fighting	30	100	1 Tile	Physical, Contact	000000000010000000	Power increases proportional to missing hp (max at 2x at 50% hp, min at 1x at 100%)
+Sawsbuck	270	225	160	195	3	Normal,Grass	Horn Leech	Grass	40	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Sceptile	250	215	155	245	4	Grass,Dragon	Leaf Storm	Grass	52	90	Surrounding	Special	000000000111101111	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Sceptile Mega	250	295	165	295	4	Grass,Dragon	Jungle Storm	Grass	47	100	Surrounding	Special	000000000111101111	this attack skips accuracy checks in rain and sand weather, and applies the confused status condition in sun and snow weather
+Scizor	250	280	185	135	3	Bug,Steel	X Scissor	Bug	47	100	X	Physical, Contact	000000101010101000	
+Scizor Mega	250	320	245	155	3	Bug,Steel	Snapping Strike	Bug	46	100	Row 3	Physical, Contact	000000000111000000	targets lose 1/16 of their hp per tile moved until the end of the round
+Scolipede	230	185	173	262	4	Bug,Poison	Steamroller	Bug	44	100	Row 3, Jumps 2	Physical, Contact	000000020111000000	Ignores resistances
+Scolipede Mega	230	265	263	160	4	Bug,Poison	Stampede	Bug	44	100	2x3, Jump 3	Physical, contact	000020111111000000	this attack ignores resistances and flinches targets
+Scovillain	240	231	224	155	3	Grass,Fire	Spicy Extract	Grass	38	100	1 Tile	Special	000000000010000000	this attack lowers targets defense 2 stages and raises their attack
+Scovillain Mega	240	291	264	155	3	Grass,Fire	Twin Blast	Fire	32	85	Row 3 1 Away, Open 1 Tile 1 Away	Special	000000101000000000	this attack hits twice
+Scrafty	240	235	254	121	3	Dark,Fighting	High Jump Kick	Fighting	65	90	Moves 1, 1 Tile	Physical, Contact	000000010020000000	User takes 1/4 if misses
+Scrafty Mega	240	315	294	141	3	Dark,Fighting	Masked Strike	Fighting	45	95	Moves 1, Triangle	Physical, Contact	000000010121000000	this attack deals 1.2x damage when attacking from the side, and 1.4x when attacking from behind
+Scream Tail	340	135	219	227	3	Fairy,Psychic	Alluring Voice	Fairy	40	100	Diamond	Special	000010101010000000	this attack applies the confused status condition if the taget had a stat raise occur this round
+Seaking	270	234	175	171	3	Water	Megahorn	Bug	54	85	Moves 1, 1 Tile	Physical, Contact	000000010020000000	
+Seismitoad	320	222	155	153	3	Water,Ground	Muddy Water	Water	41	85	Moves 1, Reverse U	Special	000000111121000000	this attack has a 30% chance to lower targets accuracy
+Serperior	260	164	195	231	4	Grass,Dragon	Leaf Tornado	Grass	40	100	Star	Special	000010111010000000	this attack has a 50% chance to lower targets accuracy
+Seviper	276	205	234	135	3	Poison	Poison Fang	Poison	35	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply the badly poisoned status condition
+Sharpedo	250	245	140	215	4	Water,Dark	Snatch	Dark	44	100	1 Tile	Physical, Contact	000000000010000000	when attacking, this attack has the move text of the targets attack
+Sharpedo Mega	250	285	195	235	4	Water,Dark	Jaws of Death	Dark	47	100	Reverse U	Physical, Contact	000000000111101000	this attack lowers targets range and defense
+Shaymin Land	310	205	205	205	3	Grass	Seed Flare	Grass	51	85	Column 3	Special	000010010010000000	this attack has a 50% chance to lower targets defense
+Shaymin Sky	310	245	155	259	4	Grass,Flying	Seed Flare	Grass	51	85	Column 3	Special	000010010010000000	this attack has a 50% chance to lower targets defense
+Shiftry	290	230	140	190	3	Grass,Dark	Branch Poke	Grass	24	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times
+Shiinotic	260	270	215	105	3	Grass,Fairy	Dazzling Gleam	Fairy	40	100	Reverse Triangle	Special	000000101010000000	
+Shuckle	200	25	465	15	2	Bug,Rock	Struggle Bug	Bug	34	100	Column 2	Special	000000010010000000	this attack lowers targets attack
+Sigilyph	254	211	186	199	4	Psychic,Flying	Psywave	Psychic	80	90	Column 2	Special	000000010010000000	Damage roll is 1-100 instead of 81-100
+Silvally	300	195	195	195	3	Normal	Multiattack	Normal	56	100	1 Tile	Physical, Contact	000000000010000000	
+Simipour	260	211	172	207	3	Water	Brine	Water	35	100	Column 2	Special	000000010010000000	this attack deals double damage if the target has less than 1/2 its total hp
+Simisage	260	211	172	207	3	Grass	Ingrain	Grass	44	100	Adjacent	Special	000000000010101010	user restores hp equal to 1/3 the damage dealt, this attack lowers targets range
+Simisear	260	211	172	207	3	Fire	Incinerate	Fire	38	100	Column 3	Special	000010010010000000	Destroys targets item(if consumable)
+Sinistcha	252	271	209	145	3	Grass,Ghost	Matcha Gotcha	Grass	39	90	Row 3, 1 Away	Special	000000111000000000	this attack has a 10% chance to apply the burned status condition. user restores hp equal to 1/2 of damage dealt
+Sirfetch'd	234	285	196	135	3	Fighting	Meteor Assault	Fighting	62	100	1 Tile	Physical, Contact	000000000010000000	this attack cannot be used twice in a row and raises users defense
+Skarmory	240	215	250	145	3	Steel,Flying	Steel Wing	Steel	41	90	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to raise users defense
+Skarmory Mega	240	335	250	225	3	Steel,Flying	Talon Grab	Steel	44	100	1 Tile	Physical, Contact	000000000010000000	target must attack user until the end of the round if user is a possible target
+Skeledirge	318	225	180	137	3	Fire,Ghost	Torch Song	Fire	38	100	Column 2	Special	000000010010000000	this attack raises users attack
+Skuntank	316	201	160	173	3	Poison,Dark	Crunch	Dark	43	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 40% chance to lower targets defense
+Slaking	410	325	170	205	3	Normal	Mega Kick	Normal	62	75	1 Tile	Physical, Contact	000000000010000000	
+Slitherwing	280	275	189	167	3	Bug,Fighting	Leech Life	Bug	40	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	user restores hp equal to 1/2 the damage dealt
+Slowbro	300	250	205	95	2	Water,Psychic	Mind Hold	Psychic	44	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers targets range 2 stages
+Slowbro Galar	330	220	205	95	2	Poison,Psychic	Shell Side Arm	Poison	43	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 20% chance to apply the poisoned status condition
+Slowbro Mega	300	280	275	95	2	Water,Psychic	Mind Hold	Psychic	44	100	1 Tile, 1 Away	Special	000000010000000000	this attack lowers targets range 2 stages
+Slowking	300	255	215	80	2	Water,Psychic	Synchronize	Psychic	43	100	Surrounding	Special	000000000111101111	deals 1.5x damage if target shares at least one type with user
+Slowking Galar	300	250	235	65	2	Poison,Psychic	Eerie Spell	Psychic	39	100	Column 3	Special	000010010010000000	targets cannot target the same pokemon they previously did during their next attack
+Slurpuff	274	175	229	172	3	Fairy	Draining Kiss	Fairy	43	100	1 Tile	Special	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Sneasler	270	265	145	245	4	Fighting,Poison	Dire Claw	Poison	38	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply one of the following status conditions (poisoned, paralyzed, or drowsy)
+Snorlax	430	225	180	65	2	Normal	Body Slam	Normal	45	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has a 30% chance to apply the paralyzed status condition
+Solrock	290	210	155	145	3	Rock,Psychic	Smack Down	Rock	44	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	grounds target until the end of the turn
+Spectrier	310	295	145	265	4	Ghost	Ghastly Form	Ghost	44	100	Row 3, 1 Away	Special	000000111000000000	after attacking, this pokemon may jump behind one of the targets the attack succeeded on
+Spidops	250	258	267	75	3	Bug	Silk Trap	Bug	41	100	Adjacent	Physical, Noncontact	000000000010101010	this attack lowers targets range and speed
+Spinda	230	125	125	125	3	Normal	Full Circle	Normal	45	100	Surrounding	Physical, Contact	000000000111101111	All damaged pokemon flip the direction they are facing
+Spiritomb	225	219	300	106	3	Ghost,Dark	Payback	Dark	38	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if the user has been attacked already this round
+Stakataka	232	270	317	31	2	Rock,Steel	Gyro Ball	Steel	30	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	gains 1 power for each 5 speed below target
+Staraptor	280	245	125	205	4	Normal,Flying	Brave Bird	Flying	58	100	Moves 1, Triangle	Physical, Contact	000000010121000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Staraptor Mega	280	285	185	225	4	Fighting,Flying	Dauntless Bird	Flying	47	100	Moves 1, Reverse U	Physical, Contact	000000111121000000	steals targets stat stage changes before attack
+Starmie	230	205	180	235	4	Water,Psychic	Splishy Splash	Water	41	100	Adjacent	Special	000000000010101010	this attack has a 30% chance to apply the paralyzed status condition
+Starmie Mega	230	285	220	245	4	Water,Psychic	Starman Special	Water	46	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply the confused status condition and a 50% chance to apply the drowsy status condition
+Steelix	276	240	269	65	2	Steel,Ground	Iron Tail	Steel	45	85	Row 3	Physical, Contact	000000000111000000	this attack has a 30% chance to lower targets defense
+Steelix Mega	276	320	329	65	2	Steel,Ground	Constrictor	Steel	45	95	Surrounding	Physical, Contact	000000000111101111	this attack lowers targets range 2 stages
+Stonjourner	310	255	160	145	3	Rock	Stone Hedge	Rock	43	100	Diamond	Physical, Noncontact	000010101010000000	Push one target into center tile
+Stoutland	280	225	185	165	3	Normal	Giga Impact	Normal	65	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Stunfisk	328	225	218	79	2	Ground,Electric	Thunder Fang	Electric	41	95	1 Tile	Physical, Contact	000000000010000000	this attack has a 10% chance to apply the paralyzed status condition. this attack has a 10% chance to flinch the target
+Stunfisk Galar	328	255	188	79	2	Ground,Steel	Snap Trap	Steel	12	100	1 Tile	Physical, Noncontact	000000000010000000	this attack hits 4-5 times and lowers targets range
+Sudowoodo	280	240	225	105	2	Rock	Spinning Stones	Rock	45	100	Surrounding	Physical, Contact	000000000111101111	choose to push all targets 1 tile clockwise or counterclockwise
+Suicune	310	185	235	175	3	Water	Surf	Water	48	100	Moves 1, Reverse U	Special	000000111121000000	
+Sunflora	260	265	195	130	3	Grass	Solar Beam	Grass	52	100	1 Tile, 1 Away	Special	000000010000000000	targets first turn, hits at the start of next turn. hits instantly in the sun
+Swampert	310	230	185	125	3	Water,Ground	Muddy Water	Water	41	85	Moves 1, Reverse U	Special	000000111121000000	this attack has a 30% chance to lower targets accuracy
+Swampert Mega	310	310	225	145	3	Water,Ground	Tsunami	Water	47	100	Surrounding	Special	000000000111101111	this attack raises targets range by 2 but causes them to lose 1/16th of their total hp per tile moved until the end of the round
+Swanna	260	204	185	201	4	Water,Flying	Hurricane	Flying	51	70	2x3, 1 Away	Special	000111111000000000	this attack has a 30% chance to apply the confused status condition, this attack skips accuracy checks in rain
+Swellow	230	205	190	225	4	Normal,Flying	Facade	Normal	32	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if the user if suffering from a status ailment
+Swoobat	244	184	179	243	4	Psychic,Flying	Heart Stamp	Psychic	42	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to flinch targets
+Sylveon	300	225	200	125	4	Fairy	Nature's Madness	Fairy	42	100	Column 2	Special	000000010010000000	deals a minimum of 40 damage
+Talonflame	266	167	160	257	4	Fire,Flying	Flare Blitz	Fire	54	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Tangrowth	310	240	195	105	3	Grass	Ensnare	Grass	47	95	1 Tile	Physical, Contact	000000000010000000	this attack lwoers the targets range and deals 1.1x damager for each remaining range the target has
+Tapu Bulu	250	265	215	155	3	Grass,Fairy	Wood Hammer	Grass	55	100	1 Tile	Physical, Contact	000000000010000000	any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn
+Tapu Fini	250	195	250	175	3	Water,Fairy	Whirlpool	Water	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Tapu Koko	250	235	165	265	4	Electric,Fairy	Discharge	Electric	41	100	Surrounding	Special	000000000111101111	this attack has a 30% chance to apply the paralyzed status condition
+Tapu Lele	250	265	195	195	3	Psychic,Fairy	Moonblast	Fairy	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 30% chance to lower attack
+Tatsugiri	246	255	180	169	3	Dragon,Water	Dragon Pulse	Dragon	48	100	Column 3	Special	000010010010000000	
+Tatsugiri Mega	246	285	240	191	3	Dragon,Water	Geyser	Water	26	85	Wheel	Special	000111101111000000	this attack hits 3 times
+Tauros	260	205	170	225	4	Normal	Raging Bull	Normal	41	100	1 Tile	Physical, Contact	000000000010000000	this attack removes targets defense bonuses before dealing damage
+Tauros Aqua	260	225	180	205	4	Fighting,Water	Raging Bull	Water	41	100	1 Tile	Physical, Contact	000000000010000000	this attack removes targets defense bonuses before dealing damage
+Tauros Blaze	260	225	180	205	4	Fighting,Fire	Raging Bull	Fire	41	100	1 Tile	Physical, Contact	000000000010000000	this attack removes targets defense bonuses before dealing damage
+Tauros Combat	260	225	180	205	4	Fighting	Raging Bull	Fighting	41	100	1 Tile	Physical, Contact	000000000010000000	this attack removes targets defense bonuses before dealing damage
+Tentacruel	270	175	200	205	3	Water,Poison	Sludge Wave	Poison	45	95	Moves 1, Reverse U	Special	000000111121000000	this attack has a 10% chance to apply the poisoned status condition
+Terrakion	292	263	185	221	3	Rock,Fighting	Sacred Sword	Fighting	45	100	1 Tile	Physical, Contact	000000000010000000	ignores targets stat stages that would reduce damage
+Thievul	250	189	206	205	4	Dark	Snarl	Dark	39	100	Surrounding	Special	000000000111101111	this attack lowers targets attack
+Throh	350	205	200	95	2	Fighting	Storm Throw	Fighting	30	100	1 Tile	Physical, Contact	000000000010000000	this attack always crits
+Thundurus I	268	255	155	227	4	Electric,Flying	Wildbolt Storm	Electric	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the paralyzed status condition
+Thundurus T	268	295	155	207	4	Electric,Flying	Wildbolt Storm	Electric	46	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the paralyzed status condition
+Ting-Lu	420	225	195	95	2	Dark,Ground	Stomping Tantrum	Ground	38	100	Adjacent	Physical, Noncontact	000000000010101010	this attack deals double damage if users previous attack failed against any target
+Tinkaton	280	175	197	193	3	Fairy,Steel	Gigaton Hammer	Steel	75	100	1 Tile	Physical, Contact	000000000010000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Toedscruel	270	185	190	205	3	Ground,Grass	Power Whip	Grass	54	85	Row 3	Physical, Contact	000000000111000000	
+Togedemaru	240	224	189	197	3	Electric,Steel	Zing Zap	Electric	41	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack has a 30% chance to flinch targets
+Togekiss	280	245	215	165	3	Fairy,Flying	Air Slash	Flying	38	95	1 Tile	Special	000000000010000000	this attack has a 20% chance to flinch targets
+Torkoal	270	175	245	75	2	Fire	Heat Wave	Fire	43	90	U	Special	000000101111000000	this attack has a 10% chance to apply the burned status condition
+Tornadus I	268	255	155	227	4	Flying	Bleakwind Storm	Flying	46	70	2x3, 1 Away	Special	000111111000000000	30% chance to lower targets speed and range 1 stage
+Tornadus T	268	225	175	247	4	Flying	Bleakwind Storm	Flying	46	70	2x3, 1 Away	Special	000111111000000000	30% chance to lower targets speed and range 1 stage
+Torterra	300	238	195	117	3	Grass,Ground	Grass Pledge	Grass	41	100	Column 2	Special	000000010010000000	Deals 1.5x damage if target was attacked by fire or water pledge this turn
+Toucannon	270	265	190	125	3	Normal,Flying	Beak Blast	Flying	49	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	this attack targets and calculates damage as normal, but does not hit until the end of the turn. Any enemy that makes contact before this hits is burned
+Toxapex	275	186	299	90	2	Poison,Water	Poison Surge	Poison	44	100	Star, Left and Right	Special	000010111010101000	this attack has a 30% chance to apply the badly poisoned status condition
+Toxicroak	276	197	157	220	3	Poison,Fighting	Sludge Bomb	Poison	44	100	X, 1 Away	Special	000101010101000000	this attack has a 30% chance to apply the poisoned status condition
+Toxtricity	260	263	172	155	3	Electric,Poison	Overdrive	Electric	45	100	Reverse U	Special	000000000111101000	
+Trevenant	280	240	198	132	3	Ghost,Grass	Horn Leech	Grass	40	100	1 Tile	Physical, Contact	000000000010000000	user restores hp equal to 1/2 the damage dealt
+Tropius	308	260	175	107	3	Grass,Flying	Worry Seed	Grass	45	100	1 Tile, 1 Away	Physical, Noncontact	000000010000000000	replace targets ability with insomnia until the end of turn
+Tsareena	254	245	201	150	3	Grass	Trop Kick	Grass	39	100	Row 3	Physical, Contact	000000000111000000	this attack lowers targets attack
+Turtonator	230	247	266	107	3	Fire,Dragon	Shell Trap	Fire	42	100	1 Tile	Special	000000000010000000	this attack hits at the end of the turn. If a pokemon hits turonator before then, attack them instead and deal 1.5x damage
+Typhlosion	266	223	168	205	3	Fire	Overheat	Fire	55	90	2x3	Special	000000111111000000	if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack
+Typhlosion Hisui	266	243	168	195	3	Fire,Ghost	Infernal Parade	Ghost	34	100	Triangle, 1 Away	Special	000000010101000000	this attack has a 30% chance to apply the burned status condition. this attack deals double damage to a burned target
+Tyranitar	310	273	215	127	3	Rock,Dark	Stone Edge	Rock	45	90	Star	Physical, Noncontact	000010111010000000	this attack has +1 crit stage
+Tyranitar Mega	310	333	275	147	3	Rock,Dark	Stone Eruption	Rock	47	90	X, 1 Away	Physical, Noncontact	000101010101000000	this attack has a 50% chance to apply the burned status condition. this attack has a 50% chance to flinch the target
+Tyrantrum	274	247	182	147	3	Rock,Dragon	Dragon Tail	Dragon	40	90	Row 3	Physical, Contact	000000000111000000	pushes back, forces switch
+Umbreon	300	135	245	135	4	Dark	Assurance	Dark	31	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if the target already took damage this round
+Unfezant	270	235	154	191	4	Normal,Flying	Air Cutter	Flying	41	95	Row 3	Special	000000000111000000	this attack has +1 crit stage
+Unown	206	149	101	101	3	Psychic	Alphebatize	Psychic	43	100	1 Tile, 1 Away	Special	000000010000000000	if this pokemon attacks after all friendly pokemon with a name starting with a letter before its letter form and before all friendly pokemon with a name starting with a letter after its letter form, this attack deals double damage. This effect fails if another friendly pokemon starts with the same letter as its form. Friendly unown count as their form, not U
+Ursaluna	370	285	190	105	3	Ground,Normal	Headlong Rush	Ground	52	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn
+Ursaluna Bloodmoon	336	275	190	109	3	Ground,Normal	Bloodmoon	Normal	65	100	Column 2, 1 Away	Special	000010010000000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Ursaring	290	275	170	115	3	Normal,Ground	Facade	Normal	32	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if the user if suffering from a status ailment
+Urshifu Rapid Strike	310	265	165	199	3	Fighting,Water	Surging Strikes	Water	12	100	1 Tile	Physical, Contact	000000000010000000	this attack always crits and hits 3 times
+Urshifu Single Strike	310	265	165	199	3	Fighting,Dark	Wicked Blow	Dark	36	100	1 Tile	Physical, Contact	000000000010000000	this attack always crits
+Uxie	260	200	265	125	3	Psychic,Fairy	Mystical Power	Psychic	32	90	T	Special	000000111010000000	this attack raises users attack
+Vanilluxe	252	225	210	163	3	Ice,Fairy	Blizzard	Ice	51	70	2x3, 1 Away	Special	000111111000000000	this attack has a 20% chance to apply the frostbitten status condition
+Vaporeon	370	225	160	135	4	Water	Splishy Splash	Water	41	100	Adjacent	Special	000000000010101010	this attack has a 30% chance to apply the paralyzed status condition
+Veluza	290	254	161	145	3	Water,Psychic	Aqua Cutter	Water	41	100	Column 2	Physical, Noncontact	000000010010000000	this attack has +1 crit stage
+Venomoth	250	185	195	220	4	Bug,Poison	Poison Fang	Poison	35	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 50% chance to apply the badly poisoned status condition
+Venusaur	270	215	200	165	3	Grass,Poison	Frenzy Plant	Grass	70	90	X, 1 Away	Special	000101010101000000	cannot target any pokemon which received damage from an attack from user on the previous turn
+Venusaur Mega	270	258	259	165	3	Grass,Poison	Vine Slam	Grass	46	100	Column 3	Physical, Noncontact	000010010010000000	this attack lowers targets defense
+Vespiquen	280	235	250	85	3	Bug,Flying	Attack Order	Bug	44	100	Diamond	Physical, Noncontact	000010101010000000	this attack has +1 crit stage
+Victini	310	205	205	205	4	Psychic,Fire	V Create	Fire	75	95	Reverse Triangle	Physical, Contact	000000101010000000	this attack lowers the users defense, speed, and range
+Victreebel	270	255	180	145	3	Grass,Poison	Forests Curse	Grass	46	100	Star	Special	000010111010000000	targeted pokemon gain the grass type until the end of the turn, even if that would make them have 3 types
+Victreebel Mega	270	315	225	145	3	Grass,Poison	Oozing Eruption	Poison	44	100	Surrounding	Special	000000000111101111	this attack applies the poisoned status condition. targets cannot use consumable items until the end of the next round
+Vikavolt	264	295	170	121	2	Bug,Electric	Zap Cannon	Electric	55	50	Column 2	Special	000000010010000000	this attack applies the paralyzed status condition
+Vileplume	260	255	210	125	3	Grass,Poison	Belch	Poison	43	100	Column 2	Special	000000010010000000	deals 1.5x damage if user has eaten a berry this game
+Virizion	292	185	206	221	3	Grass,Fighting	Sacred Sword	Fighting	45	100	1 Tile	Physical, Contact	000000000010000000	ignores targets stat stages that would reduce damage
+Vivillon	270	185	172	223	4	Bug,Flying	Hurricane	Flying	51	70	2x3, 1 Away	Special	000111111000000000	this attack has a 30% chance to apply the confused status condition, this attack skips accuracy checks in rain
+Volbeat	240	151	165	175	3	Bug	Skitter Shock	Electric	44	100	1 Tile	Physical, Contact	000000000010000000	this pokemons attack type changes to bug if it would deal more damage
+Volcanion	270	265	215	145	3	Fire,Water	Steam Eruption	Water	51	95	Column 3	Special	000010010010000000	this attack has a 30% chance to apply the burned status condition. if the user is suffering from the frostbite status condition, remove it
+Volcarona	280	275	175	205	3	Bug,Fire	Fiery Dance	Fire	41	100	Diamond, Jumps 2	Special	000010121010000000	this attack has a 50% chance to raise users attack
+Wailord	450	185	95	125	3	Water	Water Spout	Water	60	100	X, 1 Away	Special	000101010101000000	scales down with missing hp by %, with a min of 35
+Walking Wake	308	255	179	223	3	Water,Dragon	Hydro Steam	Water	44	100	Column 3	Special	000010010010000000	damage is 1.5x in sun instead of half
+Walrein	330	210	185	125	3	Ice,Water	Glaciate	Ice	44	95	Moves 1, Triangle	Special	000000010121000000	this attack lowers the targets speed
+Watchog	270	214	207	159	3	Normal	Retaliate	Normal	37	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if an ally fainted this round or last round
+Weavile	250	245	155	255	3	Dark,Ice	Night Slash	Dark	41	100	Row 3	Physical, Contact	000000000111000000	this attack has +1 crit stage
+Weezing	260	250	215	125	3	Poison	Clear Smog	Poison	38	100	1 Tile, 1 Away	Special	000000010000000000	clears stat changes
+Weezing Galar	260	250	215	125	3	Poison,Fairy	Strange Stream	Fairy	42	100	Column 2	Special	000000010010000000	this attack has a 30% chance to apply the confused status condition
+Whimsicott	230	193	190	237	4	Grass,Fairy	Energy Ball	Grass	45	100	1 Tile, 1 Away	Special	000000010000000000	this attack has a 10% chance to lower targets defense
+Whiscash	370	196	159	125	3	Water,Ground	Magnitude	Ground	80	100	Surrounding	Physical, Noncontact	000000000111101111	Damage roll is 1-100 instead of 81-100
+Wigglytuff	390	186	179	95	3	Normal,Fairy	Hyper Voice	Normal	44	100	Surrounding	Special	000000000111101111	
+Wishiwashi	200	285	270	95	2	Water	Whirlpool	Water	12	85	Wheel	Special	000111101111000000	this attack hits 4-5 times
+Wishiwashi (Single)	200	45	50	85	4	Water	Flip Turn	Water	43	100	1 Tile	Physical, Contact	000000000010000000	moves back 1 tile after hitting
+Wo-Chien	280	195	240	145	3	Dark,Grass	Ingrain	Grass	44	100	Adjacent	Special	000000000010101010	user restores hp equal to 1/3 the damage dealt, this attack lowers targets range
+Wormadam Hidden	250	163	220	120	3	Bug,Dark	Assurance	Dark	31	100	1 Tile	Physical, Contact	000000000010000000	this attack deals double damage if the target already took damage this round
+Wormadam Mind	250	163	220	120	3	Bug,Ghost	Psychic Fangs	Psychic	42	100	1 Tile	Physical, Contact	000000000010000000	Removes targets defense bonuses before hitting
+Wormadam Sand	250	163	220	120	3	Bug,Ground	Branch Poke	Grass	24	100	Adjacent	Physical, Contact	000000000010101010	this attack hits 2-3 times
+Wormadam Trash	250	163	220	120	3	Bug,Steel	Spark	Electric	42	100	1 Tile	Physical, Contact	000000000010000000	this attack has a 30% chance to apply the paralyzed status condition
+Wugtrio	200	215	190	245	4	Water	Triple Dive	Water	18	95	1 Tile	Physical, Contact	000000000010000000	this attack hits 3 times
+Wyrdeer	316	246	153	135	3	Normal,Psychic	Psyshield Bash	Psychic	39	90	1 Tile	Physical, Contact	000000000010000000	this attack raises users defense
+Xatu	240	195	220	195	3	Psychic,Flying	Future Sight	Psychic	53	100	2x3, 1 Away	Special	000111111000000000	targets when attacking, hits at the end of next turn(before any other end of turn effects, targets cannot be targeted again until attack hits. Happens even if user is killed)
+Xurkitree	276	351	147	171	3	Electric	Thunderbolt	Electric	45	100	Row 3, 1 Away	Special	000000111000000000	this attack has a 10% chance to apply the paralyzed status condition
+Yanmega	282	237	147	195	4	Bug,Flying	Bug Buzz	Bug	45	100	Adjacent	Special	000000000010101010	this attack has a 10% chance to lower targets defense
+Zangoose	256	235	174	185	3	Normal	Snatch	Dark	44	100	1 Tile	Physical, Contact	000000000010000000	when attacking, this attack has the move text of the targets attack
+Zapdos	290	255	180	205	3	Electric,Flying	Thunderbolt	Electric	45	100	Row 3, 1 Away	Special	000000111000000000	this attack has a 10% chance to apply the paralyzed status condition
+Zapdos Galar	290	255	185	205	3	Fighting,Flying	Thunderous Kick	Fighting	46	100	Moves 1, 1 Tile	Physical, Contact	000000010020000000	this attack lowers targets defense
+Zarude	320	245	205	215	3	Dark,Grass	Power Whip	Grass	54	85	Row 3	Physical, Contact	000000000111000000	
+Zebstrika	260	195	158	237	4	Electric	Supercell Slam	Electric	50	95	Moves 1, 1 Tile	Physical, Contact	000000010020000000	user loses 1/4 its total hp if this attack misses
+Zeraora	286	229	160	291	4	Electric	Plasma Fists	Electric	48	100	1 Tile	Physical, Contact	000000000010000000	on hit: all pokemon within 2 with Normal type attacks have their attack type changed to Electric
+Zeraora Mega	286	319	160	311	4	Electric	Plasma Knuckle	Electric	46	95	Diamond, Jumps 2	Physical, Contact	000010121010000000	on hit, all pokemon within 2 have their attack type changed to electric until the end of the round
+Zoroark	230	245	160	215	4	Dark	Night Daze	Dark	42	95	Adjacent	Special	000000000010101010	this attack has a 40% chance to lower accuracy
+Zoroark Hisui	220	255	150	225	4	Normal,Ghost	Bitter Malice	Ghost	38	100	T	Special	000000111010000000	this attack lowers the targets attack. this attack deals 1.5x damage to targets suffering from a status condition
+Zygarde 10%	218	215	182	235	4	Dragon,Ground	Thousand Waves	Ground	46	100	Surrounding	Physical, Noncontact	000000000111101111	this attack lowers targets range

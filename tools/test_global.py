@@ -51,7 +51,7 @@ end }
 JSON = { decode = function(s) return py_json_decode(s) end, encode = function(t) return py_json_encode(t) end }
 function print(s) calls.printed[#calls.printed + 1] = s end
 function printToAll(s) calls.printed[#calls.printed + 1] = s end
-Wait = { frames = function(f) f() end, time = function(f) f() end }
+Wait = { frames = function(f) f() end, time = function(f) f() end, stop = function() end }
 Player = setmetatable({}, { __index = function(_, c)
   return { color = c, steam_name = c .. "Player", broadcast = function(msg) calls.broadcast = msg end,
     getHandObjects = function() return (handHeld or {})[c] or {} end }
@@ -81,6 +81,24 @@ function stub(o)
   o.setRotation = o.setRotation or function(v) o.rot = Vector(v[1] or v.x, v[2] or v.y, v[3] or v.z) end
   o.UI = o.UI or { setXml = function(x) o.uiXml = x end, setAttribute = function() end,
     setCustomAssets = function(a) o.assets = a end, getXml = function() return o.uiXml or "" end }
+  o.setDescription = o.setDescription or function(d) o.desc = d end
+  o.setColorTint = o.setColorTint or function(c) o.tint = c end
+  o.setVectorLines = o.setVectorLines or function(l) o.lines = l end
+  -- its own frame: TTS turns clockwise seen from above for a positive yaw
+  local function turned(v, k)
+    local a = math.rad(o.getRotation().y) * k
+    return v.x * math.cos(a) + v.z * math.sin(a), -v.x * math.sin(a) + v.z * math.cos(a)
+  end
+  o.positionToWorld = o.positionToWorld or function(v)
+    local p = o.getPosition()
+    local x, z = turned(v, 1)
+    return Vector(p.x + x, p.y + v.y, p.z + z)
+  end
+  o.positionToLocal = o.positionToLocal or function(v)
+    local p = o.getPosition()
+    local x, z = turned(Vector(v.x - p.x, 0, v.z - p.z), -1)
+    return Vector(x, v.y - p.y, z)
+  end
   objects[#objects + 1] = o
   return o
 end
@@ -226,15 +244,15 @@ def main():
         check("tooltip" not in xml and "tooltip" not in (REPO / "lua" / "Global.lua").read_text(encoding="utf-8"),
               "no hover text on any button (toolbar or pieces)")
         bar = next(e for e in root.iter() if e.get("id") == "toolbar")
-        check((bar.get("width"), bar.get("height")) == ("38", "304"), f"toolbar is 38 x 304, eight icons ({bar.get('width')} x {bar.get('height')})")
+        check((bar.get("width"), bar.get("height")) == ("38", "342"), f"toolbar is 38 x 342, nine icons ({bar.get('width')} x {bar.get('height')})")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
         dock = next(e for e in root.iter() if e.get("id") == "dock")
         panels = [e for e in dock if (e.get("id") or "").endswith("_White")]
-        check(len(panels) == 6 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
-              and dock.get("height") == "304" and dock in list(hud),
-              "White's six panels hang from the top of a dock the toolbar's height (so their top stays put)")
+        check(len(panels) == 7 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
+              and dock.get("height") == "342" and dock in list(hud),
+              "White's seven panels hang from the top of a dock the toolbar's height (so their top stays put)")
         check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
               "no paste tool or panel of its own")
         dexp = next(e for e in root.iter() if e.get("id") == "dex_White")
@@ -263,9 +281,9 @@ def main():
         check(sw.get("color") == "#FF4421", "each status row has a full-colour square in its type's colour (Burned: Fire #FF4421)")
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
-    check(len(list(calls.assets.values())) == 8, "eight toolbar icons registered")
+    check(len(list(calls.assets.values())) == 9, "nine toolbar icons registered")
     order = re.findall(r'<Button id="tool_(\w+)"', xml)
-    check(order == ["dex", "items", "abilities", "skills", "status", "maps", "hide", "flip"]
+    check(order == ["dex", "items", "abilities", "skills", "status", "weather", "maps", "hide", "flip"]
           and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
           f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
     check(not [e for e in root.iter() if (e.get("id") or "").startswith(("hide_", "flip_"))],
@@ -1036,13 +1054,17 @@ def main():
     g.onObjectPickUp("White", fig)
     tint = fig.tint
     check(g.armed["White"] is None and tint.r > 0.9 and tint.b < 0.5, f"pick-up applies it: Fire-red tint ({tint.r:.2f}, {tint.g:.2f}, {tint.b:.2f})")
-    check(fig.desc == "Status: Burned" and '"burn"' in fig.memo, f"description and memo record it ({fig.desc})")
+    first = lambda: fig.desc.split("\n")[0]   # (its attack follows the statuses)
+    check(first() == "Status: Burned" and '"burn"' in fig.memo, f"description and memo record it ({first()})")
     g.statusPick(player, "-1", "statusRes_White_confused"); g.onObjectPickUp("White", fig)
-    check(fig.desc == "Status: Burned, Confused", "Confused stacks on Burned")
+    check(first() == "Status: Burned, Confused", "Confused stacks on Burned")
     g.statusPick(player, "-1", "statusRes_White_paralysis"); g.onObjectPickUp("White", fig)
-    check(fig.desc == "Status: Paralyzed, Confused", "a new main status replaces the old one")
+    check(first() == "Status: Paralyzed, Confused", "a new main status replaces the old one")
     g.statusPick(player, "-1", "statusRes_White_clear"); g.onObjectPickUp("White", fig)
-    check(fig.desc == "" and fig.tint.r == 1 and fig.tint.b == 1, "Clear status returns it to normal (no statuses, no tint)")
+    check("Status" not in fig.desc and fig.tint.r == 1 and fig.tint.b == 1, "Clear status returns it to normal (no statuses, no tint)")
+    check(fig.desc.split("\n") == ["Dragon Rush (Dragon, Physical, Contact)", "Power 45 | Accuracy 85 | Diamond, Jumps 2",
+                                   "this attack has a 20% chance to flinch targets"],
+          f"a Pokémon's hover text is its attack from the sheet: name, type and class; power, accuracy and tiles; its text")
     g.statusPick(player, "-1", "statusRes_White_drowsy"); g.toolClick(player, "-1", "tool_dex")
     check(g.armed["White"] is None, "switching panels cancels a waiting status")
 
@@ -1841,6 +1863,155 @@ def main():
           "picking a map puts it the usual way round (and takes hidden zones down)")
     lua.execute("for i = beforeFlip + 1, #objects do objects[i].destroyed = true end")   # (this block's boards and pieces)
 
+    # overlays on the tiles. Pugilis: floor (level 2) round two pits (0), joined only by stairs (1)
+    lua.execute(r"""
+      beforeOverlays = #objects
+      loadArena("Pugilis")
+      ob = currentBoard()
+      og = boardGrid(ob)
+      function spot(c, r)   -- the middle of a tile, on the table
+        return Vector((c - 0.5 - og.cols / 2) * og.tile + BOARD_SPOT[1], 3, (og.rows / 2 - r + 0.5) * og.tile + BOARD_SPOT[3])
+      end
+      function has(list, c, r)
+        for _, t in ipairs(list) do if t[1] == c and t[2] == r then return t[3] or true end end
+        return false
+      end
+      near1, near2 = spreadFrom(og, 4, 7, 1), spreadFrom(og, 4, 7, 2)
+      tc, tr = tileAt(ob, og, spot(4, 7))
+      offc = tileAt(ob, og, Vector(40, 3, 0))
+    """)
+    og = g.og
+    check((og.cols, og.rows) == (16, 16) and abs(og.tile - 3.24875) < 1e-4 and og.cells[1][1] is False
+          and og.cells[5][5].level == 1 and og.cells[5][6].level == 0 and og.cells[5][4].level == 2
+          and abs(og.cells[5][6].top - 0.4147) < 1e-3 and g.arenas["Spectra"].grid.cells[1][1] is not None
+          and any(t and t.solid for row in g.arenas["Spectra"].grid.cells.values() for t in row.values())
+          and g.arenas["Yaksha"].flip.grid.cols == 24,
+          "each arena comes with its tiles: level and top, walls marked solid, no tile where there's none (and a "
+          "turned board's own)")
+    check((g.tc, g.tr) == (4, 7) and g.offc is None, "a spot on the table is over a tile (column, row), or off the board")
+    check(len(g.near1) == 4 and not g.has(g.near1, 5, 7) and g.has(g.near1, 4, 8)
+          and g.has(g.near2, 5, 8) and not g.has(g.near2, 5, 7) and not g.has(g.near2, 6, 7),
+          "weather spreads through tile sides a level at a time: from the floor beside a pit it doesn't drop in, but "
+          "goes down the stairs next to it")
+    wplayer = lua.table_from({"color": "White"})
+    g.toolClick(wplayer, "-1", "toolIcon_weather")
+    wp = next(e for e in ET.fromstring("<root>" + calls.xml + "</root>").iter() if e.get("id") == "weather_White")
+    wrows = [b.get("id") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRes_")]
+    check(calls.attrs["weather_White.active"] == "true" and len(wrows) == 10
+          and [b.get("text") for b in wp.iter("Button") if (b.get("id") or "").startswith("weatherRange_")] == list("01234")
+          and wp.get("visibility") == "White" and any(b.get("onClick") == "weatherClearAll" for b in wp.iter("Button")),
+          "the weather panel: four weathers, four terrains, a clear for each, the range (0 to 4) and Clear the board")
+    g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
+    catch = ET.fromstring(g.ob.uiXml)
+    check(g.weatherArmed["White"] == "rain" and catch.get("visibility") == "White" and catch.get("onClick") == "Global/boardClicked"
+          and catch.get("width") == str(int(16 * og.tile * 100)) and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"],
+          "picking Rain puts one clear button over the whole board, for that player only; the range starts at 2")
+    lua.execute(r"""
+      clicker = { color = "White", getHoverObject = function() return nil end, getPointerPosition = function() return spot(4, 7) end }
+      boardClicked(clicker)
+      wetMemo, wetLines = JSON.decode(ob.memo), ob.lines
+    """)
+    wet = g.wetMemo.weather
+    line = g.wetLines[1]
+    check(len(wet) == 256 and wet.count("r") == len(g.near2) == len(g.wetLines) and wet[(7 - 1) * 16 + 4 - 1] == "r"
+          and wet[(7 - 1) * 16 + 5 - 1] == "." and set(g.wetMemo.terrain) == {"."}
+          and abs(line.thickness - (og.tile - 0.08)) < 1e-6 and line.square is True
+          and [round(v, 3) for v in line.color.values()] == [round(0x2F / 255, 3), round(0x9B / 255, 3), round(0xFE / 255, 3), 0.6]
+          and abs(line.points[1][2] - line.points[2][2]) < 1e-9 and abs(line.points[2][1] - line.points[1][1] - line.thickness) < 1e-6,
+          f"a click on a tile sets rain on the tiles within 2 of it ({wet.count('r')}), kept in the board's memo and drawn "
+          f"as flat see-through squares in Water's colour on the tile tops")
+    lua.execute(r"""
+      weatherPick(clicker, "-1", "weatherRes_White_grassy")
+      weatherRangePick(clicker, "-1", "weatherRange_White_0")
+      boardClicked(clicker)
+      bothMemo, bothLines = JSON.decode(ob.memo), #ob.lines
+      stripeColors = {}
+      for _, l in ipairs(ob.lines) do
+        if l.thickness < 1 then stripeColors[#stripeColors + 1] = math.floor(l.color[1] * 255 + 0.5) end
+      end
+    """)
+    check(g.bothMemo.terrain.count("g") == 1 and g.bothMemo.weather == wet and g.bothLines == len(g.near2) - 1 + 6
+          and list(g.stripeColors.values()) == [0x2F, 0x74] * 3,
+          "grassy terrain on one tile (range 0) leaves its rain: the tile is striped in the two colours")
+    lua.execute(r"""
+      weatherPick(clicker, "-1", "weatherRes_White_noweather")
+      weatherRangePick(clicker, "-1", "weatherRange_White_1")
+      boardClicked(clicker)
+      dryMemo = JSON.decode(ob.memo)
+      weatherPick(clicker, "-1", "weatherRes_White_sun")
+      mon = spawnPokemon("Charizard", "White")
+      mon.setPosition(spot(8, 14)); mon.setRotation({ 0, 90, 0 })
+      onObjectSpawn(mon)
+      clicker.getHoverObject = function() return mon end   -- pointing at a Pokémon: its tile, wherever the pointer is
+      clicker.getPointerPosition = function() return spot(1, 1) end
+      weatherRangePick(clicker, "-1", "weatherRange_White_0")
+      boardClicked(clicker)
+      sunMemo = JSON.decode(ob.memo)
+      weatherPick(clicker, "-1", "weatherRes_White_snow")
+      mon.setPosition(spot(8, 13))
+      onObjectPickUp("White", mon)   -- (should a click reach the Pokémon instead: picking it up sets it round its tile)
+      snowMemo = JSON.decode(ob.memo)
+      weatherClearAll(clicker)
+      clearedMemo, clearedLines = ob.memo, #ob.lines
+      toolClick(clicker, "-1", "tool_dex")
+    """)
+    at = lambda c, r: (r - 1) * 16 + c - 1
+    check(g.dryMemo.weather.count("r") == len(g.near2) - len(g.near1) and g.dryMemo.terrain.count("g") == 1
+          and g.sunMemo.weather[at(8, 14)] == "s" and g.sunMemo.weather.count("s") == 1
+          and g.snowMemo.weather[at(8, 13)] == "n" and g.snowMemo.weather.count("n") == 1
+          and g.clearedMemo == "" and g.clearedLines == 0,
+          "Clear weather takes it off the tiles in range and leaves the terrain; a click on a Pokémon (or picking it up) "
+          "means its tile; Clear the board takes everything off")
+    check(g.weatherArmed["White"] is None and g.ob.uiXml == "", "leaving the weather panel stops it: the board's button goes")
+
+    # a Pokémon: its attack in its hover text, and the tiles it reaches from the button on its base
+    mon = g.mon
+    mxml = ET.fromstring("<root>" + mon.uiXml + "</root>")
+    mbuttons = [b for b in mxml.iter("Button")]
+    check(mon.desc.split("\n")[0] == "Flamethrower (Fire, Special)" and "Column 3" in mon.desc and "burned" in mon.desc
+          and [b.get("id") for b in mbuttons] == [f"atk_{mon.guid}_1", f"atk_{mon.guid}_2"]
+          and all(b.get("onClick") == "Global/attackClicked" and b.get("width") == "34" for b in mbuttons)
+          and [b.get("position") for b in mbuttons] == ["30 -34 -16", "30 34 -16"]
+          and mon.assets[1].url.endswith("ui/icons/attack-v3.png"),
+          "a spawned Pokémon's hover text is its attack, and the back of its base has a small button on each side of the art")
+    lua.execute(r"""
+      mon.setPosition(spot(8, 14))
+      attackClicked(nil, nil, "atk_" .. mon.guid .. "_1")   -- facing the far side (its arrow: its own -x, at yaw 90)
+      far, farLines, farMemo, farXml = attackTiles(ob, og, mon), ob.lines, mon.memo, mon.uiXml
+      mon.setRotation({ 0, 0, 0 })   -- turned to its left: the watcher draws them again
+      watchAttacks()
+      left, leftLines = attackTiles(ob, og, mon), #ob.lines
+      mon.setPosition(spot(4, 4)); mon.setRotation({ 0, 0, 0 })   -- by the edge: only the tiles that exist
+      edge = attackTiles(ob, og, mon)
+      mon.setPosition(spot(8, 14))
+      mon.memo = JSON.encode({ pokemon = "Palafin Hero", attack = true })   -- a pattern with a move in it
+      kick = attackTiles(ob, og, mon)
+      mon.memo = JSON.encode({ pokemon = "Charizard", attack = true, seat = "x" })   -- benched
+      watchAttacks()
+      benchLines = #ob.lines
+      mon.memo = JSON.encode({ pokemon = "Charizard", attack = true })
+      toggleAttack(mon)
+      offMemo, offLines, offXml = mon.memo, #ob.lines, mon.uiXml
+      plain = spawnPokemon("Luvdisc", "White")
+      onObjectSpawn(plain)
+    """)
+    frame = g.farLines[2]
+    check([g.has(g.far, 8, r) for r in (13, 12, 11)] == ["1", "1", "1"] and len(g.far) == 3 and len(g.farLines) == 6
+          and '"attack": true' in g.farMemo and g.ATTACK_BUTTON.on in g.farXml
+          and frame.loop is True and len(frame.points) == 4 and abs(frame.points[1][2] - (og.cells[11][8].top + 0.05)) < 1e-6
+          and [g.has(g.left, c, 14) for c in (7, 6, 5)] == ["1", "1", "1"] and g.leftLines == 6,
+          "its button shows the tiles its attack reaches, ahead of the arrow on its base (Flamethrower: a column of 3), "
+          "each a framed square on the tile's top; turned, they follow it")
+    hl = g.stats["Palafin Hero"].move
+    check(len(g.edge) == 1 and g.has(g.edge, 3, 4) == "1" and hl.pat is not None and "2" in hl.pat
+          and sorted(t[3] for t in g.kick.values()) == sorted(ch for ch in hl.pat if ch != "0"),
+          f"tiles off the board are left out, and a move's own steps come in their own colour ({hl.name}: {hl.cov})")
+    check(g.benchLines == 0 and g.offLines == 0 and "attack" not in g.offMemo and g.ATTACK_BUTTON.off in g.offXml
+          and (g.plain.uiXml or "") == "" and g.plain.desc.startswith(g.stats["Luvdisc"].move.name),
+          "a benched Pokémon shows none; the button again takes them off; a Pokémon whose attack reaches no tile has "
+          "no button")
+    lua.execute("for i = beforeOverlays + 1, #objects do objects[i].destroyed = true end; attackers = {}")
+
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""
       local function obj(tags)
@@ -1908,6 +2079,10 @@ def main():
                       ("arenas", "arenas/index")):
         got = from_lua(g.readData(key, (REPO / f"{stem}.txt").read_text(encoding="utf-8")))
         want = json.loads((REPO / f"{stem}.json").read_text(encoding="utf-8"))
+        if key == "arenas":   # a tile of the grid reads back as { level, top, solid }, no tile as false
+            for e in [x for a in want.values() for x in (a, a.get("flip", {})) if "grid" in x]:
+                e["grid"] = dict(e["grid"], cells=[[False if t is None else {"level": t[0], "top": t[1], "solid": len(t) > 2}
+                                                    for t in row] for row in e["grid"]["cells"]])
         check(same(got, want), f"{stem}.txt reads back as the same table as {stem}.json")
     lua.execute(r"""
       WebRequest.get = function(url, cb) cb({ is_error = true, error = "offline" }) end

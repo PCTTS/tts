@@ -10,12 +10,15 @@ tabs, which Global.lua splits with plain text search in a fraction of a second (
 "PCTTS-DATA-1 <kind>"; an empty field is nil):
   roster  name, front, back, standee, source
   cards   "back", kind, image  |  "card", kind, name, class, group, face, effect
-  stats   name, hp, atk, def, spd, rng, types (comma-separated)
+  stats   name, hp, atk, def, spd, rng, types (comma-separated), then its attack: move, type, power, accuracy,
+          coverage, class, pattern (18 digits, tools/build_stats.py), text
   arenas  "arena", name, mesh, texture, table, depth, turns, width  |  "snaps", x,y,z;x,y,z;...
           |  "spawns", player (1 or 2), x,y,z;x,y,z;... (that player's spawn tiles, at the tile's top)
           |  "piece", key=value, ...  (pos = x,y,z; convex/free = true/false; yaw/material/pair/tile/tiles = numbers)
           |  an arena's own board for when the map is turned half round (Yaksha), after its other rows:
              "flip", mesh, texture  |  "fsnaps", x,y,z;...  |  "fpiece", key=value, ...
+          |  "grid" (and "fgrid" for the turned board), cols, rows, tile, cells: the rows from the far side split
+             by ";", their tiles by ",": empty = no tile, else level:top, with an x in front for a solid tile
 """
 import json
 from pathlib import Path
@@ -50,7 +53,12 @@ def cards(d):
 
 
 def stats(d):
-    return [[n, e["hp"], e["atk"], e["def"], e["spd"], e["rng"], ",".join(e["types"])] for n, e in d.items()]
+    rows = []
+    for n, e in d.items():
+        m = e.get("move") or {}
+        rows.append([n, e["hp"], e["atk"], e["def"], e["spd"], e["rng"], ",".join(e["types"]), m.get("name"),
+                     m.get("type"), m.get("power"), m.get("acc"), m.get("cov"), m.get("class"), m.get("pat"), m.get("text")])
+    return rows
 
 
 def arenas(d):
@@ -63,12 +71,22 @@ def arenas(d):
             if tiles:
                 rows.append(["spawns", player, ";".join(",".join(num(v) for v in p) for p in tiles)])
         rows += [["piece"] + piece_fields(p) for p in e["pieces"]]
+        if "grid" in e:
+            rows.append(["grid"] + grid_fields(e["grid"]))
         if "flip" in e:
             f = e["flip"]
             rows.append(["flip", f["mesh"], f["texture"]])
             rows.append(["fsnaps", ";".join(",".join(num(v) for v in p) for p in f["snaps"])])
             rows += [["fpiece"] + piece_fields(p) for p in f["pieces"]]
+            if "grid" in f:
+                rows.append(["fgrid"] + grid_fields(f["grid"]))
     return rows
+
+
+def grid_fields(g):
+    def cell(t):
+        return "" if t is None else ("x" if len(t) > 2 else "") + f"{t[0]}:{num(float(t[1]))}"
+    return [str(g["cols"]), str(g["rows"]), num(float(g["tile"])), ";".join(",".join(cell(t) for t in row) for row in g["cells"])]
 
 
 def piece_fields(p):
