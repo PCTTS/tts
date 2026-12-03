@@ -11,7 +11,8 @@ tabs, which Global.lua splits with plain text search in a fraction of a second (
   roster  name, front, back, standee, source
   cards   "back", kind, image  |  "card", kind, name, class, group, face, effect
   stats   name, hp, atk, def, spd, rng, types (comma-separated), then its attack: move, type, power, accuracy,
-          coverage, class, pattern (18 digits, tools/build_stats.py), text
+          coverage, class, pattern (18 digits, tools/build_stats.py), text; then its abilities' names ("|" between
+          them) and its sort key (its place in Pokedex order)
   arenas  "arena", name, mesh, texture, table, depth, turns, width  |  "snaps", x,y,z;x,y,z;...
           |  "spawns", player (1 or 2), x,y,z;x,y,z;... (that player's spawn tiles, at the tile's top)
           |  "piece", key=value, ...  (pos = x,y,z; convex/free = true/false; yaw/material/pair/tile/tiles = numbers)
@@ -57,7 +58,8 @@ def stats(d):
     for n, e in d.items():
         m = e.get("move") or {}
         rows.append([n, e["hp"], e["atk"], e["def"], e["spd"], e["rng"], ",".join(e["types"]), m.get("name"),
-                     m.get("type"), m.get("power"), m.get("acc"), m.get("cov"), m.get("class"), m.get("pat"), m.get("text")])
+                     m.get("type"), m.get("power"), m.get("acc"), m.get("cov"), m.get("class"), m.get("pat"), m.get("text"),
+                     "|".join(e.get("abilities") or []), e.get("key")])
     return rows
 
 

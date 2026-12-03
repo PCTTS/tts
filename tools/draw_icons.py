@@ -272,22 +272,42 @@ def target(d):
         d.line(P(x1, y1, x2, y2), fill=255, width=round(13 * K))
 
 
-def calculator(d):
-    """The damage calculator: a pocket calculator, its display along the top and a 3 x 3 grid of keys."""
-    x0, y0, x1, y1 = 22, 6, 106, 122
-    d.rounded_rectangle(P(x0, y0, x1, y1), radius=14 * K, fill=255)
-    d.rounded_rectangle(P(x0 + STROKE, y0 + STROKE, x1 - STROKE, y1 - STROKE), radius=7 * K, fill=0)
-    d.rectangle(P(x0 + 17, y0 + 17, x1 - 17, y0 + 33), fill=255)          # the display
-    key, gap = 14, 8                                                       # the keys
-    left = (x0 + x1) / 2 - (3 * key + 2 * gap) / 2
-    for r in range(3):
-        for c in range(3):
-            kx, ky = left + c * (key + gap), y0 + 46 + r * (key + gap)
-            d.rectangle(P(kx, ky, kx + key, ky + key), fill=255)
+def impact(d):
+    """The damage calculator: a hit. A jagged burst cut in two by a blade."""
+    spikes = (60, 27, 50, 25, 62, 28, 52, 24, 60, 27, 50, 25, 62, 28, 52, 24)   # radius: point, notch, point, ...
+    burst = []
+    for i, r in enumerate(spikes):
+        a = math.radians(360 / len(spikes) * i - 99)
+        burst += [64 + r * math.cos(a), 64 + r * math.sin(a)]
+    d.polygon(P(*burst), fill=255)
+    a = math.radians(-32)                                   # the blade's line, lower left to upper right
+    ux, uy, nx, ny = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+
+    def lens(length, width):                                # a blade shape along that line: pointed ends
+        pts = []
+        for side in (1, -1):
+            for k in range(-12, 13):
+                t = k / 12 * side
+                w = width / 2 * (1 - t * t) * side
+                pts += [64 + ux * t * length / 2 + nx * w, 64 + uy * t * length / 2 + ny * w]
+        return pts
+    d.polygon(P(*lens(160, 36)), fill=0)                    # the cut through the burst
+    d.polygon(P(*lens(126, 11)), fill=255)                   # the blade in it
+
+
+def magnifier(d):
+    """The filter search: a magnifying glass."""
+    cx, cy, r = 52, 52, 40
+    ring(d, cx, cy, r, r - STROKE)
+    a = math.radians(45)                                    # the handle, down to the right
+    x0, y0 = cx + (r - 2) * math.cos(a), cy + (r - 2) * math.sin(a)
+    d.line(P(x0, y0, 114, 114), fill=255, width=round((STROKE + 6) * K))
+    e = (STROKE + 6) / 2
+    d.ellipse(P(114 - e, 114 - e, 114 + e, 114 + e), fill=255)   # its round end
 
 
 SHAPES = {"pokeball": pokeball, "map": folded_map, "status": swirl, "item": potion, "skill": swords, "ability": sparkle,
-          "hide": hidden_eye, "flip": turn_round, "weather": weather, "attack": target, "calc": calculator,
+          "hide": hidden_eye, "flip": turn_round, "weather": weather, "attack": target, "impact": impact, "search": magnifier,
           "die": die, "updown": updown, "turnccw": turn, "turncw": lambda d: turn(d, False), "doors": doors,
           "fling": fling, "spectate": spectate,
           **{f"glide-{a}": glide(a) for a in ("ne", "nw", "se", "sw")}}

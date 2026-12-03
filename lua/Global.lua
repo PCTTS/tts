@@ -17,15 +17,19 @@ to their stands (9 slots again). The spectator stand at the table's right end ca
 arena's last turn in gold) and its Poké Ball token.
   * Swirl:    pick a status, then pick up a Pokémon to give it that status (it's tinted in the status's
               type colour). One main status at a time; Confused and Flinched can stack on top.
-              "Clear status" returns a Pokémon to normal.
+              "Clear" returns a Pokémon to normal.
   * Cloud:    weather and terrain on the board's tiles: pick one and how far it reaches, then left-click a tile, or
               a Pokémon (round its tile; it isn't picked up). Tinted squares in the type's colour; a tile with both
               a weather and a terrain is striped. Remove Weather / Remove Terrain are picked and clicked the same
               way and take that layer off the tiles in range; Clear Weather/Terrain empties the board at once.
               It spreads a tile at a time, never through walls or over a drop of more than a level; it crosses a
               bridge only while the bridge is up, and stays where it was set when a platform, gear or the like moves.
-  * Calculator: the damage calculator (the sheet's damageCalculator tab), one shared by everyone: pick or type the
-              attacker and the defender, fill in what applies; it shows the accuracy, the damage and the HP left.
+  * Burst:    the damage calculator (the sheet's damageCalculator tab), one shared by everyone: pick or type the
+              attacker and the defender (each card shows the Pokémon's types, move and stats), set what applies to
+              the attack; it shows the accuracy, the damage and the HP left.
+  * Magnifying glass: the filter search (the sheet's filterSearch tab), each player their own: every Pokémon with
+              its stats, move and abilities, filtered by type, minimum stats, the move's type, class and coverage,
+              and words in the names and texts, sorted by any column.
   * Map:      pick which arena goes on the table (3D boards from arenas/index.json, with snap points and pieces).
 Flags take the colour of the last Pokémon put down on their tile (left-click one to make it neutral); capture zones
 take the colour of the player with more Pokémon in them.
@@ -47,7 +51,7 @@ ICONS = {
   pokeball = "ui/icons/pokeball-v3.png", map = "ui/icons/map-v3.png", status = "ui/icons/status-v3.png",
   item = "ui/icons/item-v3.png", skill = "ui/icons/skill-v3.png", ability = "ui/icons/ability-v3.png",
   hide = "ui/icons/hide-v3.png", flip = "ui/icons/flip-v3.png", weather = "ui/icons/weather-v3.png",
-  calc = "ui/icons/calc-v3.png",
+  calc = "ui/icons/impact-v3.png", search = "ui/icons/search-v3.png",
 }
 PIECE_ICONS = { die = "ui/icons/die-v3.png", updown = "ui/icons/updown-v3.png",   -- buttons on arena pieces
   turnccw = "ui/icons/turnccw-v3.png", turncw = "ui/icons/turncw-v3.png", doors = "ui/icons/doors-v3.png",
@@ -66,6 +70,7 @@ TOOLS = {
   { kind = "status", icon = "status" },       -- Give a status
   { kind = "weather", icon = "weather" },     -- Set weather and terrain on the board's tiles
   { kind = "calc", icon = "calc", shared = true },   -- The damage calculator (one panel shared by everyone)
+  { kind = "db", icon = "search", shared = true },   -- The filter search (a panel lent to each player who opens it)
   { kind = "maps", icon = "map" },            -- Choose the map
   { kind = "hide", icon = "hide", action = "toggleHidden" },   -- Hidden zones for blind deployment (no panel)
   { kind = "flip", icon = "flip", action = "flipBoard" },      -- Turn the map round: the players swap sides (no panel)
@@ -80,12 +85,12 @@ CARD_KINDS = { "items", "abilities", "skills" }   -- the stand's card rows, top 
 LIST_KINDS = { items = true, skills = true, abilities = true }
 LIST_ROWS = 10
 CATALOGS = {
-  dex = { title = "Spawn a Pokémon" },
-  items = { title = "Item cards",
+  dex = { title = "Pokémon" },
+  items = { title = "Items",
     deckBase = 1000, tag = "Item" },
-  skills = { title = "Warrior skill cards",
+  skills = { title = "Warrior Skills",
     deckBase = 3000, tag = "WarriorSkill" },
-  abilities = { title = "Pokémon ability cards",
+  abilities = { title = "Abilities",
     deckBase = 5000, tag = "Ability" },
 }
 ROSTER_URL = BASE_URL .. "figures/index.txt"   -- (tools/fast_data.py, from the .json)
@@ -118,7 +123,7 @@ for _, s in ipairs(STATUSES) do
   STATUS_BY_KEY[s.key] = s
   STATUS_ROWS[#STATUS_ROWS + 1] = s
 end
-STATUS_ROWS[#STATUS_ROWS + 1] = { key = "clear", label = "Clear status", color = "#9E9E9E" }
+STATUS_ROWS[#STATUS_ROWS + 1] = { key = "clear", label = "Clear", color = "#9E9E9E" }
 
 STANDEE_MESH = "models/standee-v1.obj"  -- a Pokémon: art on a round base with a facing arrow (build_standee.py)
 -- Its collider: the base and a thin slab for the art, two convex parts. (The mesh as its own collider became the
@@ -127,7 +132,11 @@ STANDEE_COLLIDER = "models/standee-collider-v1.obj"
 FRONT_YAW = 0        -- added to the seat's rotation so the figure's front faces its player
 RESULTS = 8          -- search results shown at once
 MAX_MAPS = 16        -- rows in the map panel
-ROW_TEXT = "#111111" -- result rows: dark text on light grey (TTS can reset text colour when a row's text changes)
+-- The panels' buttons: dark with light text (TTS can reset a button's text colour when its text changes, so it is
+-- set again then), blue with dark text for the one that counts; the boxes typed into are darker still.
+ROW_TEXT, ROW_COLORS = "#DCE1E5", "#30363B|#3E464C|#4B555C|#30363B"
+ROW_LIT_TEXT, ROW_LIT = "#0E141B", "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7"
+BOX_TEXT, BOX_COLORS = "#F2F4F5", "#0B0D0E|#0B0D0E|#0B0D0E|#0B0D0E"
 ROW_STEP = 32        -- height of one result row plus spacing
 SEARCH_BASE = 86     -- search panel height with no results (title, search box)
 MAPS_BASE = 48       -- map and status panel height with no rows (title)
@@ -182,8 +191,9 @@ listNames, builtLists = {}, {}             -- names in each full list as built, 
 -- second, so the JSON versions froze every load and rewind for close to a minute.
 DATA = {
   { key = "roster", url = ROSTER_URL, use = function(t) setCatalog("dex", t) end },
-  { key = "cards", url = CARDS_URL, use = function(t) setCards(t) end },
-  { key = "stats", url = STATS_URL, use = function(t) stats = t; refreshPedestals(); refreshFigures(); refreshCalc(true) end },
+  { key = "cards", url = CARDS_URL, use = function(t) setCards(t); dbReload() end },
+  { key = "stats", url = STATS_URL,
+    use = function(t) stats = t; refreshPedestals(); refreshFigures(); refreshCalc(true); dbReload() end },
   { key = "arenas", url = ARENAS_URL, use = function(t) arenas = t; Wait.time(fitTableToBoard, 1) end },
 }
 STATE_MARK, STATE_SEP = "PCTTS-STATE-1", "\n\30\n"   -- a raw \30 (record separator) can't appear in JSON text
@@ -264,6 +274,8 @@ READERS = {
         t[f[1]].move = { name = f[8], type = orNil(f[9]), power = orNil(f[10]), acc = orNil(f[11]), cov = orNil(f[12]),
           class = orNil(f[13]), pat = orNil(f[14]), text = orNil(f[15]) }
       end
+      t[f[1]].abilities = orNil(f[16] or "") and splitPlain(f[16], "|") or {}   -- the abilities it can have (names)
+      t[f[1]].key = tonumber(f[17] or "")   -- its place in Pokédex order (the sheet's Sort Key)
     end
     return t
   end,
@@ -1188,19 +1200,22 @@ function buildUI()
   openPanel, armed, queries, pastes, dexShown = {}, {}, {}, {}, {}
   weatherArmed, weatherRange = {}, {}
   calcViewers, calcPicking, calcMenus, calcSuggest = {}, {}, {}, {}
+  dbSlotOf, dbSlotUser, dbCache, dbMenu = {}, {}, {}, {}
   listViewers = { items = {}, skills = {}, abilities = {} }
 
-  local xml = { [[
+  local xml = { string.format([[
 <Defaults>
   <Button class="bar" colors="#00000000|#FFFFFF26|#FFFFFF4D|#00000000"/>
   <Image class="barIcon" raycastTarget="false" preserveAspect="true"/>
-  <Button class="row" fontSize="15" textAlignment="MiddleLeft" padding="10 0 0 0" textColor="#111111"
-          colors="#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4" preferredHeight="28" flexibleHeight="0"/>
+  <Button class="row" fontSize="15" textAlignment="MiddleLeft" padding="10 0 0 0" textColor="%s"
+          colors="%s" preferredHeight="28" flexibleHeight="0"/>
   <Button class="close" fontSize="14" textColor="#FFFFFF" colors="#2a2a2a|#c0392b|#962d22|#2a2a2a"/>
   <Text class="title" fontSize="16" fontStyle="Bold" color="#FFFFFF" alignment="MiddleLeft"/>
-  <InputField class="search" fontSize="16" preferredHeight="34" flexibleHeight="0" characterLimit="40"/>
+  <Text class="label" fontSize="10" fontStyle="Bold" color="#87919A" alignment="MiddleLeft"/>
+  <InputField class="search" fontSize="16" preferredHeight="34" flexibleHeight="0" characterLimit="40"
+          textColor="%s" colors="%s" selectionColor="#8DB8F766"/>
 </Defaults>
-]], string.format('<Panel id="hud" rectAlignment="UpperRight" width="100%%" height="%s" color="#00000000" raycastTarget="false">\n',
+]], ROW_TEXT, ROW_COLORS, BOX_TEXT, BOX_COLORS), string.format('<Panel id="hud" rectAlignment="UpperRight" width="100%%" height="%s" color="#00000000" raycastTarget="false">\n',
     HUD_HEIGHT), toolbarXml(), dockXml() }
   for _, c in ipairs(COLORS) do
     for _, kind in ipairs(SEARCH_KINDS) do
@@ -1219,51 +1234,17 @@ function buildUI()
     for i = 1, MAX_MAPS do
       rows[#rows + 1] = string.format('<Button id="mapRes_%s_%d" class="row" active="false" onClick="mapPick" text=" "/>', c, i)
     end
-    xml[#xml + 1] = panelXml("maps", c, "Choose the map", MAPS_BASE, table.concat(rows, "\n  "))
+    xml[#xml + 1] = panelXml("maps", c, "Maps", MAPS_BASE, table.concat(rows, "\n  "))
 
-    -- statuses: a square in the status's colour, then the row (the clear row gets an empty square's space)
-    rows = {}
-    for _, s in ipairs(STATUS_ROWS) do
-      local swatch = s.key == "clear" and "#00000000" or s.color
-      rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
-        .. '<Panel id="statusSwatch_%s_%s" preferredWidth="28" flexibleWidth="0" color="%s"/>'
-        .. '<Button id="statusRes_%s_%s" class="row" flexibleWidth="1" onClick="statusPick" text="%s" colors="%s"/></HorizontalLayout>',
-        c, s.key, swatch, c, s.key, s.label, statusRowColors(s.color, false))
-    end
-    xml[#xml + 1] = panelXml("status", c, "Give a status", MAPS_BASE + #STATUS_ROWS * ROW_STEP, table.concat(rows, "\n  "))
+    xml[#xml + 1] = panelXml("status", c, "Status", statusHeight(), statusBody(c))
 
-    -- weather and terrain: a row each, the two removers side by side, how far they all reach, and a clear for the board
-    rows = {}
-    local removers = {}
-    for _, w in ipairs(WEATHERS) do
-      if w.remove then
-        removers[#removers + 1] = string.format('<Button id="weatherRes_%s_%s" class="row" onClick="weatherPick" text="%s" colors="%s"/>',
-          c, w.key, w.label, weatherRowColors(w, false))
-      else
-        rows[#rows + 1] = string.format('<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="6" childForceExpandWidth="false">'
-        .. '<Panel preferredWidth="28" flexibleWidth="0" color="%s"/>'
-        .. '<Button id="weatherRes_%s_%s" class="row" flexibleWidth="1" onClick="weatherPick" text="%s" colors="%s"/></HorizontalLayout>',
-          w.color, c, w.key, w.label, weatherRowColors(w, false))
-      end
-    end
-    rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="true">'
-      .. table.concat(removers) .. '</HorizontalLayout>'
-    local ranges = { '<Text class="title" preferredWidth="62" flexibleWidth="0" fontSize="14">Range</Text>' }
-    for _, n in ipairs(WEATHER_RANGES) do
-      ranges[#ranges + 1] = string.format('<Button id="weatherRange_%s_%d" class="row" flexibleWidth="1" padding="0 0 0 0" '
-        .. 'textAlignment="MiddleCenter" onClick="weatherRangePick" text="%d" colors="%s"/>', c, n, n,
-        n == WEATHER_RANGE and "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7" or "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4")
-    end
-    rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="false">'
-      .. table.concat(ranges) .. '</HorizontalLayout>'
-    rows[#rows + 1] = string.format('<Button id="weatherClear_%s" class="row" onClick="weatherClearAll" text="Clear Weather/Terrain"/>', c)
-    -- (eight rows, the removers' row, the range row, the clear button)
-    xml[#xml + 1] = panelXml("weather", c, "Weather and terrain", MAPS_BASE + (#WEATHERS + 1) * ROW_STEP, table.concat(rows, "\n  "))
+    xml[#xml + 1] = panelXml("weather", c, "Weather and Terrain", weatherHeight(), weatherBody(c))
   end
   for _, kind in ipairs(SEARCH_KINDS) do
     if LIST_KINDS[kind] then xml[#xml + 1] = listXml(kind) end   -- after the panels, so drawn on top of them
   end
   xml[#xml + 1] = calcXml()   -- the damage calculator: one panel for everyone
+  for s = 1, DB_SLOTS do xml[#xml + 1] = dbXml(s) end   -- the filter search: panels lent to the players who open it
   xml[#xml + 1] = "</Panel>\n</Panel>\n"   -- closes the dock, then the frame
   UI.setXml(table.concat(xml))
 end
@@ -1295,6 +1276,7 @@ local function show(c, kind)
     if not t.action and not t.shared then UI.setAttribute(t.kind .. "_" .. c, "active", (t.kind == kind) and "true" or "false") end
   end
   setCalcShown(c, kind == "calc")
+  setDbShown(c, kind == "db")
   for lk in pairs(LIST_KINDS) do   -- the full list shows while its panel is open and nothing is typed
     setListShown(c, lk, lk == kind and (queries[c .. lk] or "") == "")
   end
@@ -1335,11 +1317,12 @@ function searchChanged(player, value, id)
   searchHits[c] = { kind = kind, names = names }
   for i = 1, RESULTS do
     local rid = kind .. "Res_" .. c .. "_" .. i
+    -- shown first: a text colour set on a hidden row in the same frame as its text is lost (it came up black)
+    UI.setAttribute(rid, "active", names[i] and "true" or "false")
     if names[i] then
       UI.setAttribute(rid, "text", names[i])
       UI.setAttribute(rid, "textColor", ROW_TEXT)
     end
-    UI.setAttribute(rid, "active", names[i] and "true" or "false")
   end
   if kind == "dex" then dexShown[c] = #names end
   UI.setAttribute(kind .. "_" .. c, "height", panelHeight(kind, #names, c))
@@ -1368,12 +1351,12 @@ function refreshMaps(c)
   mapRows[c] = list
   for i = 1, MAX_MAPS do
     local id, m = "mapRes_" .. c .. "_" .. i, list[i]
+    UI.setAttribute(id, "active", m and "true" or "false")   -- (first: see searchChanged)
     if m then
       UI.setAttribute(id, "text", m.name)
-      UI.setAttribute(id, "textColor", ROW_TEXT)
-      UI.setAttribute(id, "colors", m.current and "#8DB8F7|#8DB8F7|#6FA3F0|#8DB8F7" or "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4")
+      UI.setAttribute(id, "colors", m.current and ROW_LIT or ROW_COLORS)
+      UI.setAttribute(id, "textColor", m.current and ROW_LIT_TEXT or ROW_TEXT)
     end
-    UI.setAttribute(id, "active", m and "true" or "false")
   end
   UI.setAttribute("maps_" .. c, "height", MAPS_BASE + math.min(#list, MAX_MAPS) * ROW_STEP)
 end
@@ -1427,19 +1410,57 @@ local function mixHex(a, b, t)
   return string.format("#%02X%02X%02X", ch(r1, r2), ch(g1, g2), ch(b1, b2))
 end
 
--- Row colours (normal|hover|pressed|disabled): pale type colour; strong when armed.
-function statusRowColors(hex, isArmed)
-  if isArmed then
-    local s = mixHex("#F0F0F0", hex, 0.75)
-    return table.concat({ s, s, s, s }, "|")
+-- A button that is picked from several (a status, a weather): (colours, text colour). With a colour of its own (its
+-- type's) it is that colour with white text, like a type's chip, and once one is picked the others go dark until it
+-- has been used; without one it is a plain button, lit while picked.
+function pickButton(hex, key, picked)
+  if not hex then
+    if picked == key then return ROW_LIT, ROW_LIT_TEXT end
+    return ROW_COLORS, ROW_TEXT
   end
-  return table.concat({ mixHex("#F0F0F0", hex, 0.3), mixHex("#F0F0F0", hex, 0.5), mixHex("#F0F0F0", hex, 0.65),
-    mixHex("#F0F0F0", hex, 0.3) }, "|")
+  if picked and picked ~= key then
+    local dark = mixHex("#1F2326", hex, 0.3)
+    return table.concat({ dark, mixHex("#1F2326", hex, 0.6), hex, dark }, "|"), "#AEB5BB"
+  end
+  if picked then return table.concat({ hex, hex, hex, hex }, "|"), "#FFFFFF" end
+  return table.concat({ hex, mixHex(hex, "#FFFFFF", 0.25), mixHex(hex, "#FFFFFF", 0.4), hex }, "|"), "#FFFFFF"
+end
+
+-- Such a button's XML, in a panel's layout.
+function pickButtonXml(id, label, onClick, hex)
+  local colors, ink = pickButton(hex, "", nil)
+  return string.format('<Button id="%s" class="row" onClick="%s" text="%s" fontSize="14" fontStyle="Bold" '
+    .. 'textAlignment="MiddleCenter" padding="0 0 0 0" textColor="%s" colors="%s"/>', id, onClick, label, ink, colors)
+end
+
+-- A status's button in the status panel: its type's colour; Clear is a plain one.
+function statusButton(s, picked)
+  return pickButton(s.key ~= "clear" and s.color or nil, s.key, picked)
+end
+
+-- The status panel's buttons for one player: the statuses two to a row, then Clear across.
+function statusBody(c)
+  local function button(s)
+    return pickButtonXml("statusRes_" .. c .. "_" .. s.key, s.label, "statusPick", s.key ~= "clear" and s.color or nil)
+  end
+  local rows = {}
+  for i = 1, #STATUSES, 2 do
+    rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="true">'
+      .. button(STATUSES[i]) .. (STATUSES[i + 1] and button(STATUSES[i + 1]) or "") .. '</HorizontalLayout>'
+  end
+  rows[#rows + 1] = button(STATUS_ROWS[#STATUS_ROWS])   -- (Clear)
+  return table.concat(rows, "\n  ")
+end
+
+function statusHeight()
+  return MAPS_BASE + (math.ceil(#STATUSES / 2) + 1) * ROW_STEP
 end
 
 function refreshStatus(c)
   for _, s in ipairs(STATUS_ROWS) do
-    UI.setAttribute("statusRes_" .. c .. "_" .. s.key, "colors", statusRowColors(s.color, armed[c] == s.key))
+    local colors, ink = statusButton(s, armed[c])
+    UI.setAttribute("statusRes_" .. c .. "_" .. s.key, "colors", colors)
+    UI.setAttribute("statusRes_" .. c .. "_" .. s.key, "textColor", ink)
   end
 end
 
@@ -3288,18 +3309,19 @@ function pasteBody(c)
   local parts = {
     string.format('<Panel preferredHeight="%d" minHeight="%d" flexibleHeight="0">'
       .. '<InputField id="pasteIn_%s" onValueChanged="pasteChanged" lineType="MultiLineNewline" width="100%%" height="100%%" '
-      .. 'fontSize="13" characterLimit="0" placeholder="Paste a team list..."/></Panel>', PASTE_INPUT_H, PASTE_INPUT_H, c),
+      .. 'fontSize="13" characterLimit="0" placeholder="Paste a team list..." textColor="%s" colors="%s" '
+      .. 'selectionColor="#8DB8F766"/></Panel>', PASTE_INPUT_H, PASTE_INPUT_H, c, BOX_TEXT, BOX_COLORS),
   }
   for i = 1, #SLOTS[9] do
     parts[#parts + 1] = string.format('<Text id="pasteRow_%s_%d" active="false" preferredHeight="%d" minHeight="%d" '
-      .. 'flexibleHeight="0" fontSize="13" color="#FFFFFF" alignment="UpperLeft" verticalOverflow="Overflow"> </Text>',
+      .. 'flexibleHeight="0" fontSize="13" color="#DCE1E5" alignment="UpperLeft" verticalOverflow="Overflow"> </Text>',
       c, i, PASTE_ROW_H - 4, PASTE_ROW_H - 4)
   end
   parts[#parts + 1] = string.format('<HorizontalLayout preferredHeight="34" minHeight="34" flexibleHeight="0" spacing="6">'
-    .. '<Button id="pasteSpawn_%s" onClick="pasteSpawn" text="Spawn" fontSize="15" fontStyle="Bold" textColor="#FFFFFF" '
-    .. 'colors="#2E7D32|#3C9A41|#25652A|#2E7D32"/>'
-    .. '<Button id="pasteClear_%s" onClick="pasteClear" text="Clear" fontSize="15" fontStyle="Bold" textColor="#FFFFFF" '
-    .. 'colors="#8E2A20|#B0352A|#73211A|#8E2A20"/></HorizontalLayout>', c, c)
+    .. '<Button id="pasteSpawn_%s" onClick="pasteSpawn" text="Spawn" fontSize="15" fontStyle="Bold" textColor="%s" '
+    .. 'colors="#8DB8F7|#A6C8FA|#6FA3F0|#8DB8F7"/>'
+    .. '<Button id="pasteClear_%s" onClick="pasteClear" text="Clear" fontSize="15" textColor="%s" colors="%s"/>'
+    .. '</HorizontalLayout>', c, ROW_LIT_TEXT, c, ROW_TEXT, ROW_COLORS)
   return table.concat(parts, "\n  ")
 end
 
@@ -4002,18 +4024,52 @@ end
 -- a click from a player with nothing picked does nothing. A Pokémon covers its tile's button: a left-click on it
 -- sets the weather round its tile instead of picking it up (onPlayerAction).
 ----------------------------------------------------------------------------------------------------
-function weatherRowColors(def, isArmed)
-  return statusRowColors(def.color, isArmed)
+-- The panel's buttons for one player: the weathers down the left and the terrains down the right, each in its
+-- type's colour, the two removers under their own column, then how far they all reach, and a clear for the board.
+function weatherBody(c)
+  local cols, removers = { weather = {}, terrain = {} }, {}
+  for _, w in ipairs(WEATHERS) do
+    local label = w.label:gsub(" terrain$", "")   -- (they stand under "TERRAIN")
+    local xml = pickButtonXml("weatherRes_" .. c .. "_" .. w.key, label, "weatherPick", not w.remove and w.color or nil)
+    if w.remove then removers[#removers + 1] = xml else table.insert(cols[w.layer], xml) end
+  end
+  local function pair(a, b, height)
+    return string.format('<HorizontalLayout preferredHeight="%d" flexibleHeight="0" spacing="4" childForceExpandWidth="true">',
+      height or 28) .. a .. b .. '</HorizontalLayout>'
+  end
+  local rows = { pair('<Text class="label">WEATHER</Text>', '<Text class="label">TERRAIN</Text>', 14) }
+  for i = 1, math.max(#cols.weather, #cols.terrain) do
+    rows[#rows + 1] = pair(cols.weather[i] or "<Panel/>", cols.terrain[i] or "<Panel/>")
+  end
+  rows[#rows + 1] = pair(removers[1], removers[2])
+  local ranges = { '<Text class="label" preferredWidth="62" flexibleWidth="0">RANGE</Text>' }
+  for _, n in ipairs(WEATHER_RANGES) do
+    local on = n == WEATHER_RANGE
+    ranges[#ranges + 1] = string.format('<Button id="weatherRange_%s_%d" class="row" flexibleWidth="1" padding="0 0 0 0" '
+      .. 'textAlignment="MiddleCenter" onClick="weatherRangePick" text="%d" textColor="%s" colors="%s"/>', c, n, n,
+      on and ROW_LIT_TEXT or ROW_TEXT, on and ROW_LIT or ROW_COLORS)
+  end
+  rows[#rows + 1] = '<HorizontalLayout preferredHeight="28" flexibleHeight="0" spacing="4" childForceExpandWidth="false">'
+    .. table.concat(ranges) .. '</HorizontalLayout>'
+  rows[#rows + 1] = string.format('<Button id="weatherClear_%s" class="row" onClick="weatherClearAll" '
+    .. 'textAlignment="MiddleCenter" padding="0 0 0 0" text="Clear Weather/Terrain"/>', c)
+  return table.concat(rows, "\n  ")
+end
+
+function weatherHeight()   -- the headings, four rows of two, the removers, the range, the clear button
+  return MAPS_BASE + 18 + 7 * ROW_STEP
 end
 
 function refreshWeather(c)
   for _, w in ipairs(WEATHERS) do
-    UI.setAttribute("weatherRes_" .. c .. "_" .. w.key, "colors", weatherRowColors(w, weatherArmed[c] == w.key))
+    local colors, ink = pickButton(not w.remove and w.color or nil, w.key, weatherArmed[c])
+    UI.setAttribute("weatherRes_" .. c .. "_" .. w.key, "colors", colors)
+    UI.setAttribute("weatherRes_" .. c .. "_" .. w.key, "textColor", ink)
   end
   local range = weatherRange[c] or WEATHER_RANGE
   for _, n in ipairs(WEATHER_RANGES) do
-    UI.setAttribute("weatherRange_" .. c .. "_" .. n, "colors", n == range and "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7"
-      or "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4")
+    UI.setAttribute("weatherRange_" .. c .. "_" .. n, "colors", n == range and ROW_LIT or ROW_COLORS)
+    UI.setAttribute("weatherRange_" .. c .. "_" .. n, "textColor", n == range and ROW_LIT_TEXT or ROW_TEXT)
   end
 end
 
@@ -4092,23 +4148,23 @@ end
 
 
 ----------------------------------------------------------------------------------------------------
--- The damage calculator (the toolbar's calculator): the sheet's damageCalculator tab, one for the whole table.
+-- The damage calculator (the toolbar's burst cut by a blade): the sheet's damageCalculator tab, one for the whole table.
 -- Everyone who opens it sees and edits the same one (a single panel, shown to each player who has it open, like the
--- card lists), laid out like the sheet's tab. The attacker and defender are typed (any part of a name: the matching
--- Pokémon are listed under the cell, to the typist only) or picked: Pick inside the name cell, then a left-click on
--- a Pokémon on the table (it isn't picked up; a defender brings its HP along when it has taken damage). Beside each
--- name, its types and its move's type, as the sheet shows them. Everything else is the sheet's inputs, worked out
--- exactly as its formulas do:
---   Stages (-6..6) and base stat overrides: ATK, SPD, ACC, PWR for the attacker; DEF, SPD, EVS, HP for the
---     defender. An override replaces the base stat, except ACC (the final accuracy), EVS (the evasion multiplier)
---     and HP (the defender's HP now).
---   Secondary inputs: the crit (1.5 or 2.25: it also ignores the attacker's lowered ATK and the defender's raised
---     DEF), the d20 damage roll (1..20 = 81..100%), the direction (front, side or rear, 1x..4x), the height
---     difference, the distance walked before the attack (past 3 tiles, 5% less a tile), the attack's distance
---     (0..3), the defender's types and the move's type ("Neutral" = no type multiplier), and up to three extra ATK
---     and DEF multipliers. The crit, direction and types are chosen from lists (the sheet's dropdowns), the rest
---     typed.
--- The results: accuracy, damage and the defender's HP after it, and the defender's multiplier against each type.
+-- card lists). It works everything out exactly as the sheet's formulas do, but is laid out as cards, not cells:
+--   The attacker's and the defender's cards. The Pokémon is typed (any part of a name: the matching Pokémon are
+--     listed under the box, to the typist only) or picked: Pick inside the name box, then a left-click on a
+--     Pokémon on the table (it isn't picked up; a defender brings its HP along when it has taken damage). The card
+--     shows its types, its move and all its numbers: HP, ATK, DEF, SPD, the move's PWR and ACC, eATK (ATK x PWR) and
+--     eDEF (HP x DEF). The four the attack uses (ATK, SPD, ACC, PWR for the attacker; DEF, SPD, EVS, HP for the
+--     defender) stand in boxes: type over one to replace it (the sheet's base stat overrides; ACC typed is the final
+--     accuracy, EVS the evasion multiplier, HP the defender's HP now), and step its stage (-6..6) under it. The
+--     defender's type chips and the attacker's move chip open a list to change the type ("Neutral" = no type
+--     multiplier). Each card has up to three extra multipliers (ATK for the attacker, DEF for the defender).
+--   The attack: the side it comes from (front, side or rear, 1x..4x), the crit (1.5 or 2.25: it also ignores the
+--     attacker's lowered ATK and the defender's raised DEF), the attack's distance (0..3), the height difference,
+--     the d20 damage roll (1..20 = 81..100%) and the distance walked before it (past 3 tiles, 5% less a tile).
+--   The result: accuracy, damage (with the move's type against the defender) and the defender's HP after it, on a
+--     bar; and the defender's multiplier against each type.
 ----------------------------------------------------------------------------------------------------
 CALC_TYPES = { "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic",
   "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy" }
@@ -4132,19 +4188,26 @@ for i, t in ipairs(CALC_TYPES) do TYPE_INDEX[t] = i end
 DIRECTIONS = { Front = { 1, 0 }, Side = { 1.15, 5 }, Side2x = { 1.3, 10 }, Side3x = { 1.45, 15 }, Side4x = { 1.6, 20 },
   Rear = { 1.25, 10 }, Rear2x = { 1.5, 20 }, Rear3x = { 1.75, 30 }, Rear4x = { 2, 40 } }
 
--- The calculator's typed cells (the sheet's cells): what each takes. int: whole numbers only; lo/hi: limits.
+-- The calculator's numbers (the sheet's cells): what each takes. int: whole numbers only; lo/hi: limits. Most are
+-- typed; step: moved one at a time with − and + (signed: shown with its sign, green raised and red lowered);
+-- seg: chosen from a row of buttons.
 CALC_FIELDS = {
-  atkStage = { int = true, lo = -6, hi = 6 }, aspdStage = { int = true, lo = -6, hi = 6 },
-  accStage = { int = true, lo = -6, hi = 6 }, defStage = { int = true, lo = -6, hi = 6 },
-  dspdStage = { int = true, lo = -6, hi = 6 }, evaStage = { int = true, lo = -6, hi = 6 },
+  atkStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  aspdStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  accStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  defStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  dspdStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  evaStage = { int = true, lo = -6, hi = 6, step = true, signed = true },
   atkOvr = { lo = 0 }, aspdOvr = { lo = 0 }, accOvr = {}, pwrOvr = { lo = 0 },
   defOvr = { lo = 0 }, dspdOvr = { lo = 0 }, evaOvr = { lo = 0 }, hpOvr = {},
-  d20 = { int = true, lo = 1, hi = 20 }, height = { int = true, lo = -6, hi = 6 }, walk = { int = true, lo = 0, hi = 99 },
-  dist = { int = true, lo = 0, hi = 3 },
+  d20 = { int = true, lo = 1, hi = 20 },
+  height = { int = true, lo = -6, hi = 6, step = true, signed = true },
+  walk = { int = true, lo = 0, hi = 99, step = true },
+  dist = { int = true, lo = 0, hi = 3, seg = true },
   atkMisc1 = {}, atkMisc2 = {}, atkMisc3 = {}, defMisc1 = {}, defMisc2 = {}, defMisc3 = {},
   att = { mon = true }, def = { mon = true },
 }
--- The cells chosen from a list (the sheet's dropdowns): crit, direction and the type overrides ("None" = blank).
+-- The type overrides, chosen from a list ("None" = the Pokémon's or the move's own type).
 local function typeOptions(neutral)
   local list = { { label = "None" } }
   for _, t in ipairs(CALC_TYPES) do list[#list + 1] = { value = t, label = t } end
@@ -4152,38 +4215,61 @@ local function typeOptions(neutral)
   return list
 end
 CALC_MENUS = {
-  crit = { cols = 1, options = { { label = "None" }, { value = 1.5, label = "1.5" }, { value = 2.25, label = "2.25" } } },
-  dir = { cols = 1, options = {} },
   pType = { cols = 3, options = typeOptions() }, sType = { cols = 3, options = typeOptions() },
   mType = { cols = 3, options = typeOptions(true) },
 }
-for _, d in ipairs({ "Front", "Side", "Side2x", "Side3x", "Side4x", "Rear", "Rear2x", "Rear3x", "Rear4x" }) do
-  table.insert(CALC_MENUS.dir.options, { value = d, label = d })
-end
-CALC_MENU_ORDER = { "crit", "dir", "pType", "sType", "mType" }
--- The secondary inputs as the sheet has them (L9:N18): rows of { heading, cell }.
-CALC_SECONDARY = {
-  { { "Critical Mult.", "crit" }, { "D20", "d20" }, { "Direction", "dir" } },
-  { { "Height Diff.", "height" }, { "Walk Distance", "walk" }, { "ATK Distance", "dist" } },
-  { { "P Type Ovr.", "pType" }, { "S Type Ovr.", "sType" }, { "M Type Ovr.", "mType" } },
-  { { "Misc ATK Mult", "atkMisc1" }, { "Misc ATK Mult", "atkMisc2" }, { "Misc ATK Mult", "atkMisc3" } },
-  { { "Misc DEF Mult", "defMisc1" }, { "Misc DEF Mult", "defMisc2" }, { "Misc DEF Mult", "defMisc3" } },
+CALC_MENU_ORDER = { "pType", "sType", "mType" }
+-- The choices made with a row of buttons, one lit: the crit, the side attacked from and how many times its bonus
+-- counts (the sheet's Side2x, Rear3x...), the attack's distance.
+CALC_SEGS = {
+  crit = { { label = "None" }, { value = 1.5, label = "1.5×" }, { value = 2.25, label = "2.25×" } },
+  face = { { value = "Front", label = "Front" }, { value = "Side", label = "Side" }, { value = "Rear", label = "Rear" } },
+  times = { { value = 1, label = "1×" }, { value = 2, label = "2×" }, { value = 3, label = "3×" }, { value = 4, label = "4×" } },
+  dist = { { value = 0, label = "0" }, { value = 1, label = "1" }, { value = 2, label = "2" }, { value = 3, label = "3" } },
 }
--- The sheet's colours: text, headings, lines, a Pokémon knocked out; the type multipliers' cells (fill, text).
-CALC_INK, CALC_HEAD, CALC_LINE, CALC_RED = "#181A1B", "#CCCCCC", "#000000", "#CC0000"
-CALC_MULT_COLORS = { [0] = { "#2C3436", "#E6CC5B" }, [0.5625] = { "#7C0000", "#E6CC5B" }, [0.75] = { "#A40000", "#E6CC5B" },
-  [1] = { "#FFFFFF", "#181A1B" }, [1.5] = { "#4E9A06", "#E6CC5B" }, [2.25] = { "#73D216", "#E6CC5B" } }
-CALC_FLAT = "#00000000|#4285F430|#4285F460|#00000000"   -- a button over a cell: see-through, tinted under the pointer
+-- A direction's two parts (its side and how many times), and back to the sheet's name for it.
+DIR_PARTS = { Front = { "Front", 1 } }
+for _, face in ipairs({ "Side", "Rear" }) do
+  for n = 1, 4 do DIR_PARTS[face .. (n > 1 and (n .. "x") or "")] = { face, n } end
+end
+local function dirName(face, n)
+  if face == "Front" then return nil end   -- (blank: the sheet's Front)
+  return face .. (n > 1 and (n .. "x") or "")
+end
+-- Each Pokémon's card: the four numbers the attack uses (label, the box that replaces it, its stage), then the
+-- rest of its stats, only shown (label, which).
+CALC_CARDS = {
+  att = { title = "ATTACKER",
+    live = { { "ATK", "atkOvr", "atkStage" }, { "SPD", "aspdOvr", "aspdStage" }, { "ACC", "accOvr", "accStage" },
+      { "PWR", "pwrOvr" } },
+    shown = { { "HP", "hp" }, { "DEF", "def" }, { "RNG", "rng" }, { "eATK", "eatk" }, { "eDEF", "edef" } },
+    misc = "atkMisc" },
+  def = { title = "DEFENDER",
+    live = { { "DEF", "defOvr", "defStage" }, { "SPD", "dspdOvr", "dspdStage" }, { "EVS", "evaOvr", "evaStage" },
+      { "HP", "hpOvr" } },
+    shown = { { "ATK", "atk" }, { "PWR", "pwr" }, { "ACC", "acc" }, { "eATK", "eatk" }, { "eDEF", "edef" } },
+    misc = "defMisc" },
+}
+-- Colours: the cards on the panel, the dark boxes typed into, text (bright, soft, dim), the attacker's and the
+-- defender's accents, a raised and a lowered stage, a Pokémon knocked out; the type multipliers' cells (fill, text).
+CALC_CARD, CALC_WELL, CALC_INK, CALC_SOFT, CALC_DIM = "#1F2326", "#0B0D0E", "#F2F4F5", "#C3C9CE", "#87919A"
+CALC_SET = "#1D3554"   -- the box of a number typed over the Pokémon's own
+CALC_ATT, CALC_DEF, CALC_UP, CALC_DOWN, CALC_RED = "#F2784F", "#5BA8F5", "#7BD66A", "#FF6E63", "#FF5449"
+CALC_LINE = "#000000"
+CALC_MULT_COLORS = { [0] = { "#000000", "#9AA2A8" }, [0.5625] = { "#6B1712", "#FFD9D5" }, [0.75] = { "#A32A21", "#FFFFFF" },
+  [1] = { "#16191B", "#87919A" }, [1.5] = { "#3C8A1C", "#FFFFFF" }, [2.25] = { "#66C926", "#0C1A05" } }
+CALC_FLAT = "#00000000|#FFFFFF30|#FFFFFF55|#00000000"   -- a button over a chip: see-through, lit under the pointer
 CALC_CLEAR = "#00000000|#00000000|#00000000|#00000000"   -- a text box with no box of its own
-CALC_ON, CALC_OFF = "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7", "#E4E4E4|#B3D1FF|#8DB8F7|#E4E4E4"   -- Pick, waiting or not
--- Sizes: the cells' width inside the panel, a row with text boxes (a box shows nothing at all unless it is at
--- least 15 taller than its font: a 27-tall box hid 13-point text and showed 12), a heading row, the boxes' font, a
--- list's rows, a type in a type list.
-CALC_W, CALC_ROW, CALC_HEAD_ROW, CALC_FONT, CALC_MENU_ROW, CALC_TYPE_OPTION = 460, 28, 24, 12, 24, 66
-CALC_SUGGEST = 6   -- names listed under a name cell while typing
+CALC_ON, CALC_OFF = "#8DB8F7|#8DB8F7|#8DB8F7|#8DB8F7", "#30363B|#3E464C|#4B555C|#30363B"   -- a button, lit or not
+CALC_ON_INK, CALC_OFF_INK, CALC_NO_INK = "#0E141B", "#DCE1E5", "#5A626A"
+CALC_BAR = 170   -- the HP bar's length
+-- Sizes: the panel's width inside its padding, the lists' rows, a type in a type list. (A text box shows nothing
+-- at all unless it is at least 15 taller than its font.)
+CALC_W, CALC_MENU_ROW, CALC_TYPE_OPTION = 460, 24, 66
+CALC_SUGGEST = 6   -- names listed under a name box while typing
 calcState = calcState or {}   -- the calculator's inputs (survives the UI being rebuilt)
--- who has it open; who is picking a Pokémon from the table for which side; whose dropdown list is open; the names'
--- list under each name cell ({ color, names })
+-- who has it open; who is picking a Pokémon from the table for which side; whose type list is open; the names'
+-- list under each name box ({ color, names })
 calcViewers, calcPicking, calcMenus, calcSuggest = {}, {}, {}, {}
 
 local function trunc(x)
@@ -4218,8 +4304,9 @@ local function miscProduct(s, prefix)
   return (any and p > 0) and p or 1
 end
 
--- The sheet's formulas, in its order of operations: { acc, dmg, hp (after), hpNow, mType, types = { defender's } },
--- or nil without both Pokémon. acc is the move's own accuracy text where it has no number ("x").
+-- The sheet's formulas, in its order of operations: { acc, dmg, hp (after), hpNow, mType, types = { defender's },
+-- mult (the move's type against them) }, or nil without both Pokémon. acc is the move's own accuracy text where it
+-- has no number ("x").
 function calcResult(s)
   local A, D = stats[s.att or ""], stats[s.def or ""]
   if not (A and D) then return nil end
@@ -4245,6 +4332,7 @@ function calcResult(s)
       acc = am.acc
     end
   end
+  local mult = mType == "Neutral" and 1 or typeMult(mType, p1, p2)
   local dmg = nil
   if pwr and def > 0 then
     dmg = trunc(atk * pwr / def)
@@ -4252,10 +4340,10 @@ function calcResult(s)
       * ((s.dist or 0) > 0 and (1.05 - 0.1 * s.dist) or 1)
       * (s.d20 and (80 + s.d20) / 100 or 1)
       * (s.crit or 1)
-      * (mType == "Neutral" and 1 or typeMult(mType, p1, p2))
+      * mult
       * ((s.walk or 0) > 3 and (1 - 0.05 * (s.walk - 3)) or 1))
   end
-  return { acc = acc, dmg = dmg, hp = dmg and hpNow - dmg, hpNow = hpNow, mType = mType, types = { p1, p2 } }
+  return { acc = acc, dmg = dmg, hp = dmg and hpNow - dmg, hpNow = hpNow, mType = mType, types = { p1, p2 }, mult = mult }
 end
 
 -- A number as the sheet shows it: whole numbers without a point, others with what they need (up to 4 places).
@@ -4296,44 +4384,103 @@ local function calcText(key)
   return type(v) == "number" and calcNum(v) or v
 end
 
--- A type's cell: the sheet's colours (its conditional formatting): the type's colour with white text, Neutral grey.
+-- A type's chip: the type's colour with white text, Neutral grey, none a dark blank.
 local function typeCell(t)
-  if t == "Neutral" then return "#D9D9D9", CALC_INK end
+  if t == "Neutral" then return "#D9D9D9", "#181A1B" end
   if TYPE_COLORS[t or ""] then return TYPE_COLORS[t], "#FFFFFF" end
-  return "#FFFFFF", CALC_INK
+  return "#16191B", CALC_DIM
 end
 
--- Everything the panel shows, by element id: text, color (a cell's or a text's), textColor and colors (buttons'),
--- built into the panel's XML and set again whenever something changes.
+-- Everything the panel shows, by element id: text, color (a box's or a text's), textColor and colors (buttons'),
+-- hint (what a typed box shows while empty: the number it would replace), width, offset and active (the HP bar's
+-- parts). Built into the panel's XML and set again whenever something changes.
 function calcView()
-  local v, s = { text = {}, color = {}, textColor = {}, colors = {} }, calcState
-  for key in pairs(CALC_FIELDS) do v.text["calcIn_" .. key] = calcText(key) end
+  local v = { text = {}, color = {}, textColor = {}, colors = {}, hint = {}, width = {}, offset = {}, active = {} }
+  local s = calcState
+  for key, f in pairs(CALC_FIELDS) do
+    if not (f.step or f.seg) then v.text["calcIn_" .. key] = calcText(key) end
+  end
   local A, D = stats[s.att or ""], stats[s.def or ""]
+  local am, dm = A and A.move or {}, D and D.move or {}
   local at, dt = A and A.types or {}, D and D.types or {}
-  -- the type columns beside the names, as the sheet's: the attacker's own types and its move's type (or the move
-  -- override), the defender's types (or the overrides) and its own move's type
+  local r = calcResult(s)
+  -- the chips: the attacker's types and its move's type (or the override), the defender's types (or the
+  -- overrides) and its own move's type; the ones that can be changed are buttons, underlined while changed
   local types = {
-    att_p = at[1], att_s = at[2], att_m = A and (s.mType or (A.move or {}).type),
-    def_p = D and (s.pType or dt[1]), def_s = D and (s.sType or dt[2]), def_m = D and (D.move or {}).type,
+    att_p = at[1], att_s = at[2], mType = A and (s.mType or am.type),
+    pType = D and (s.pType or dt[1]), sType = D and (s.sType or dt[2]), def_m = dm.type,
   }
-  for _, k in ipairs({ "att_p", "att_s", "att_m", "def_p", "def_s", "def_m" }) do
+  for _, k in ipairs({ "att_p", "att_s", "def_m" }) do
     v.text["calcT_" .. k] = types[k] or ""
     v.color["calcTBg_" .. k], v.color["calcT_" .. k] = typeCell(types[k])
   end
   for key in pairs(CALC_MENUS) do
-    local id, val = "calcSel_" .. key, s[key]
-    v.text[id] = type(val) == "number" and calcNum(val) or (val or "")
-    v.color["calcSelBg_" .. key], v.textColor[id] = "#FFFFFF", CALC_INK
-    if key:find("Type$") then v.color["calcSelBg_" .. key], v.textColor[id] = typeCell(val) end
+    local id = "calcSel_" .. key
+    v.text[id] = types[key] or ""
+    v.color["calcSelBg_" .. key], v.textColor[id] = typeCell(types[key])
+    v.color["calcSelMark_" .. key] = s[key] and "#FFFFFF" or "#00000000"
   end
-  local r = calcResult(s)
+  -- each Pokémon's move, and its numbers: those shown in the boxes that replace one, and the rest
+  local function eff(a, b)
+    a, b = tonumber(a or ""), tonumber(b or "")
+    return a and b and calcNum(a * b) or ""
+  end
+  for side, mon in pairs({ att = A or false, def = D or false }) do
+    local m = mon and mon.move or {}
+    local class = (m.class and m.class ~= "N/A") and ("   ·   " .. m.class) or ""
+    v.text["calcMove_" .. side] = mon and ((m.name or "") .. class) or ""
+    local shown = mon and { hp = calcNum(mon.hp), atk = calcNum(mon.atk), def = calcNum(mon.def), rng = calcNum(mon.rng),
+      pwr = tostring(m.power or ""), acc = tostring(m.acc or ""), eatk = eff(mon.atk, m.power),
+      edef = eff(mon.hp, mon.def) } or {}
+    for _, st in ipairs(CALC_CARDS[side].shown) do v.text["calcStat_" .. side .. "_" .. st[2]] = shown[st[2]] or "" end
+  end
+  v.hint.calcIn_atkOvr, v.hint.calcIn_aspdOvr = A and calcNum(A.atk) or " ", A and calcNum(A.spd) or " "
+  v.hint.calcIn_accOvr, v.hint.calcIn_pwrOvr = A and tostring(am.acc or " ") or " ", A and tostring(am.power or " ") or " "
+  v.hint.calcIn_defOvr, v.hint.calcIn_dspdOvr = D and calcNum(D.def) or " ", D and calcNum(D.spd) or " "
+  v.hint.calcIn_evaOvr, v.hint.calcIn_hpOvr = D and "1" or " ", D and calcNum(D.hp) or " "
+  for _, card in pairs(CALC_CARDS) do   -- a box holding a number typed over the Pokémon's own is lit
+    for _, t in ipairs(card.live) do v.color["calcWell_" .. t[2]] = s[t[2]] ~= nil and CALC_SET or CALC_WELL end
+  end
+  -- the stages and the other numbers moved with − and +
+  for key, f in pairs(CALC_FIELDS) do
+    if f.step then
+      local n = s[key] or 0
+      v.text["calcVal_" .. key] = (f.signed and n > 0) and ("+" .. n) or calcNum(n)
+      v.color["calcVal_" .. key] = n == 0 and CALC_DIM or (not f.signed and CALC_INK) or (n > 0 and CALC_UP or CALC_DOWN)
+    end
+  end
+  -- the rows of buttons: the one that counts lit
+  local part = DIR_PARTS[s.dir or "Front"] or DIR_PARTS.Front
+  local chosen = { crit = s.crit, face = part[1], times = part[2], dist = s.dist or 0 }
+  for key, opts in pairs(CALC_SEGS) do
+    for i, o in ipairs(opts) do
+      local id, on = "calcSeg_" .. key .. "_" .. i, o.value == chosen[key]
+      if key == "times" and part[1] == "Front" then   -- (the front has no bonus to count)
+        v.colors[id], v.textColor[id] = CALC_OFF, CALC_NO_INK
+      else
+        v.colors[id], v.textColor[id] = on and CALC_ON or CALC_OFF, on and CALC_ON_INK or CALC_OFF_INK
+      end
+    end
+  end
+  -- the results: accuracy, damage (and the move's type against the defender), the HP left and its bar
   v.text.calcAcc = r and calcNum(r.acc) or ""
   v.text.calcDmg = r and r.dmg and calcNum(r.dmg) or ""
   v.text.calcHp = r and r.hp and calcNum(r.hp) or ""
   v.color.calcHp = (r and r.hp and r.hp <= 0) and CALC_RED or CALC_INK
+  v.text.calcHpMax = D and ("of " .. calcNum(D.hp)) or ""
+  local mc = r and r.mType and CALC_MULT_COLORS[r.mult]
+  v.text.calcEff = mc and (r.mType .. "  ×" .. calcNum(r.mult)) or ""
+  v.color.calcEffBg, v.color.calcEff = mc and mc[1] or "#00000000", mc and mc[2] or CALC_DIM
+  local now = D and math.max(0, math.min(1, (s.hpOvr or D.hp) / D.hp)) or 0
+  local left = (r and r.hp) and math.max(0, math.min(now, r.hp / D.hp)) or now
+  local leftW = math.floor(CALC_BAR * left + 0.5)
+  local lostW = math.floor(CALC_BAR * now + 0.5) - leftW
+  v.active.calcBarLeft, v.width.calcBarLeft = leftW > 0, math.max(1, leftW)
+  v.color.calcBarLeft = left > 0.5 and "#6CCB4A" or (left > 0.2 and "#E8C63A" or "#E5534B")
+  v.active.calcBarLost, v.width.calcBarLost, v.offset.calcBarLost = lostW > 0, math.max(1, lostW), leftW .. " 0"
   for i, t in ipairs(CALC_TYPES) do   -- the defender's multiplier against each type
-    local m = types.def_p and typeMult(t, types.def_p, types.def_s)
-    local c = m and CALC_MULT_COLORS[m] or { "#FFFFFF", CALC_INK }
+    local m = types.pType and typeMult(t, types.pType, types.sType)
+    local c = m and CALC_MULT_COLORS[m] or CALC_MULT_COLORS[1]
     v.text["calcType_" .. i] = m and calcNum(m) or ""
     v.color["calcTypeBg_" .. i], v.color["calcType_" .. i] = c[1], c[2]
   end
@@ -4341,11 +4488,12 @@ function calcView()
     local on = false
     for _, p in pairs(calcPicking) do on = on or p == side end
     v.colors["calcPick_" .. side] = on and CALC_ON or CALC_OFF
+    v.textColor["calcPick_" .. side] = on and CALC_ON_INK or CALC_OFF_INK
   end
   return v
 end
 
--- Show what the calculator holds now (the typed cells too, with `inputs`: after a swap, clear, pick or choice from
+-- Show what the calculator holds now (the typed boxes too, with `inputs`: after a swap, clear, pick or choice from
 -- the names' list, not while typing).
 function refreshCalc(inputs)
   local v = calcView()
@@ -4353,11 +4501,15 @@ function refreshCalc(inputs)
     if inputs or not id:find("^calcIn_") then UI.setAttribute(id, "text", t) end
   end
   for id, c in pairs(v.color) do UI.setAttribute(id, "color", c) end
-  for id, c in pairs(v.textColor) do UI.setAttribute(id, "textColor", c) end   -- (after the text: it resets it)
   for id, c in pairs(v.colors) do UI.setAttribute(id, "colors", c) end
+  for id, c in pairs(v.textColor) do UI.setAttribute(id, "textColor", c) end   -- (after the text: it resets it)
+  for id, t in pairs(v.hint) do UI.setAttribute(id, "placeholder", t) end
+  for id, w in pairs(v.width) do UI.setAttribute(id, "width", w) end
+  for id, o in pairs(v.offset) do UI.setAttribute(id, "offsetXY", o) end
+  for id, on in pairs(v.active) do UI.setAttribute(id, "active", on and "true" or "false") end
 end
 
--- The lists open under the dropdown cells: each shown only to the players who opened it.
+-- The lists open under the type chips: each shown only to the players who opened it.
 function showCalcMenus()
   for key in pairs(CALC_MENUS) do
     local who = {}
@@ -4369,7 +4521,7 @@ function showCalcMenus()
   end
 end
 
--- The names matching what's being typed into a name cell, in a list under it (only the typist sees it).
+-- The names matching what's being typed into a name box, in a list under it (only the typist sees it).
 function showSuggestions(side)
   local sug = calcSuggest[side]
   local n = sug and #sug.names or 0
@@ -4408,7 +4560,7 @@ function setCalcShown(c, on)
   end
 end
 
--- A cell typed into: what it means is kept and shown to everyone (a name as the Pokémon found: the first in its list).
+-- A box typed into: what it means is kept and shown to everyone (a name as the Pokémon found: the first in its list).
 function calcEdited(_, value, id)
   local key = tostring(id or ""):match("^calcIn_(%w+)$")
   if not CALC_FIELDS[key] then return end
@@ -4416,7 +4568,7 @@ function calcEdited(_, value, id)
   UI.setAttribute(id, "text", calcText(key))
   refreshCalc()
   local sug = calcSuggest[key]
-  if sug then   -- the names' list goes a moment later: leaving the cell by clicking a name in it must still pick it
+  if sug then   -- the names' list goes a moment later: leaving the box by clicking a name in it must still pick it
     Wait.time(function()
       if calcSuggest[key] == sug then
         calcSuggest[key] = nil
@@ -4426,12 +4578,12 @@ function calcEdited(_, value, id)
   end
 end
 
--- Typing a name: the matching Pokémon in a list under the cell.
+-- Typing a name: the matching Pokémon in a list under the box.
 function calcTyping(player, value, id)
   local side = tostring(id or ""):match("^calcIn_(%a+)$")
   if (side ~= "att" and side ~= "def") or not player then return end
   value = tostring(value or "")
-  if value == calcText(side) then return end   -- (the cell being set to the name chosen)
+  if value == calcText(side) then return end   -- (the box being set to the name chosen)
   local names = {}
   if value:find("%S") and catalog.dex then
     local _, hits = search("dex", value, 0)
@@ -4456,7 +4608,7 @@ function calcSuggestPick(_, button, id)
   refreshCalc(true)
 end
 
--- A dropdown cell clicked (crit, direction, a type override): its list opens under it (again: it closes).
+-- A type chip clicked (the defender's types, the attacker's move): its list opens under it (again: it closes).
 function calcMenu(player, button, id)
   if NOT_LEFT[button] then return end
   local key = tostring(id or ""):match("^calcSel_(%w+)$")
@@ -4466,7 +4618,7 @@ function calcMenu(player, button, id)
   showCalcMenus()
 end
 
--- A choice in a dropdown's list.
+-- A choice in a type list.
 function calcOption(player, button, id)
   if NOT_LEFT[button] then return end
   local key, i = tostring(id or ""):match("^calcOpt_(%w+)_(%d+)$")
@@ -4475,6 +4627,37 @@ function calcOption(player, button, id)
   calcState[key] = o.value
   if calcMenus[player.color] == key then calcMenus[player.color] = nil end
   showCalcMenus()
+  refreshCalc()
+end
+
+-- A − or + beside a number (a stage, the height difference, the distance walked): one down or up, within its limits.
+function calcStep(_, button, id)
+  if NOT_LEFT[button] then return end
+  local key, way = tostring(id or ""):match("^calcStep_(%w+)_([mp])$")
+  local f = CALC_FIELDS[key or ""]
+  if not (f and f.step) then return end
+  local n = math.max(f.lo, math.min(f.hi, (calcState[key] or 0) + (way == "p" and 1 or -1)))
+  calcState[key] = n ~= 0 and n or nil
+  refreshCalc()
+end
+
+-- A button in a row of choices (the crit, the side attacked from and how many times, the attack's distance).
+function calcSeg(_, button, id)
+  if NOT_LEFT[button] then return end
+  local key, i = tostring(id or ""):match("^calcSeg_(%a+)_(%d+)$")
+  local o = CALC_SEGS[key or ""] and CALC_SEGS[key][tonumber(i)]
+  if not o then return end
+  local s = calcState
+  local part = DIR_PARTS[s.dir or "Front"] or DIR_PARTS.Front
+  if key == "crit" then
+    s.crit = o.value
+  elseif key == "face" then
+    s.dir = dirName(o.value, part[2])
+  elseif key == "times" then
+    s.dir = dirName(part[1], o.value)
+  elseif key == "dist" then
+    s.dist = o.value > 0 and o.value or nil
+  end
   refreshCalc()
 end
 
@@ -4495,7 +4678,7 @@ function calcClear(_, button)
   refreshCalc(true)
 end
 
--- Pick (inside a name cell): the next left-click on a Pokémon on the table puts it there (again: never mind).
+-- Pick (inside a name box): the next left-click on a Pokémon on the table puts it there (again: never mind).
 function calcPick(player, button, id)
   if NOT_LEFT[button] then return end
   local side = tostring(id or ""):match("^calcPick_(%a+)$")
@@ -4504,7 +4687,7 @@ function calcPick(player, button, id)
   refreshCalc()
 end
 
--- A Pokémon clicked while picking: its name in that side's cell (a defender that has taken damage: its HP too).
+-- A Pokémon clicked while picking: its name in that side's box (a defender that has taken damage: its HP too).
 function calcFromFigure(c, obj)
   local side = calcPicking[c]
   calcPicking[c] = nil
@@ -4518,13 +4701,14 @@ function calcFromFigure(c, obj)
   refreshCalc(true)
 end
 
--- The panel: one for everyone, hanging from the dock like the others, laid out like the sheet's tab: blocks of
--- cells with thin lines between them (grey headings, white cells, the sheet's colours), placed by hand.
---   top:       Swap | Pokemon | P Type | S Type | M Type, then the Attacker and Defender rows (B3:F5)
---   primary:   Clear, Attacker Stats ATK SPD ACC PWR, Defender Stats DEF SPD EVS HP: Stages, BS Overrides (B8:J11)
---   secondary: the sheet's L8:N18 (heading over each cell), the Results stacked beside them (B22:D24)
---   last:      Type Defense Multipliers (B15:J19)
--- The names' lists and the dropdowns' lists come last in the XML, so they are drawn over the cells below them.
+-- The panel: one for everyone, hanging from the dock like the others. Five cards down it, everything placed by hand:
+--   the attacker and the defender: the name (typed, or Pick), the Pokémon's types, its move; the four numbers the
+--     attack uses, each a box showing the Pokémon's own number until another is typed over it, with its stage
+--     under it; the rest of its stats; its three extra multipliers
+--   the attack: the side it comes from, the crit, its distance, the height difference, the d20, the distance walked
+--   the result: accuracy, damage (with the move's type against the defender), the HP left and its bar
+--   the defender's multiplier against every type
+-- The names' lists and the type lists come last in the XML, so they are drawn over what's below them.
 function calcXml()
   local v = calcView()
   local out, popups = {}, {}
@@ -4532,155 +4716,218 @@ function calcXml()
     return string.format('rectAlignment="UpperLeft" offsetXY="%d %d" width="%d" height="%d"', x, -y, w, h)
   end
   local function idAttr(id) return id and (' id="' .. id .. '"') or "" end
-  -- A block of cells with 1-unit lines between and round them: where a cell (or a merge of several) lies inside
-  -- the lines, and the block's bottom.
-  local function grid(x0, y0, cols, rows)
-    local xs, ys = { x0 }, { y0 }
-    for i, w in ipairs(cols) do xs[i + 1] = xs[i] + w end
-    for i, h in ipairs(rows) do ys[i + 1] = ys[i] + h end
-    out[#out + 1] = string.format('<Panel %s color="%s"/>', rect(x0, y0, xs[#xs] - x0 + 1, ys[#ys] - y0 + 1), CALC_LINE)
-    return function(c1, r1, c2, r2)
-      c2, r2 = c2 or c1, r2 or r1
-      return { x = xs[c1] + 1, y = ys[r1] + 1, w = xs[c2 + 1] - xs[c1] - 1, h = ys[r2 + 1] - ys[r1] - 1 }
-    end, ys[#ys] + 1
+  local function panel(x, y, w, h, color, inner, id)
+    out[#out + 1] = string.format('<Panel%s %s color="%s">%s</Panel>', idAttr(id), rect(x, y, w, h), color, inner or "")
   end
-  local function cellXml(r, color, inner, id)
-    out[#out + 1] = string.format('<Panel%s %s color="%s">%s</Panel>', idAttr(id), rect(r.x, r.y, r.w, r.h), color,
-      inner or "")
+  local function text(x, y, w, h, str, size, ink, align, bold, id)
+    out[#out + 1] = string.format('<Text%s %s fontSize="%d"%s color="%s" alignment="%s">%s</Text>', idAttr(id),
+      rect(x, y, w, h), size, bold and ' fontStyle="Bold"' or "", (id and v.color[id]) or ink, align or "MiddleCenter",
+      xmlText((id and v.text[id]) or str or ""))
   end
-  local function textXml(id, text, ink, size, bold)
-    return string.format('<Text%s fontSize="%d"%s color="%s" alignment="MiddleCenter">%s</Text>', idAttr(id), size,
-      bold and ' fontStyle="Bold"' or "", ink or CALC_INK, xmlText(text or ""))
+  -- a typed box: a see-through text box on a dark well; `extra`: room kept at its right and what goes there (the
+  -- text then starts at the left, a little in)
+  local function well(x, y, w, h, key, size, extra)
+    local id = "calcIn_" .. key
+    panel(x, y, w, h, v.color["calcWell_" .. key] or CALC_WELL, string.format('<InputField id="%s" onEndEdit="calcEdited"%s rectAlignment="MiddleLeft" '
+      .. 'offsetXY="%d 0" width="%d" height="%d" fontSize="%d" textColor="%s" textAlignment="%s" colors="%s" '
+      .. 'selectionColor="#8DB8F766" characterLimit="30" placeholder="%s" text="%s"/>%s', id,
+      extra and ' onValueChanged="calcTyping"' or "", extra and 6 or 0, w - (extra and (extra.w + 6) or 0), h, size,
+      CALC_INK, extra and "MiddleLeft" or "MiddleCenter", CALC_CLEAR,
+      xmlText(v.hint[id] or (extra and "Type part of a name...") or " "), xmlText(v.text[id]),
+      extra and extra.xml or ""), v.color["calcWell_" .. key] and ("calcWell_" .. key))
   end
-  local function head(r, text) cellXml(r, CALC_HEAD, textXml(nil, text, CALC_INK, 12, true)) end
-  local function value(r, id, bgId, size, bold)   -- a cell showing something worked out
-    cellXml(r, bgId and v.color[bgId] or "#FFFFFF", textXml(id, v.text[id], v.color[id], size, bold), bgId)
+  local function push(x, y, w, h, id, label, onClick, size, bold)   -- a button
+    out[#out + 1] = string.format('<Button%s %s onClick="%s" text="%s" fontSize="%d"%s textColor="%s" colors="%s" '
+      .. 'padding="0 0 0 0"/>', idAttr(id), rect(x, y, w, h), onClick, xmlText(label), size,
+      bold and ' fontStyle="Bold"' or "", (id and v.textColor[id]) or CALC_OFF_INK, (id and v.colors[id]) or CALC_OFF)
   end
-  -- a typed cell: a see-through text box on the cell's white (no box of its own); `extra`: room kept at its right
-  -- and what goes there
-  local function input(r, key, extra)
-    cellXml(r, "#FFFFFF", string.format('<InputField id="calcIn_%s" onEndEdit="calcEdited"%s rectAlignment="MiddleLeft" '
-      .. 'width="%d" height="%d" fontSize="%d" textColor="%s" textAlignment="MiddleCenter" colors="%s" '
-      .. 'selectionColor="#4285F466" characterLimit="30" placeholder=" " text="%s"/>%s', key,
-      extra and ' onValueChanged="calcTyping"' or "", r.w - (extra and extra.w or 0), r.h, CALC_FONT, CALC_INK,
-      CALC_CLEAR, xmlText(v.text["calcIn_" .. key]), extra and extra.xml or ""))
+  -- a type's chip; with `key` it is a button that opens that type list (a white line under it while changed)
+  local function chip(x, y, w, h, name, key)
+    if not key then
+      return panel(x, y, w, h, v.color["calcTBg_" .. name], string.format('<Text id="calcT_%s" fontSize="12" '
+        .. 'fontStyle="Bold" color="%s" alignment="MiddleCenter">%s</Text>', name, v.color["calcT_" .. name],
+        xmlText(v.text["calcT_" .. name])), "calcTBg_" .. name)
+    end
+    local id = "calcSel_" .. key
+    panel(x, y, w, h, v.color["calcSelBg_" .. key], string.format('<Button id="%s" onClick="calcMenu" width="100%%" '
+      .. 'height="100%%" text="%s" fontSize="12" fontStyle="Bold" textColor="%s" colors="%s" padding="0 0 0 0"/>'
+      .. '<Panel id="calcSelMark_%s" rectAlignment="LowerCenter" width="%d" height="2" color="%s"/>', id,
+      xmlText(v.text[id]), v.textColor[id], CALC_FLAT, key, w, v.color["calcSelMark_" .. key]), "calcSelBg_" .. key)
   end
-  -- a button that looks like a cell: the cell's colour under a see-through button (tinted under the pointer)
-  local function button(r, id, text, onClick, bg, bgId, size, bold, ink)
-    cellXml(r, bg, string.format('<Button%s onClick="%s" width="100%%" height="100%%" text="%s" fontSize="%d"%s '
-      .. 'textColor="%s" colors="%s" padding="0 0 0 0"/>', idAttr(id), onClick, xmlText(text or ""), size,
-      bold and ' fontStyle="Bold"' or "", ink or CALC_INK, CALC_FLAT), bgId)
+  local function stepper(x, y, w, h, key, bw)   -- − number +
+    push(x, y, bw, h, "calcStep_" .. key .. "_m", "−", "calcStep", 14, true)
+    text(x + bw, y, w - 2 * bw, h, nil, 13, nil, "MiddleCenter", true, "calcVal_" .. key)
+    push(x + w - bw, y, bw, h, "calcStep_" .. key .. "_p", "+", "calcStep", 14, true)
   end
-  local function crossed(r)   -- a cell the sheet strikes through (there is no PWR or HP stage)
-    cellXml(r, "#FFFFFF", string.format('<Panel width="%d" height="1" rotation="0 0 %.1f" color="#8C8C8C"/>',
-      math.floor(math.sqrt(r.w * r.w + r.h * r.h) + 0.5), math.deg(math.atan(r.h / r.w))))
+  local function segments(x, y, w, h, key, gap)   -- a row of choices, x..x+w
+    local n = #CALC_SEGS[key]
+    local bw = (w - (n - 1) * gap) / n
+    for i, o in ipairs(CALC_SEGS[key]) do
+      push(math.floor(x + (i - 1) * (bw + gap) + 0.5), y, math.floor(bw + 0.5), h, "calcSeg_" .. key .. "_" .. i, o.label,
+        "calcSeg", 13)
+    end
+  end
+  -- A card: what's added between `open` and `close` goes inside it, placed from the card's own corner.
+  local outer = nil
+  local function open() outer, out = out, {} end
+  local function close(x, y, w, h, color)
+    local inner = table.concat(out, "\n    ")
+    out, outer = outer, nil
+    out[#out + 1] = string.format('<Panel %s color="%s">\n    %s\n  </Panel>', rect(x, y, w, h), color, inner)
   end
 
-  local P, W, R, H = PANEL_PAD, CALC_W, CALC_ROW, CALC_HEAD_ROW
+  local P, W = PANEL_PAD, CALC_W
   local y = P
-  out[#out + 1] = string.format('<Text class="title" %s>Damage calculator</Text>', rect(P, y, W - 32, 28))
+  out[#out + 1] = string.format('<Text class="title" %s>Damage Calculator</Text>', rect(P, y, W - 170, 28))
+  push(P + W - 152, y + 2, 56, 24, "calcSwap", "Swap", "calcSwap", 13)
+  push(P + W - 92, y + 2, 56, 24, "calcClear", "Clear", "calcClear", 13)
   out[#out + 1] = string.format('<Button class="close" %s onClick="closePanel" text="X"/>', rect(P + W - 28, y, 28, 28))
   y = y + 34
 
-  -- the two Pokémon and their types
+  -- the two Pokémon
   local nameCells, menuCells = {}, {}
-  local cell, bottom = grid(P, y, { 95, 172, 64, 64, 64 }, { R, R, R })
-  button(cell(1, 1), "calcSwap", "Swap", "calcSwap", "#FFFFFF", nil, 12, true)
-  for i, h in ipairs({ "Pokemon", "P Type", "S Type", "M Type" }) do head(cell(i + 1, 1), h) end
-  for row, side in ipairs({ { "att", "Attacker" }, { "def", "Defender" } }) do
-    local r = cell(2, row + 1)
-    head(cell(1, row + 1), side[2])
-    input(r, side[1], { w = 46, xml = string.format('<Button id="calcPick_%s" onClick="calcPick" rectAlignment="MiddleRight" '
-      .. 'offsetXY="-3 0" width="40" height="%d" text="Pick" fontSize="12" textColor="%s" colors="%s"/>', side[1],
-      r.h - 6, CALC_INK, v.colors["calcPick_" .. side[1]]) })
-    nameCells[side[1]] = r
-    for i, t in ipairs({ "p", "s", "m" }) do
-      local k = side[1] .. "_" .. t
-      value(cell(i + 2, row + 1), "calcT_" .. k, "calcTBg_" .. k, 12)
-    end
-  end
-  y = bottom + 10
-
-  -- the primary inputs
-  cell, bottom = grid(P, y, { 95, 46, 45, 46, 45, 46, 45, 46, 45 }, { H, H, R, R })
-  button(cell(1, 1, 1, 2), "calcClear", "Clear", "calcClear", CALC_HEAD, nil, 12, true)
-  head(cell(2, 1, 5, 1), "Attacker Stats")
-  head(cell(6, 1, 9, 1), "Defender Stats")
-  for i, h in ipairs({ "ATK", "SPD", "ACC", "PWR", "DEF", "SPD", "EVS", "HP" }) do head(cell(i + 1, 2), h) end
-  head(cell(1, 3), "Stages")
-  head(cell(1, 4), "BS Overrides")
-  for i, key in ipairs({ "atkStage", "aspdStage", "accStage", false, "defStage", "dspdStage", "evaStage", false }) do
-    if key then input(cell(i + 1, 3), key) else crossed(cell(i + 1, 3)) end
-  end
-  for i, key in ipairs({ "atkOvr", "aspdOvr", "accOvr", "pwrOvr", "defOvr", "dspdOvr", "evaOvr", "hpOvr" }) do
-    input(cell(i + 1, 4), key)
-  end
-  y = bottom + 10
-
-  -- the secondary inputs, a heading over each cell, and the results beside them
-  cell, bottom = grid(P, y, { 100, 100, 100 }, { H, H, R, H, R, H, R, H, R, H, R })
-  head(cell(1, 1, 3, 1), "Secondary Inputs")
-  for n, list in ipairs(CALC_SECONDARY) do
-    for col, f in ipairs(list) do
-      head(cell(col, 2 * n), f[1])
-      local r, key = cell(col, 2 * n + 1), f[2]
-      if CALC_MENUS[key] then
-        menuCells[key] = r
-        local id = "calcSel_" .. key
-        button(r, id, v.text[id], "calcMenu", v.color["calcSelBg_" .. key], "calcSelBg_" .. key, CALC_FONT, false,
-          v.textColor[id])
+  local X = 11   -- from a card's left edge to what's in it (past the stripe); 8 at its right
+  for _, side in ipairs({ "att", "def" }) do
+    local card, att, H = CALC_CARDS[side], side == "att", 168
+    open()
+    panel(0, 0, 3, H, att and CALC_ATT or CALC_DEF)
+    text(X, 7, 200, 16, card.title, 11, att and CALC_ATT or CALC_DEF, "MiddleLeft", true)
+    -- the name, with Pick inside its box; the Pokémon's two types at the right
+    well(X, 26, 238, 32, side, 15, { w = 50, xml = string.format('<Button id="calcPick_%s" onClick="calcPick" '
+      .. 'rectAlignment="MiddleRight" offsetXY="-4 0" width="44" height="24" text="Pick" fontSize="12" textColor="%s" '
+      .. 'colors="%s"/>', side, v.textColor["calcPick_" .. side], v.colors["calcPick_" .. side]) })
+    nameCells[side] = { x = P + X, y = y + 26, w = 238, h = 32 }
+    for i, t in ipairs({ "p", "s" }) do
+      local cx = W - 8 - (3 - i) * 74 + 4
+      if att then
+        chip(cx, 30, 70, 24, "att_" .. t)
       else
-        input(r, key)
+        chip(cx, 30, 70, 24, nil, t .. "Type")
+        menuCells[t .. "Type"] = { x = P + cx, y = y + 30, w = 70, h = 24 }
       end
     end
+    -- its move: the type, then the name and class
+    if att then
+      chip(X, 64, 70, 22, nil, "mType")
+      menuCells.mType = { x = P + X, y = y + 64, w = 70, h = 22 }
+    else
+      chip(X, 64, 70, 22, "def_m")
+    end
+    text(X + 80, 64, W - X - 88, 22, nil, 13, CALC_SOFT, "MiddleLeft", false, "calcMove_" .. side)
+    -- the four numbers the attack uses: the box that replaces each, its stage under it
+    for i, t in ipairs(card.live) do
+      local tx = X + (i - 1) * 54
+      text(tx, 92, 50, 14, t[1], 10, CALC_DIM, "MiddleCenter", true)
+      well(tx, 106, 50, 30, t[2], 14)
+      if t[3] then stepper(tx, 140, 50, 20, t[3], 16) end
+    end
+    panel(X + 217, 94, 1, 64, "#343A3F")
+    -- the rest of its stats, and its extra multipliers under them
+    local rx = X + 222
+    for i, st in ipairs(card.shown) do
+      text(rx + (i - 1) * 44, 92, 44, 14, st[1], 10, CALC_DIM, "MiddleCenter", true)
+      text(rx + (i - 1) * 44, 106, 44, 20, nil, 13, CALC_SOFT, "MiddleCenter", false, "calcStat_" .. side .. "_" .. st[2])
+    end
+    text(rx + 2, 130, 70, 30, "Multipliers", 11, CALC_DIM, "MiddleLeft", true)
+    for i = 1, 3 do well(rx + 72 + (i - 1) * 49, 130, 46, 30, card.misc .. i, 13) end
+    close(P, y, W, H, CALC_CARD)
+    y = y + H + 6
   end
-  local left = bottom - y - 1 - 4 * H   -- the results' three values share what the headings leave
-  local rcell = grid(P + 311, y, { W - 312 }, { H, H, math.floor(left / 3), H, math.floor(left / 3), H,
-    left - 2 * math.floor(left / 3) })
-  head(rcell(1, 1), "Results")
-  for i, res in ipairs({ { "Accuracy", "calcAcc" }, { "Damage", "calcDmg" }, { "Final HP", "calcHp" } }) do
-    head(rcell(1, 2 * i), res[1])
-    value(rcell(1, 2 * i + 1), res[2], nil, 24, true)
+
+  -- the attack
+  do
+    local H, L, R = 108, 70, 268   -- the labels' width; where the right half starts
+    open()
+    text(X, 8, L, 28, "Direction", 12, CALC_SOFT, "MiddleLeft")
+    segments(X + L, 8, 190, 28, "face", 2)
+    segments(X + R, 8, W - 8 - X - R, 28, "times", 2)
+    text(X, 40, L, 28, "Critical", 12, CALC_SOFT, "MiddleLeft")
+    segments(X + L, 40, 190, 28, "crit", 2)
+    text(X + R, 40, 62, 28, "Dropoff", 12, CALC_SOFT, "MiddleLeft")
+    segments(X + R + 62, 40, W - 8 - X - R - 62, 28, "dist", 2)
+    text(X, 72, L, 28, "Height", 12, CALC_SOFT, "MiddleLeft")
+    stepper(X + L, 74, 84, 24, "height", 24)
+    text(X + L + 100, 72, 34, 28, "d20", 12, CALC_SOFT, "MiddleLeft")
+    well(X + L + 134, 72, 56, 28, "d20", 13)
+    text(X + R, 72, 62, 28, "Walked", 12, CALC_SOFT, "MiddleLeft")
+    stepper(X + R + 62, 74, W - 8 - X - R - 62, 24, "walk", 24)
+    close(P, y, W, H, CALC_CARD)
+    y = y + H + 6
   end
-  y = bottom + 10
+
+  -- the result
+  do
+    local H = 90
+    open()
+    text(X, 8, 100, 14, "ACCURACY", 10, CALC_DIM, "MiddleLeft", true)
+    text(X, 22, 110, 38, nil, 28, CALC_INK, "MiddleLeft", true, "calcAcc")
+    text(X + 120, 8, 100, 14, "DAMAGE", 10, CALC_DIM, "MiddleLeft", true)
+    text(X + 120, 22, 140, 38, nil, 28, CALC_INK, "MiddleLeft", true, "calcDmg")
+    panel(X + 120, 62, 110, 18, v.color.calcEffBg, string.format('<Text id="calcEff" fontSize="11" fontStyle="Bold" '
+      .. 'color="%s" alignment="MiddleCenter">%s</Text>', v.color.calcEff, xmlText(v.text.calcEff)), "calcEffBg")
+    local bx = W - 8 - CALC_BAR
+    text(bx, 8, 100, 14, "HP LEFT", 10, CALC_DIM, "MiddleLeft", true)
+    text(bx, 22, 110, 38, nil, 28, CALC_INK, "MiddleLeft", true, "calcHp")
+    text(bx + 110, 36, CALC_BAR - 110, 22, nil, 13, CALC_DIM, "MiddleRight", false, "calcHpMax")
+    panel(bx, 66, CALC_BAR, 10, CALC_WELL, string.format(
+      '<Panel id="calcBarLeft" active="%s" rectAlignment="MiddleLeft" width="%d" height="10" color="%s"/>'
+      .. '<Panel id="calcBarLost" active="%s" rectAlignment="MiddleLeft" offsetXY="%s" width="%d" height="10" color="#8E2A22"/>',
+      v.active.calcBarLeft and "true" or "false", v.width.calcBarLeft, v.color.calcBarLeft,
+      v.active.calcBarLost and "true" or "false", v.offset.calcBarLost, v.width.calcBarLost))
+    close(P, y, W, H, CALC_CARD)
+    y = y + H + 6
+  end
 
   -- the defender's multiplier against each type
-  cell, bottom = grid(P, y, { 51, 51, 51, 51, 51, 51, 51, 51, 51 }, { H, 22, H, 22, H })
-  head(cell(1, 1, 9, 1), "Type Defense Multipliers")
-  for i, t in ipairs(CALC_TYPES) do
-    local col, row = (i - 1) % 9 + 1, i <= 9 and 2 or 4
-    cellXml(cell(col, row), TYPE_COLORS[t], textXml(nil, t, "#FFFFFF", 11))
-    value(cell(col, row + 1), "calcType_" .. i, "calcTypeBg_" .. i, 12)
+  do
+    local H = 106
+    open()
+    text(X, 7, 200, 14, "DEFENDER TAKES", 10, CALC_DIM, "MiddleLeft", true)
+    for i, t in ipairs(CALC_TYPES) do
+      local cx, cy = 10 + ((i - 1) % 9) * 49, i <= 9 and 24 or 64
+      panel(cx, cy, 48, 16, TYPE_COLORS[t], string.format('<Text fontSize="10" fontStyle="Bold" color="#FFFFFF" '
+        .. 'alignment="MiddleCenter">%s</Text>', t))
+      panel(cx, cy + 16, 48, 20, v.color["calcTypeBg_" .. i], string.format('<Text id="calcType_%d" fontSize="12" '
+        .. 'fontStyle="Bold" color="%s" alignment="MiddleCenter">%s</Text>', i, v.color["calcType_" .. i],
+        v.text["calcType_" .. i]), "calcTypeBg_" .. i)
+    end
+    close(P, y, W, H, CALC_CARD)
+    y = y + H
   end
-  local height = bottom + P
+  local height = y + P
 
-  -- the names matching what's typed, under each name cell
+  -- the names matching what's typed, under each name box
   for _, side in ipairs({ "att", "def" }) do
     local r, rows = nameCells[side], {}
     for i = 1, CALC_SUGGEST do
-      rows[i] = string.format('<Panel id="calcSugCell_%s_%d" %s color="#FFFFFF"><Button id="calcSugRow_%s_%d" '
-        .. 'onClick="calcSuggestPick" width="100%%" height="100%%" text=" " fontSize="%d" textColor="%s" '
+      rows[i] = string.format('<Panel id="calcSugCell_%s_%d" %s color="#2B3136"><Button id="calcSugRow_%s_%d" '
+        .. 'onClick="calcSuggestPick" width="100%%" height="100%%" text=" " fontSize="13" textColor="%s" '
         .. 'textAlignment="MiddleLeft" padding="8 0 0 0" colors="%s"/></Panel>', side, i,
-        rect(1, 1 + (i - 1) * (CALC_MENU_ROW + 1), r.w, CALC_MENU_ROW), side, i, CALC_FONT, CALC_INK, CALC_FLAT)
+        rect(1, 1 + (i - 1) * (CALC_MENU_ROW + 1), r.w, CALC_MENU_ROW), side, i, CALC_INK, CALC_FLAT)
     end
     popups[#popups + 1] = string.format('<Panel id="calcSug_%s" active="false" %s color="%s">%s</Panel>', side,
       rect(r.x - 1, r.y + r.h, r.w + 2, CALC_SUGGEST * (CALC_MENU_ROW + 1) + 1), CALC_LINE, table.concat(rows))
   end
-  -- each dropdown's list, under its cell
+  -- each type list, under its chip (kept inside the panel)
   for _, key in ipairs(CALC_MENU_ORDER) do
     local m, r, opts = CALC_MENUS[key], menuCells[key], {}
-    local cw = m.cols == 1 and r.w or CALC_TYPE_OPTION
+    local cw = CALC_TYPE_OPTION
     for i, o in ipairs(m.options) do
       local col, row = (i - 1) % m.cols, math.floor((i - 1) / m.cols)
-      local bg, ink = "#FFFFFF", CALC_INK
-      if key:find("Type$") then bg, ink = typeCell(o.value) end
+      local bg, ink = typeCell(o.value)
+      if not o.value then bg, ink = "#2B3136", CALC_INK end
       opts[i] = string.format('<Panel %s color="%s"><Button id="calcOpt_%s_%d" onClick="calcOption" width="100%%" '
         .. 'height="100%%" text="%s" fontSize="12" textColor="%s" colors="%s" padding="0 0 0 0"/></Panel>',
         rect(1 + col * (cw + 1), 1 + row * (CALC_MENU_ROW + 1), cw, CALC_MENU_ROW), bg, key, i, xmlText(o.label), ink,
         CALC_FLAT)
     end
+    for i = #m.options + 1, math.ceil(#m.options / m.cols) * m.cols do   -- the last row's empty places
+      opts[i] = string.format('<Panel %s color="#2B3136"/>', rect(1 + ((i - 1) % m.cols) * (cw + 1),
+        1 + math.floor((i - 1) / m.cols) * (CALC_MENU_ROW + 1), cw, CALC_MENU_ROW))
+    end
+    local mw = m.cols * (cw + 1) + 1
     popups[#popups + 1] = string.format('<Panel id="calcMenu_%s" active="false" %s color="%s">%s</Panel>', key,
-      rect(r.x - 1, r.y + r.h, m.cols * (cw + 1) + 1, math.ceil(#m.options / m.cols) * (CALC_MENU_ROW + 1) + 1),
+      rect(math.min(r.x - 1, P + W - mw), r.y + r.h, mw, math.ceil(#m.options / m.cols) * (CALC_MENU_ROW + 1) + 1),
       CALC_LINE, table.concat(opts))
   end
 
@@ -4692,4 +4939,506 @@ function calcXml()
     .. 'color="#141414F2" outline="#303030" outlineSize="1 1">\n  %s\n  %s\n</Panel>\n',
     #viewers > 0 and "true" or "false", #viewers > 0 and (' visibility="' .. table.concat(viewers, "|") .. '"') or "",
     W + 2 * P, height, table.concat(out, "\n  "), table.concat(popups, "\n  "))
+end
+
+
+----------------------------------------------------------------------------------------------------
+-- The filter search (the toolbar's magnifying glass): the sheet's filterSearch tab. Each player has their own
+-- (what they look for is theirs); the panels are built DB_SLOTS times and lent to the players who have it open.
+--   Filters, all of which must hold: a type (the Pokémon's first or second), the move's type, its class (the
+--     sheet's Physical / Physical, Contact / Physical, Noncontact / Special, found anywhere in the class), a
+--     minimum for HP, ATK, DEF, SPD, BST, RNG, PWR, ACC, eATK (ATK x PWR) and eDEF (HP x DEF), typed under each
+--     column (a move with no number for its power or accuracy passes, as in the sheet), and text found anywhere
+--     in the name, the move's name, its coverage, its text, an ability's name or an ability's text.
+--   The list: DB_PAGE Pokémon at a time, sorted by the column whose heading was clicked (again: the other way
+--     round; the sheet's own order to begin with, BST from the top). Pokémon level on that column stay in
+--     Pokédex order (the sheet's Sort Key; it and the sheet's AD BST aren't shown: the user didn't want them).
+--   Under the list, the Pokémon clicked (or the first listed): its move's text and its abilities with theirs.
+-- A narrow text box can't show its text (a text box keeps 10 clear at each side of it), so the boxes for the
+-- minimums are wider than they look, inside a <Mask> that cuts them off, for the eye and for the pointer.
+----------------------------------------------------------------------------------------------------
+DB_SLOTS, DB_PAGE = 4, 8
+-- the columns of numbers, each with a minimum typed under it: key, heading, width
+DB_COLS = { { "hp", "HP", 33 }, { "atk", "ATK", 37 }, { "def", "DEF", 37 }, { "spd", "SPD", 37 }, { "bst", "BST", 41 },
+  { "rng", "RNG", 40 }, { "pwr", "PWR", 40 }, { "acc", "ACC", 39 }, { "eatk", "eATK", 47 }, { "edef", "eDEF", 49 } }
+DB_TEXTS = { "name", "move", "cov", "mtext", "ability", "atext" }   -- typed filters: text found anywhere
+DB_CLASSES = { { label = "Any" }, { value = "physical", label = "Physical" }, { value = "physical, contact", label = "Contact" },
+  { value = "physical, noncontact", label = "Noncontact" }, { value = "special", label = "Special" } }
+DB_SORT_UP = { lname = true }   -- columns first sorted from the lowest (the rest from the highest)
+DB_STRIPES, DB_PICKED = { "#1F2326", "#252A2E" }, "#2B4263"   -- the rows' two shades, and the one shown below
+dbState = dbState or {}   -- colour -> { f = the filters, sort, desc, page, pick = the Pokémon shown below }
+-- which panel each player has, who has each panel, what each panel shows now (only what changes is set), and
+-- which of its two type lists is open
+dbSlotOf, dbSlotUser, dbCache, dbMenu = {}, {}, {}, {}
+dbRows = nil   -- every Pokémon as the search reads it (made from the stats when first needed)
+
+-- Every Pokémon with what the search filters, sorts and shows (text also in lower case, to find in).
+function dbData()
+  if dbRows then return dbRows end
+  local rows = {}
+  local cards = catalog.abilities and catalog.abilities.index or {}
+  for name, p in pairs(stats) do
+    local m = p.move or {}
+    local pwr, acc = tonumber(m.power or ""), tonumber(m.acc or "")
+    local r = { name = name, lname = name:lower(), key = p.key or 100000, hp = p.hp or 0, atk = p.atk or 0,
+      def = p.def or 0, spd = p.spd or 0, rng = p.rng or 0, pwr = pwr, acc = acc, pwrText = m.power or "",
+      accText = m.acc or "", t1 = (p.types or {})[1], t2 = (p.types or {})[2], mtype = m.type, move = m.name or "",
+      cov = m.cov or "", class = m.class or "", mtext = m.text or "", abilities = p.abilities or {} }
+    r.bst, r.eatk, r.edef = r.hp + r.atk + r.def + r.spd, r.atk * (pwr or 0), r.hp * r.def
+    r.lmove, r.lcov, r.lclass, r.lmtext = r.move:lower(), r.cov:lower(), r.class:lower(), r.mtext:lower()
+    local names, texts = {}, {}
+    for i, a in ipairs(r.abilities) do
+      names[i], texts[i] = a:lower(), ((cards[a] or {}).effect or ""):lower()
+    end
+    r.lability, r.latext = table.concat(names, "\n"), table.concat(texts, "\n")
+    rows[#rows + 1] = r
+  end
+  dbRows = rows
+  return rows
+end
+
+-- The Pokémon that pass a player's filters, in their order.
+function dbSearch(st)
+  local f, q, hits = st.f, {}, {}
+  for _, k in ipairs(DB_TEXTS) do
+    if type(f[k]) == "string" and f[k]:find("%S") then q[k] = f[k]:lower():gsub("^%s+", ""):gsub("%s+$", "") end
+  end
+  for _, r in ipairs(dbData()) do
+    local ok = true
+    if f.type and r.t1 ~= f.type and r.t2 ~= f.type then ok = false end
+    if ok and f.mtype and r.mtype ~= f.mtype then ok = false end
+    if ok and f.class and not r.lclass:find(f.class, 1, true) then ok = false end
+    if ok and q.name and not r.lname:find(q.name, 1, true) then ok = false end
+    if ok and q.move and not r.lmove:find(q.move, 1, true) then ok = false end
+    if ok and q.cov and not r.lcov:find(q.cov, 1, true) then ok = false end
+    if ok and q.mtext and not r.lmtext:find(q.mtext, 1, true) then ok = false end
+    if ok and q.ability and not r.lability:find(q.ability, 1, true) then ok = false end
+    if ok and q.atext and not r.latext:find(q.atext, 1, true) then ok = false end
+    if ok then
+      for _, col in ipairs(DB_COLS) do
+        local least, v = f[col[1]], r[col[1]]
+        if type(least) == "number" and v and v < least then
+          ok = false
+          break
+        end
+      end
+    end
+    if ok then hits[#hits + 1] = r end
+  end
+  local key, desc = st.sort, st.desc
+  table.sort(hits, function(a, b)
+    local x, y = a[key], b[key]
+    if x == y then return a.key < b.key end
+    if x == nil then return false end   -- (no number: last)
+    if y == nil then return true end
+    if desc then return x > y end
+    return x < y
+  end)
+  return hits
+end
+
+local function dbNew()
+  return { f = {}, sort = "bst", desc = true, page = 1 }   -- (the sheet's own order: BST, descending)
+end
+
+-- Set something a panel shows, unless it already shows it. (A button's text colour is lost with its text.)
+local function dbSet(slot, id, attr, value)
+  local cache, k = dbCache[slot], id .. "." .. attr
+  if cache[k] == value then return end
+  cache[k] = value
+  if attr == "text" then cache[id .. ".textColor"] = nil end
+  UI.setAttribute(id, attr, value)
+end
+
+local function dbChipColors(t, none)
+  if TYPE_COLORS[t or ""] then return TYPE_COLORS[t], "#FFFFFF" end
+  return none or "#00000000", CALC_DIM
+end
+
+-- Show a player's search in their panel (the typed boxes too, with `inputs`: when the panel is lent or cleared).
+function refreshDb(c, inputs)
+  local s, st = dbSlotOf[c], dbState[c]
+  if not (s and st) then return end
+  local f, hits = st.f, dbSearch(st)
+  local pages = math.max(1, math.ceil(#hits / DB_PAGE))
+  st.page = math.max(1, math.min(pages, st.page or 1))
+  local function id(name, i) return name .. "_" .. s .. (i and ("_" .. i) or "") end
+  if inputs then
+    for _, k in ipairs(DB_TEXTS) do UI.setAttribute(id("dbIn", k), "text", f[k] or "") end
+    for _, col in ipairs(DB_COLS) do
+      UI.setAttribute(id("dbIn", col[1]), "text", f[col[1]] and calcNum(f[col[1]]) or "")
+    end
+  end
+  -- the two type filters, and the type list (the one open, under its chip)
+  for _, k in ipairs({ "type", "mtype" }) do
+    local bg, ink = dbChipColors(f[k], CALC_WELL)
+    dbSet(s, id("dbSel", k), "text", f[k] or "Any")
+    dbSet(s, id("dbSelBg", k), "color", bg)
+    dbSet(s, id("dbSel", k), "textColor", f[k] and ink or CALC_SOFT)
+  end
+  if dbMenu[s] then dbSet(s, id("dbMenu"), "offsetXY", DB_MENU_AT[dbMenu[s]]) end
+  dbSet(s, id("dbMenu"), "active", dbMenu[s] and "true" or "false")
+  for i, o in ipairs(DB_CLASSES) do
+    local on = o.value == f.class
+    dbSet(s, id("dbClass", i), "colors", on and CALC_ON or CALC_OFF)
+    dbSet(s, id("dbClass", i), "textColor", on and CALC_ON_INK or CALC_OFF_INK)
+  end
+  -- the headings: the one the list is sorted by lit, with the way it runs
+  for _, h in ipairs(DB_HEADS) do
+    local on = st.sort == h[1]
+    dbSet(s, id("dbSort", h[1]), "text", h[2] .. (on and (st.desc and "▼" or "▲") or ""))
+    dbSet(s, id("dbSort", h[1]), "colors", on and CALC_ON or CALC_OFF)
+    dbSet(s, id("dbSort", h[1]), "textColor", on and CALC_ON_INK or CALC_OFF_INK)
+  end
+  -- the list; the Pokémon shown below is the one clicked while it is among those found, else the first listed
+  local first = (st.page - 1) * DB_PAGE
+  local shown = hits[first + 1] and hits[first + 1].name
+  for _, r in ipairs(hits) do
+    if r.name == st.pick then shown = r.name end
+  end
+  for i = 1, DB_PAGE do
+    local r = hits[first + i]
+    dbSet(s, id("dbRowBg", i), "active", r and "true" or "false")
+    if r then
+      dbSet(s, id("dbRowBg", i), "color", r.name == shown and DB_PICKED or DB_STRIPES[i % 2 + 1])
+      dbSet(s, id("dbN", i), "text", r.name)
+      for n, t in ipairs({ r.t1 or "", r.t2 or "", r.mtype or "" }) do
+        local bg, ink = dbChipColors(t)
+        dbSet(s, id("dbT" .. n, i), "text", t)
+        dbSet(s, id("dbT" .. n, i), "color", ink)
+        dbSet(s, id("dbT" .. n .. "Bg", i), "color", bg)
+      end
+      for _, col in ipairs(DB_COLS) do
+        local v = r[col[1]]
+        if col[1] == "pwr" then v = r.pwrText elseif col[1] == "acc" then v = r.accText else v = calcNum(v) end
+        dbSet(s, id("dbV", i .. "_" .. col[1]), "text", v)
+      end
+      dbSet(s, id("dbMv", i), "text", r.move .. "   ·   " .. r.cov .. "   ·   " .. r.class)
+      dbSet(s, id("dbAb", i), "text", table.concat(r.abilities, "  /  "))
+    end
+  end
+  local last = math.min(#hits, first + DB_PAGE)
+  dbSet(s, id("dbCount"), "text", #hits == 0 and "None found" or ((first + 1) .. " – " .. last .. " of " .. #hits))
+  for _, way in ipairs({ { "p", st.page > 1 }, { "n", st.page < pages } }) do
+    dbSet(s, id("dbPage", way[1]), "textColor", way[2] and CALC_OFF_INK or CALC_NO_INK)
+  end
+  -- the Pokémon shown below
+  local p = shown and stats[shown]
+  local m = p and p.move or {}
+  local cards = catalog.abilities and catalog.abilities.index or {}
+  dbSet(s, id("dbDName"), "text", shown or "")
+  for n, t in ipairs({ p and p.types[1] or "", p and p.types[2] or "", m.type or "" }) do
+    local bg, ink = dbChipColors(t)
+    dbSet(s, id("dbDT" .. n), "text", t)
+    dbSet(s, id("dbDT" .. n), "color", ink)
+    dbSet(s, id("dbDT" .. n .. "Bg"), "color", bg)
+  end
+  dbSet(s, id("dbDMove"), "text", p and ((m.name or "") .. "   ·   PWR " .. (m.power or "") .. "   ·   ACC " .. (m.acc or "")
+    .. "   ·   " .. (m.cov or "") .. "   ·   " .. (m.class or "")) or "")
+  dbSet(s, id("dbDText"), "text", m.text or "")
+  for i = 1, 3 do
+    local a = p and (p.abilities or {})[i]
+    dbSet(s, id("dbDA", i), "text", a or "")
+    dbSet(s, id("dbDAT", i), "text", a and (cards[a] or {}).effect or "")
+  end
+end
+
+-- The stats or the ability cards arrived (again): the search reads them afresh.
+function dbReload()
+  dbRows = nil
+  for c in pairs(dbSlotOf) do refreshDb(c) end
+end
+
+-- Show or hide the search for one player: a free panel is lent to them, and given back.
+function setDbShown(c, on)
+  local s = dbSlotOf[c]
+  if on then
+    if s then return end
+    for i = 1, DB_SLOTS do
+      if not dbSlotUser[i] then
+        s = i
+        break
+      end
+    end
+    if not s then return end   -- (every panel is in use)
+    dbSlotOf[c], dbSlotUser[s], dbCache[s], dbMenu[s] = s, c, {}, nil
+    dbState[c] = dbState[c] or dbNew()
+    UI.setAttribute("db_" .. s, "visibility", c)
+    UI.setAttribute("db_" .. s, "active", "true")
+    refreshDb(c, true)
+  elseif s then
+    dbSlotOf[c], dbSlotUser[s], dbMenu[s] = nil, nil, nil
+    UI.setAttribute("db_" .. s, "active", "false")
+  end
+end
+
+-- Whose panel an element of it belongs to, when it is the player using it: their colour, state, and the id's tail.
+local function dbFrom(player, id, name)
+  local s, tail = tostring(id or ""):match("^" .. name .. "_(%d+)_?(.*)$")
+  local c = player and player.color
+  if not (s and c and dbSlotUser[tonumber(s)] == c and dbState[c]) then return nil end
+  return c, dbState[c], tail, tonumber(s)
+end
+
+-- A filter typed (as it is typed): text, or a number for a minimum.
+function dbTyped(player, value, id)
+  local c, st, key = dbFrom(player, id, "dbIn")
+  if not c then return end
+  value = tostring(value or "")
+  local v = nil
+  if value:find("%S") then
+    v = value
+    for _, col in ipairs(DB_COLS) do
+      if col[1] == key then v = tonumber((value:gsub(",", "."))) end
+    end
+  end
+  if st.f[key] == v then return end
+  st.f[key], st.page = v, 1
+  refreshDb(c)
+end
+
+-- A type chip: its list opens under it (again: it closes); a type in the list: Pokémon of that type only.
+function dbTypeMenu(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, _, key, s = dbFrom(player, id, "dbSel")
+  if not c then return end
+  dbMenu[s] = dbMenu[s] ~= key and key or nil
+  refreshDb(c)
+end
+
+function dbTypeOption(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, st, i, s = dbFrom(player, id, "dbOpt")
+  if not (c and dbMenu[s]) then return end
+  st.f[dbMenu[s]] = CALC_TYPES[tonumber(i) - 1]   -- (the first is "Any": none)
+  st.page, dbMenu[s] = 1, nil
+  refreshDb(c)
+end
+
+function dbClass(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, st, i = dbFrom(player, id, "dbClass")
+  if not (c and DB_CLASSES[tonumber(i)]) then return end
+  st.f.class, st.page = DB_CLASSES[tonumber(i)].value, 1
+  refreshDb(c)
+end
+
+-- A heading: the list sorted by its column (again: the other way round).
+function dbSort(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, st, key = dbFrom(player, id, "dbSort")
+  if not c then return end
+  if st.sort == key then st.desc = not st.desc else st.sort, st.desc = key, not DB_SORT_UP[key] end
+  st.page = 1
+  refreshDb(c)
+end
+
+function dbPage(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, st, way = dbFrom(player, id, "dbPage")
+  if not c then return end
+  st.page = st.page + (way == "n" and 1 or -1)
+  refreshDb(c)
+end
+
+-- A Pokémon in the list: shown below.
+function dbRowClick(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c, st, i = dbFrom(player, id, "dbRow")
+  if not c then return end
+  local r = dbSearch(st)[(st.page - 1) * DB_PAGE + tonumber(i)]
+  if not r then return end
+  st.pick = r.name
+  refreshDb(c)
+end
+
+-- Clear: every filter off and the sheet's own order again.
+function dbClear(player, button, id)
+  if NOT_LEFT[button] then return end
+  local c = dbFrom(player, id, "dbClear")
+  if not c then return end
+  dbState[c] = dbNew()
+  dbMenu[dbSlotOf[c]] = nil
+  refreshDb(c, true)
+end
+
+-- The panel's measures: its width inside its padding; in the list's card, where the columns start.
+DB_W = 684
+DB_X = { name = 8, t1 = 170, t2 = 222, cols = 276 }
+DB_HEADS = { { "lname", "Pokémon" } }   -- every heading that sorts: its column, its words
+for _, col in ipairs(DB_COLS) do DB_HEADS[#DB_HEADS + 1] = { col[1], col[2] } end
+DB_MENU_AT = {}   -- where the type list goes for each of the two chips (set as the panel is laid out)
+
+-- One of the panels (all alike). Three cards: the filters that have no column, the list under its headings and
+-- the filters typed under those, and the Pokémon shown. The type list comes last, so it is drawn over them.
+function dbXml(s)
+  local out, stack = {}, {}
+  local function rect(x, y, w, h)
+    return string.format('rectAlignment="UpperLeft" offsetXY="%d %d" width="%d" height="%d"', x, -y, w, h)
+  end
+  local function id(name, i) return name .. "_" .. s .. (i and ("_" .. i) or "") end
+  local function panel(x, y, w, h, color, inner, pid)
+    out[#out + 1] = string.format('<Panel%s %s color="%s">%s</Panel>', pid and (' id="' .. pid .. '"') or "",
+      rect(x, y, w, h), color, inner or "")
+  end
+  -- text; with `fit` it shrinks (down to that size) rather than be cut off
+  local function text(x, y, w, h, str, size, ink, align, bold, tid, fit)
+    out[#out + 1] = string.format('<Text%s %s fontSize="%d"%s%s color="%s" alignment="%s">%s</Text>',
+      tid and (' id="' .. tid .. '"') or "", rect(x, y, w, h), size, bold and ' fontStyle="Bold"' or "",
+      fit and string.format(' resizeTextForBestFit="true" resizeTextMinSize="%d" resizeTextMaxSize="%d"', fit, size) or "",
+      ink, align or "MiddleCenter", xmlText(str or ""))
+  end
+  -- a typed filter: a see-through text box on a dark well. A narrow one (no `align`: a number, centred) holds a
+  -- text box wider than itself, cut off at the well's edges: a text box keeps 10 clear at each side of its text,
+  -- which left a 30-wide box room for one digit.
+  local function well(x, y, w, h, key, size, hint, align)
+    local field = string.format('<InputField id="%s" onValueChanged="dbTyped" rectAlignment="%s" offsetXY="%d 0" '
+      .. 'width="%d" height="%d" fontSize="%d" textColor="%s" textAlignment="%s" colors="%s" '
+      .. 'selectionColor="#8DB8F766" characterLimit="40" placeholder="%s" text=""/>', id("dbIn", key),
+      align and "MiddleLeft" or "MiddleCenter", align and 6 or 0, align and (w - 6) or (w + 18), h, size, CALC_INK,
+      align or "MiddleCenter", CALC_CLEAR, xmlText(hint))
+    if align then return panel(x, y, w, h, CALC_WELL, field) end
+    out[#out + 1] = string.format('<Mask %s><Panel width="100%%" height="100%%" color="%s"/>%s</Mask>', rect(x, y, w, h),
+      CALC_WELL, field)
+  end
+  local function push(x, y, w, h, bid, label, onClick, size, bold)
+    out[#out + 1] = string.format('<Button id="%s" %s onClick="%s" text="%s" fontSize="%d"%s textColor="%s" colors="%s" '
+      .. 'padding="0 0 0 0"/>', bid, rect(x, y, w, h), onClick, xmlText(label), size, bold and ' fontStyle="Bold"' or "",
+      CALC_OFF_INK, CALC_OFF)
+  end
+  local function chip(x, y, w, h, tid, size)   -- a type: its colour behind its name
+    panel(x, y, w, h, "#00000000", string.format('<Text id="%s" fontSize="%d" fontStyle="Bold" color="#FFFFFF" '
+      .. 'alignment="MiddleCenter"></Text>', tid, size), (tid:gsub("^(db%a+%d)", "%1Bg")))
+  end
+  local function typeFilter(x, y, w, h, key)   -- a type to filter by: a chip that opens the type list
+    panel(x, y, w, h, CALC_WELL, string.format('<Button id="%s" onClick="dbTypeMenu" width="100%%" height="100%%" '
+      .. 'text="Any" fontSize="12" fontStyle="Bold" textColor="%s" colors="%s" padding="0 0 0 0"/>', id("dbSel", key),
+      CALC_SOFT, CALC_FLAT), id("dbSelBg", key))
+  end
+  -- A box: what's added between `open` and `close` goes inside it, placed from its own corner.
+  local function open() stack[#stack + 1], out = out, {} end
+  local function close(x, y, w, h, color, pid)
+    local inner = table.concat(out, "\n    ")
+    out, stack[#stack] = stack[#stack], nil
+    out[#out + 1] = string.format('<Panel%s %s color="%s">\n    %s\n  </Panel>', pid and (' id="' .. pid .. '"') or "",
+      rect(x, y, w, h), color, inner)
+  end
+  local function label(x, y, w, str) text(x, y, w, 14, str, 10, CALC_DIM, "MiddleLeft", true) end
+
+  local P, W = PANEL_PAD, DB_W
+  local y = P
+  out[#out + 1] = string.format('<Text class="title" %s>Filter Search</Text>', rect(P, y, W - 110, 28))
+  push(P + W - 92, y + 2, 56, 24, id("dbClear"), "Clear", "dbClear", 13)
+  out[#out + 1] = string.format('<Button class="close" %s onClick="closePanel" text="X"/>', rect(P + W - 28, y, 28, 28))
+  y = y + 34
+
+  -- the filters that have no column: the move, its type, coverage and class; the texts; the abilities
+  do
+    local H = 106
+    open()
+    label(8, 8, 150, "MOVE")
+    well(8, 22, 150, 28, "move", 13, "Any", "MiddleLeft")
+    label(164, 8, 76, "MOVE TYPE")
+    typeFilter(164, 24, 76, 24, "mtype")
+    DB_MENU_AT.mtype = (P + 164) .. " " .. -(y + 24 + 24)
+    label(246, 8, 152, "COVERAGE")
+    well(246, 22, 152, 28, "cov", 13, "Any", "MiddleLeft")
+    label(404, 8, 100, "CLASS")
+    local x = 404
+    for i, w in ipairs({ 34, 57, 54, 71, 48 }) do
+      push(x, 22, w, 28, id("dbClass", i), DB_CLASSES[i].label, "dbClass", 12)
+      x = x + w + 2
+    end
+    label(8, 56, 230, "MOVE TEXT")
+    well(8, 70, 230, 28, "mtext", 13, "Any words", "MiddleLeft")
+    label(244, 56, 160, "ABILITY")
+    well(244, 70, 160, 28, "ability", 13, "Any", "MiddleLeft")
+    label(410, 56, 266, "ABILITY TEXT")
+    well(410, 70, 266, 28, "atext", 13, "Any words", "MiddleLeft")
+    close(P, y, W, H, CALC_CARD)
+    y = y + H + 6
+  end
+
+  -- the list: headings that sort, the filters typed under them, then the Pokémon
+  do
+    local ROW = 40
+    local H = 64 + DB_PAGE * ROW + 4 + 24 + 8
+    open()
+    push(DB_X.name, 8, 158, 22, id("dbSort", "lname"), "Pokémon", "dbSort", 10, true)
+    text(DB_X.t1, 8, 102, 22, "TYPE", 10, CALC_DIM, "MiddleCenter", true)
+    well(DB_X.name, 32, 158, 28, "name", 13, "Any name", "MiddleLeft")
+    typeFilter(DB_X.t1, 34, 102, 24, "type")
+    DB_MENU_AT.type = (P + DB_X.t1) .. " " .. -(y + 34 + 24)
+    local x = DB_X.cols
+    for _, col in ipairs(DB_COLS) do
+      push(x, 8, col[3] - 2, 22, id("dbSort", col[1]), col[2], "dbSort", 10, true)
+      well(x, 32, col[3] - 2, 28, col[1], 12, "min")
+      x = x + col[3]
+    end
+    for i = 1, DB_PAGE do
+      open()
+      text(DB_X.name, 2, 154, 22, "", 13, CALC_INK, "MiddleLeft", true, id("dbN", i), 9)
+      chip(DB_X.t1 - 4, 4, 50, 18, id("dbT1", i), 11)
+      chip(DB_X.t2 - 4, 4, 50, 18, id("dbT2", i), 11)
+      local cx = DB_X.cols - 4
+      for _, col in ipairs(DB_COLS) do
+        text(cx, 2, col[3] - 2, 22, "", 12, CALC_SOFT, "MiddleCenter", false, id("dbV", i .. "_" .. col[1]))
+        cx = cx + col[3]
+      end
+      chip(DB_X.name, 23, 50, 14, id("dbT3", i), 10)
+      text(DB_X.name + 56, 22, 336, 16, "", 11, CALC_DIM, "MiddleLeft", false, id("dbMv", i), 8)
+      text(DB_X.name + 396, 22, W - 12 - DB_X.name - 396, 16, "", 11, CALC_DIM, "MiddleRight", false, id("dbAb", i), 8)
+      out[#out + 1] = string.format('<Button id="%s" onClick="dbRowClick" rectAlignment="UpperLeft" offsetXY="0 0" '
+        .. 'width="%d" height="%d" text="" colors="%s"/>', id("dbRow", i), W - 8, ROW - 2, CALC_FLAT)
+      close(4, 64 + (i - 1) * ROW, W - 8, ROW - 2, DB_STRIPES[i % 2 + 1], id("dbRowBg", i))
+    end
+    local py = 64 + DB_PAGE * ROW + 4
+    push(W / 2 - 110, py, 30, 24, id("dbPage", "p"), "◄", "dbPage", 12)
+    text(W / 2 - 78, py, 156, 24, "", 12, CALC_SOFT, "MiddleCenter", false, id("dbCount"))
+    push(W / 2 + 80, py, 30, 24, id("dbPage", "n"), "►", "dbPage", 12)
+    close(P, y, W, H, CALC_CARD)
+    y = y + H + 6
+  end
+
+  -- the Pokémon shown: its name and types, its move and the move's text, its abilities and theirs
+  do
+    local H = 204
+    open()
+    text(8, 8, 300, 24, "", 15, CALC_INK, "MiddleLeft", true, id("dbDName"), 10)
+    chip(W - 8 - 124, 10, 60, 20, id("dbDT1"), 12)
+    chip(W - 8 - 60, 10, 60, 20, id("dbDT2"), 12)
+    chip(8, 38, 60, 18, id("dbDT3"), 11)
+    text(76, 36, W - 84, 22, "", 12, CALC_SOFT, "MiddleLeft", false, id("dbDMove"), 9)
+    text(8, 60, W - 16, 34, "", 12, CALC_SOFT, "UpperLeft", false, id("dbDText"), 8)
+    for i = 1, 3 do
+      local ay = 98 + (i - 1) * 34
+      text(8, ay, 150, 30, "", 12, CALC_INK, "UpperLeft", true, id("dbDA", i), 9)
+      text(162, ay, W - 170, 30, "", 12, CALC_SOFT, "UpperLeft", false, id("dbDAT", i), 8)
+    end
+    close(P, y, W, H, CALC_CARD)
+    y = y + H
+  end
+  local height = y + P
+
+  -- the type list (for whichever of the two chips was clicked): Any, then the 18 types
+  local opts, cw, ch = {}, 62, 22
+  for i = 1, 20 do
+    local t = i > 1 and CALC_TYPES[i - 1] or nil
+    local bg, ink = "#2B3136", CALC_INK
+    if t then bg, ink = TYPE_COLORS[t], "#FFFFFF" end
+    local place = rect(1 + ((i - 1) % 4) * (cw + 1), 1 + math.floor((i - 1) / 4) * (ch + 1), cw, ch)
+    if i == 1 or t then
+      opts[i] = string.format('<Panel %s color="%s"><Button id="%s" onClick="dbTypeOption" width="100%%" height="100%%" '
+        .. 'text="%s" fontSize="12" textColor="%s" colors="%s" padding="0 0 0 0"/></Panel>', place, bg, id("dbOpt", i),
+        t or "Any", ink, CALC_FLAT)
+    else
+      opts[i] = string.format('<Panel %s color="#2B3136"/>', place)
+    end
+  end
+  out[#out + 1] = string.format('<Panel id="%s" active="false" %s color="%s">%s</Panel>', id("dbMenu"),
+    rect(P, 0, 4 * (cw + 1) + 1, 5 * (ch + 1) + 1), CALC_LINE, table.concat(opts))
+
+  return string.format('<Panel id="db_%d" active="false" rectAlignment="UpperRight" width="%d" height="%d" '
+    .. 'color="#141414F2" outline="#303030" outlineSize="1 1">\n  %s\n</Panel>\n', s, W + 2 * P, height,
+    table.concat(out, "\n  "))
 end

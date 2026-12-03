@@ -248,14 +248,14 @@ def main():
         check("tooltip" not in xml and "tooltip" not in (REPO / "lua" / "Global.lua").read_text(encoding="utf-8"),
               "no hover text on any button (toolbar or pieces)")
         bar = next(e for e in root.iter() if e.get("id") == "toolbar")
-        check((bar.get("width"), bar.get("height")) == ("38", "380"), f"toolbar is 38 x 380, ten icons ({bar.get('width')} x {bar.get('height')})")
+        check((bar.get("width"), bar.get("height")) == ("38", "418"), f"toolbar is 38 x 418, eleven icons ({bar.get('width')} x {bar.get('height')})")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
         dock = next(e for e in root.iter() if e.get("id") == "dock")
         panels = [e for e in dock if (e.get("id") or "").endswith("_White")]
         check(len(panels) == 7 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
-              and dock.get("height") == "380" and dock in list(hud),
+              and dock.get("height") == "418" and dock in list(hud),
               "White's seven panels hang from the top of a dock the toolbar's height (so their top stays put)")
         check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
               "no paste tool or panel of its own")
@@ -281,13 +281,28 @@ def main():
         check(cover is not None and cover.get("height") == "20", "each list has a cover strip over its sideways scrollbar")
         check((body.get("height"), body.get("padding")) == (str(67 * 32 - 4), "0 20 0 0"),
               f"a list's body is as tall as its rows, with room for the scrollbar ({body.get('height')}, {body.get('padding')})")
-        sw = next(e for e in root.iter() if e.get("id") == "statusSwatch_White_burn")
-        check(sw.get("color") == "#FF4421", "each status row has a full-colour square in its type's colour (Burned: Fire #FF4421)")
+        dflt = next(e for e in root.iter("Defaults"))
+        drow = next(e for e in dflt if e.get("class") == "row")
+        dbox = next(e for e in dflt if e.get("class") == "search")
+        pbox = next(e for e in root.iter() if e.get("id") == "pasteIn_White")
+        check((drow.get("colors"), drow.get("textColor")) == (g.ROW_COLORS, g.ROW_TEXT) == ("#30363B|#3E464C|#4B555C|#30363B", "#DCE1E5")
+              and (dbox.get("colors"), dbox.get("textColor")) == (g.BOX_COLORS, g.BOX_TEXT)
+              and (pbox.get("colors"), pbox.get("textColor")) == (g.BOX_COLORS, g.BOX_TEXT)
+              and "#E4E4E4" not in xml,
+              "every panel's rows are dark buttons with light text and its text boxes dark (no light grey rows left)")
+        sb = next(e for e in root.iter() if e.get("id") == "statusRes_White_burn")
+        sp = next(e for e in root.iter() if e.get("id") == "status_White")
+        check(sb.get("colors").startswith("#FF4421|") and sb.get("textColor") == "#FFFFFF" and sb.get("text") == "Burned"
+              and len(list(sp.iter("Button"))) == 1 + 8 + 1
+              and [len(list(h.iter("Button"))) for h in sp.iter("HorizontalLayout")] == [1, 2, 2, 2, 2]
+              and not any((e.get("id") or "").startswith("statusSwatch") for e in root.iter()),
+              "the status panel is the eight statuses two to a row, each a button in its type's colour (Burned: Fire "
+              "#FF4421, white text), then Clear")
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
-    check(len(list(calls.assets.values())) == 10, "ten toolbar icons registered")
+    check(len(list(calls.assets.values())) == 11, "eleven toolbar icons registered")
     order = re.findall(r'<Button id="tool_(\w+)"', xml)
-    check(order == ["dex", "items", "abilities", "skills", "status", "weather", "calc", "maps", "hide", "flip"]
+    check(order == ["dex", "items", "abilities", "skills", "status", "weather", "calc", "db", "maps", "hide", "flip"]
           and list(g.CARD_KINDS.values()) == ["items", "abilities", "skills"],
           f"the toolbar follows the stand's rows: items, abilities, then warrior skills (the bottom row) ({order})")
     check(not [e for e in root.iter() if (e.get("id") or "").startswith(("hide_", "flip_"))],
@@ -1055,6 +1070,13 @@ def main():
     check(calls.attrs["status_White.active"] == "true", "swirl button opens the status panel")
     g.statusPick(player, "-1", "statusRes_White_burn")
     check(g.armed["White"] == "burn", "picking Burned arms it")
+    check(calls.attrs["statusRes_White_burn.colors"] == "|".join(["#FF4421"] * 4)
+          and calls.attrs["statusRes_White_burn.textColor"] == "#FFFFFF"
+          and not calls.attrs["statusRes_White_poison.colors"].startswith(g.TYPE_COLORS.Poison)
+          and calls.attrs["statusRes_White_poison.colors"].split("|")[2] == g.TYPE_COLORS.Poison
+          and calls.attrs["statusRes_White_poison.textColor"] != "#FFFFFF"
+          and calls.attrs["statusRes_White_clear.colors"] == g.CALC_OFF,
+          "the status picked stays in full colour and the others go dark until it has been given")
     g.onObjectPickUp("White", g.board_obj)
     check(g.armed["White"] == "burn", "picking up a locked object (the board) doesn't use it")
     g.onObjectPickUp("White", fig)
@@ -1067,7 +1089,11 @@ def main():
     g.statusPick(player, "-1", "statusRes_White_paralysis"); g.onObjectPickUp("White", fig)
     check(first() == "Status: Paralyzed, Confused", "a new main status replaces the old one")
     g.statusPick(player, "-1", "statusRes_White_clear"); g.onObjectPickUp("White", fig)
-    check("Status" not in fig.desc and fig.tint.r == 1 and fig.tint.b == 1, "Clear status returns it to normal (no statuses, no tint)")
+    check("Status" not in fig.desc and fig.tint.r == 1 and fig.tint.b == 1, "Clear returns it to normal (no statuses, no tint)")
+    check(calls.attrs["statusRes_White_burn.colors"].startswith("#FF4421|")
+          and calls.attrs["statusRes_White_poison.colors"].startswith(g.TYPE_COLORS.Poison + "|")
+          and calls.attrs["statusRes_White_poison.textColor"] == "#FFFFFF",
+          "once given, every status is back in full colour")
     check(fig.desc.split("\n") == ["Dragon Rush (Dragon, Physical, Contact)", "Power 45 | Accuracy 85 | Diamond, Jumps 2",
                                    "this attack has a 20% chance to flinch targets"],
           f"a Pokémon's hover text is its attack from the sheet: name, type and class; power, accuracy and tiles; its text")
@@ -1902,23 +1928,34 @@ def main():
     wplayer = lua.table_from({"color": "White"})
     g.toolClick(wplayer, "-1", "toolIcon_weather")
     wp = next(e for e in ET.fromstring("<root>" + calls.xml + "</root>").iter() if e.get("id") == "weather_White")
-    kids = list(wp)   # the title, eight rows, the removers, the range, the clear button, the spacer
-    wrows = [k[1].get("text") for k in kids[1:9]]
-    removers = [(b.get("id"), b.get("text"), b.get("onClick")) for b in kids[9]]
-    check(calls.attrs["weather_White.active"] == "true" and wp.get("visibility") == "White" and len(kids) == 13
-          and wrows == ["Sun", "Rain", "Snow", "Sandstorm", "Electric terrain", "Grassy terrain", "Misty terrain", "Psychic terrain"]
-          and all(k[0].tag == "Panel" and k[1].get("onClick") == "weatherPick" for k in kids[1:9])
+    kids = list(wp)   # the title, the headings, four rows of two, the removers, the range, the clear button, the spacer
+    heads = [t.text for t in kids[1].iter("Text")]
+    pairs = [[b.get("text") for b in k] for k in kids[2:6]]
+    removers = [(b.get("id"), b.get("text"), b.get("onClick")) for b in kids[6]]
+    check(calls.attrs["weather_White.active"] == "true" and wp.get("visibility") == "White" and len(kids) == 10
+          and heads == ["WEATHER", "TERRAIN"]
+          and pairs == [["Sun", "Electric"], ["Rain", "Grassy"], ["Snow", "Misty"], ["Sandstorm", "Psychic"]]
+          and all(b.get("onClick") == "weatherPick" and b.get("textColor") == "#FFFFFF" for k in kids[2:6] for b in k)
+          and kids[2][0].get("colors").startswith(g.TYPE_COLORS.Fire + "|") and kids[2][1].get("id") == "weatherRes_White_electric"
           and removers == [("weatherRes_White_noweather", "Remove Weather", "weatherPick"),
                            ("weatherRes_White_noterrain", "Remove Terrain", "weatherPick")]
-          and [b.get("text") for b in kids[10].iter("Button")] == list("01234")
-          and (kids[11].tag, kids[11].get("id"), kids[11].get("text"), kids[11].get("onClick"))
+          and [b.get("text") for b in kids[7].iter("Button")] == list("01234")
+          and (kids[8].tag, kids[8].get("id"), kids[8].get("text"), kids[8].get("onClick"))
           == ("Button", "weatherClear_White", "Clear Weather/Terrain", "weatherClearAll")
-          and int(wp.get("height")) == g.MAPS_BASE + 11 * 32,
-          "the weather panel: four weathers, four terrains, Remove Weather and Remove Terrain side by side, the range "
-          "(0 to 4) under them, and one long Clear Weather/Terrain at the bottom")
+          and int(wp.get("height")) == g.MAPS_BASE + 18 + 7 * 32,
+          "the weather panel: the four weathers down the left and the four terrains down the right, each a button in "
+          "its type's colour, Remove Weather and Remove Terrain under them, the range (0 to 4), and one long Clear "
+          "Weather/Terrain at the bottom")
     g.weatherPick(wplayer, "-1", "weatherRes_White_rain")
     tb = list(g.ob.buttons.values())
     want = (round(4.5 * og.tile, 3), round(og.cells[7][4].top + 0.07, 3), round(1.5 * og.tile, 3))   # tile (4, 7): x mirrored
+    check(calls.attrs["weatherRes_White_rain.colors"] == "|".join([g.TYPE_COLORS.Water] * 4)
+          and not calls.attrs["weatherRes_White_sun.colors"].startswith(g.TYPE_COLORS.Fire)
+          and calls.attrs["weatherRes_White_sun.textColor"] != "#FFFFFF"
+          and calls.attrs["weatherRes_White_noweather.colors"] == g.ROW_COLORS
+          and calls.attrs["weatherRange_White_2.textColor"] == g.ROW_LIT_TEXT
+          and calls.attrs["weatherRange_White_1.colors"] == g.ROW_COLORS,
+          "the weather picked stays in full colour and the others go dark; the range in use is lit")
     check(g.weatherArmed["White"] == "rain" and not g.ob.uiXml and "8DB8F7" in calls.attrs["weatherRange_White_2.colors"]
           and len(tb) == 196 and all(b.click_function == "tileClicked" and b.label == "" and list(b.color.values())[3] == 0
                                      and b.width == b.height == int((og.tile - 0.06) * 500) for b in tb)
@@ -2210,13 +2247,21 @@ def main():
     cp = [e for e in root.iter() if e.get("id") == "calc"]
     check(len(cp) == 1 and cp[0].get("active") == "false" and not any(e.get("id") == "calc_White" for e in root.iter())
           and cp[0] in list(next(e for e in root.iter() if e.get("id") == "dock"))
-          and len([e for e in cp[0].iter("InputField")]) == len(list(g.CALC_FIELDS.keys())) == 26
-          and len([e for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcSel_")]) == 5
+          and len(list(g.CALC_FIELDS.keys())) == 26
+          and sorted(e.get("id")[7:] for e in cp[0].iter("InputField"))
+          == sorted(k for k, f in g.CALC_FIELDS.items() if not (f.step or f.seg)) and len(list(cp[0].iter("InputField"))) == 17
+          and sorted(e.get("id")[9:-2] for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcStep_"))
+          == sorted(2 * [k for k, f in g.CALC_FIELDS.items() if f.step])
+          and len([e for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcStep_")]) == 16
+          and len([e for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcSeg_")]) == 3 + 3 + 4 + 4
+          and len([e for e in cp[0].iter("Button") if (e.get("id") or "").startswith("calcSel_")]) == 3
+          and len([e for e in cp[0].iter("Text") if (e.get("id") or "").startswith("calcStat_")]) == 10
           and len([e for e in cp[0].iter("Text") if (e.get("id") or "").startswith("calcType_")]) == 18,
-          "the calculator is one panel (not one per player) in the dock, with a cell for each of the sheet's inputs "
-          "(26 typed, 5 chosen from a list) and the defender's multiplier against all 18 types")
-    # laid out by hand like the sheet: every cell inside the panel, and no two cells of the panel on top of each
-    # other (the lists that open under cells excepted: they are meant to cover what's below)
+          "the calculator is one panel (not one per player) in the dock, with something for each of the sheet's 26 "
+          "inputs (17 typed, 8 moved with - and +, the rest and the crit and direction on rows of buttons, 3 types from "
+          "a list), five more stats shown for each Pokémon and the defender's multiplier against all 18 types")
+    # laid out by hand: everything inside the panel, and no two things on top of each other, in the panel and in
+    # each of its cards (the lists that open under a box excepted: they are meant to cover what's below)
     def rects(parent):
         out = []
         for e in parent:
@@ -2231,11 +2276,17 @@ def main():
     overlap = [(a[0].get("id"), b[0].get("id")) for i, a in enumerate(cells) for b in cells[i + 1:]
                if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]]
     popups = [r for r in rects(cp[0]) if (r[0].get("id") or "").startswith(("calcSug_", "calcMenu_"))]
-    check(not outside and not overlap and len(popups) == 7
-          and all(r[1] + r[3] <= pw and r[2] + r[4] <= ph for r in popups)
+    cards = [r for r in top if r[0].tag == "Panel" and len(r[0])]
+    for card in cards:   # inside each card, placed from its corner
+        inner = rects(card[0])
+        outside += [r[0].get("id") or r[0].text for r in inner if r[1] < 0 or r[2] < 0 or r[1] + r[3] > card[3] or r[2] + r[4] > card[4]]
+        overlap += [(a[0].get("id") or a[0].text, b[0].get("id") or b[0].text) for i, a in enumerate(inner) for b in inner[i + 1:]
+                    if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]]
+    check(not outside and not overlap and len(cards) == 5 and len(popups) == 5
+          and all(r[1] >= 0 and r[1] + r[3] <= pw and r[2] + r[4] <= ph for r in popups)
           and rects(cp[0]).index(popups[0]) > max(rects(cp[0]).index(r) for r in top),
-          f"the calculator's cells lie inside the panel without overlapping; the 2 names' lists and 5 dropdown lists fit "
-          f"in it and come last (drawn over the cells) {outside[:3]} {overlap[:3]}")
+          f"the calculator's five cards and what's in them lie inside the panel without overlapping; the 2 names' lists "
+          f"and 3 type lists fit in it and come last (drawn over what's below) {outside[:3]} {overlap[:3]}")
     # every text box in the UI tall enough to show its text (TTS draws none at all in a box less than 15 taller than
     # its font: a 27-tall box hid 13-point text and showed 12): the box's own height, or its frame's, or its row's
     parents = {c: p for p in root.iter() for c in p}
@@ -2265,9 +2316,24 @@ def main():
         faiBg = UI.getAttribute("calcTypeBg_18", "color"), psyBg = UI.getAttribute("calcTypeBg_11", "color"),
         psyInk = UI.getAttribute("calcType_11", "color"), bugBg = UI.getAttribute("calcTypeBg_12", "color"),
         attP = UI.getAttribute("calcT_att_p", "text"), attPBg = UI.getAttribute("calcTBg_att_p", "color"),
-        attM = UI.getAttribute("calcT_att_m", "text"), defP = UI.getAttribute("calcT_def_p", "text"),
-        defS = UI.getAttribute("calcT_def_s", "text"), defSBg = UI.getAttribute("calcTBg_def_s", "color"),
-        defM = UI.getAttribute("calcT_def_m", "text") }
+        attM = UI.getAttribute("calcSel_mType", "text"), defP = UI.getAttribute("calcSel_pType", "text"),
+        defS = UI.getAttribute("calcSel_sType", "text"), defSBg = UI.getAttribute("calcSelBg_sType", "color"),
+        defM = UI.getAttribute("calcT_def_m", "text"),
+        attMove = UI.getAttribute("calcMove_att", "text"), eff = UI.getAttribute("calcEff", "text"),
+        effBg = UI.getAttribute("calcEffBg", "color"), hpMax = UI.getAttribute("calcHpMax", "text"),
+        barLeft = UI.getAttribute("calcBarLeft", "width"), barLost = UI.getAttribute("calcBarLost", "width"),
+        barLostAt = UI.getAttribute("calcBarLost", "offsetXY") }
+      local shown = {}
+      for _, id in ipairs({ "att_hp", "att_def", "att_rng", "att_eatk", "att_edef", "def_atk", "def_pwr", "def_acc",
+        "def_eatk", "def_edef" }) do shown[#shown + 1] = UI.getAttribute("calcStat_" .. id, "text") end
+      for _, key in ipairs({ "atkOvr", "aspdOvr", "accOvr", "pwrOvr", "defOvr", "dspdOvr", "evaOvr", "hpOvr" }) do
+        shown[#shown + 1] = UI.getAttribute("calcIn_" .. key, "placeholder")
+      end
+      sheet1.shown = table.concat(shown, " ")
+      calcEdited({ color = "Red" }, "200", "calcIn_atkOvr")
+      typedOver = { UI.getAttribute("calcWell_atkOvr", "color"), UI.getAttribute("calcWell_defOvr", "color"),
+        UI.getAttribute("calcIn_atkOvr", "placeholder") }
+      calcEdited({ color = "Red" }, "", "calcIn_atkOvr")
       sheet2 = calcResult({ att = "Shaymin Sky", def = "Tyranitar" })
       sheet4 = calcResult({ att = "Tyranitar", def = "Latios", d20 = 20, dir = "Front", height = 0, walk = 0, dist = 0 })
       xAcc = calcResult({ att = "Lucario", def = "Tyranitar" }).acc
@@ -2282,13 +2348,31 @@ def main():
           "typed names find their Pokémon, and the results are the sheet's own (calculators 1, 2 and 4 of the 2026-12-02 "
           "export: accuracy, damage, HP after)")
     check((one.fai, one.psy, one.bug, one.fig) == ("2.25", "0", "1", "1.5") and g.xAcc in ("x", "X")
-          and (one.faiBg, one.psyBg, one.psyInk, one.bugBg) == ("#73D216", "#2C3436", "#E6CC5B", "#FFFFFF"),
+          and (one.faiBg, one.psyBg, one.psyInk, one.bugBg) == ("#66C926", "#000000", "#9AA2A8", "#16191B"),
           "the defender's type multipliers are the sheet's TYPEMULT (Dark/Fighting: Fairy 2.25, Psychic 0, Bug 1, "
-          "Fighting 1.5) in the sheet's colours; a move with no accuracy number shows it as the sheet has it")
+          "Fighting 1.5), green where it is hit harder, red where less, black where not at all; a move with no "
+          "accuracy number shows it as the sheet has it")
     check((one.attP, one.attPBg, one.attM, one.defP, one.defS, one.defSBg, one.defM)
           == ("Psychic", g.TYPE_COLORS.Psychic, g.stats["Tapu Lele"].move.type, "Dark", "Fighting", g.TYPE_COLORS.Fighting,
               g.stats["Scrafty Mega"].move.type),
-          "beside the names, as the sheet's P/S/M Type columns: each one's types and its move's type, in the types' colours")
+          "on the cards: each Pokémon's types and its move's type, in the types' colours")
+    tl, sm = g.stats["Tapu Lele"], g.stats["Scrafty Mega"]
+    num = lambda x: str(int(x))
+    check(one.shown.split(" ") == [num(tl.hp), num(tl["def"]), num(tl.rng), num(tl.atk * float(tl.move.power)),
+                                   num(tl.hp * tl["def"]), num(sm.atk), str(sm.move.power), str(sm.move.acc),
+                                   num(sm.atk * float(sm.move.power)), num(sm.hp * sm["def"]),
+                                   num(tl.atk), num(tl.spd), str(tl.move.acc), str(tl.move.power),
+                                   num(sm["def"]), num(sm.spd), "1", num(sm.hp)]
+          and one.attMove.startswith(tl.move.name) and tl.move["class"] in one.attMove
+          and list(g.typedOver.values()) == [g.CALC_SET, g.CALC_WELL, num(tl.atk)],
+          "each card shows its Pokémon's move and all its numbers: HP, ATK, DEF, SPD, PWR, ACC, eATK (ATK x PWR) and "
+          "eDEF (HP x DEF); the four the attack uses stand in the boxes that replace them, and a box typed over is lit")
+    check(tl.move.type == "Fairy" and one.eff == "Fairy  ×" + one.fai and one.effBg == one.faiBg
+          and one.hpMax == "of " + num(sm.hp)
+          and (one.barLeft, one.barLost, one.barLostAt)
+          == (round(g.CALC_BAR * 150 / sm.hp), g.CALC_BAR - round(g.CALC_BAR * 150 / sm.hp),
+              f"{round(g.CALC_BAR * 150 / sm.hp)} 0"),
+          "the result shows the move's type against the defender, and an HP bar: what's left, then what the attack takes")
 
     # the formulas against a separate transcription of the sheet's cells, on many random inputs
     import random
@@ -2383,25 +2467,57 @@ def main():
       calcClear(nil, "-1")
       cleared = {}
       for k, v in pairs(calcState) do cleared[k] = v end
-      -- the dropdown cells: a list opens under the cell for the clicker alone; a choice fills the cell for everyone
-      calcMenu({ color = "Red" }, "-1", "calcSel_dir")
-      dirMenu = { UI.getAttribute("calcMenu_dir", "active"), UI.getAttribute("calcMenu_dir", "visibility") }
-      calcMenu({ color = "White" }, "-1", "calcSel_crit")
-      calcMenu({ color = "Red" }, "-1", "calcSel_crit")   -- Red moves to the crit list: two see it, nobody the other
-      critMenu = { UI.getAttribute("calcMenu_crit", "visibility"), UI.getAttribute("calcMenu_dir", "active") }
-      calcOption({ color = "Red" }, "-1", "calcOpt_crit_3")
-      crit = { calcState.crit, UI.getAttribute("calcSel_crit", "text"), UI.getAttribute("calcMenu_crit", "visibility") }
-      calcMenu({ color = "Red" }, "-1", "calcSel_dir")
-      calcOption({ color = "Red" }, "-1", "calcOpt_dir_8")
-      dir = { calcState.dir, UI.getAttribute("calcSel_dir", "text"), UI.getAttribute("calcMenu_dir", "active") }
-      calcOption({ color = "White" }, "-1", "calcOpt_mType_20")
+      -- the type chips: a list opens under the chip for the clicker alone; a choice changes it for everyone
+      calcMenu({ color = "Red" }, "-1", "calcSel_pType")
+      pMenu = { UI.getAttribute("calcMenu_pType", "active"), UI.getAttribute("calcMenu_pType", "visibility") }
+      calcMenu({ color = "White" }, "-1", "calcSel_mType")
+      calcMenu({ color = "Red" }, "-1", "calcSel_mType")   -- Red moves to the move's list: two see it, nobody the other
+      mMenu = { UI.getAttribute("calcMenu_mType", "visibility"), UI.getAttribute("calcMenu_pType", "active") }
+      calcOption({ color = "Red" }, "-1", "calcOpt_mType_20")
+      afterChoice = UI.getAttribute("calcMenu_mType", "visibility")
       calcOption({ color = "White" }, "-1", "calcOpt_pType_3")
       types = { calcState.mType, calcState.pType, UI.getAttribute("calcSelBg_pType", "color"),
-        UI.getAttribute("calcSel_pType", "textColor"), UI.getAttribute("calcSelBg_mType", "color") }
+        UI.getAttribute("calcSel_pType", "textColor"), UI.getAttribute("calcSelBg_mType", "color"),
+        UI.getAttribute("calcSelMark_pType", "color"), UI.getAttribute("calcSelMark_sType", "color") }
       calcOption({ color = "White" }, "-1", "calcOpt_pType_1")
-      noType = { calcState.pType, UI.getAttribute("calcSel_pType", "text"), UI.getAttribute("calcSelBg_pType", "color") }
-      calcMenu({ color = "White" }, "-1", "calcSel_crit")   -- White closes it
-      noMenus = UI.getAttribute("calcMenu_crit", "active")
+      noType = { calcState.pType == nil, UI.getAttribute("calcSel_pType", "text"), UI.getAttribute("calcSelMark_pType", "color") }
+      calcMenu({ color = "White" }, "-1", "calcSel_mType")   -- White closes it
+      noMenus = UI.getAttribute("calcMenu_mType", "active")
+      -- the rows of buttons: the direction's side and how many times, the crit, the distance
+      calcSeg(nil, "-1", "calcSeg_times_3")   -- (from the front there is nothing to count)
+      front = calcState.dir == nil
+      calcSeg(nil, "-1", "calcSeg_face_3")
+      calcSeg(nil, "-1", "calcSeg_times_3")
+      rear3 = { calcState.dir, UI.getAttribute("calcSeg_face_3", "colors"), UI.getAttribute("calcSeg_face_1", "colors"),
+        UI.getAttribute("calcSeg_times_3", "colors"), UI.getAttribute("calcSeg_times_1", "colors") }
+      calcSeg(nil, "-1", "calcSeg_face_2")
+      side3 = calcState.dir
+      calcSeg(nil, "-1", "calcSeg_face_1")
+      frontAgain = { calcState.dir == nil, UI.getAttribute("calcSeg_face_1", "colors"),
+        UI.getAttribute("calcSeg_times_1", "textColor") }
+      calcSeg(nil, "-1", "calcSeg_crit_3")
+      calcSeg(nil, "-1", "calcSeg_dist_3")
+      segs = { calcState.crit, calcState.dist, UI.getAttribute("calcSeg_crit_3", "colors"),
+        UI.getAttribute("calcSeg_dist_3", "colors"), UI.getAttribute("calcSeg_dist_1", "colors") }
+      calcSeg(nil, "-1", "calcSeg_crit_1")
+      calcSeg(nil, "-1", "calcSeg_dist_1")
+      calcSeg(nil, "-2", "calcSeg_crit_2")   -- (a right click: nothing)
+      segsOff = { calcState.crit == nil, calcState.dist == nil, UI.getAttribute("calcSeg_crit_1", "colors") }
+      -- the numbers moved with - and +: one at a time, within their limits; 0 is blank, as in the sheet
+      for i = 1, 8 do calcStep(nil, "-1", "calcStep_atkStage_p") end
+      calcStep(nil, "-1", "calcStep_defStage_m")
+      calcStep(nil, "-1", "calcStep_walk_m")
+      calcStep(nil, "-1", "calcStep_walk_p")
+      calcStep(nil, "-1", "calcStep_walk_p")
+      calcStep(nil, "-1", "calcStep_height_p")
+      calcStep(nil, "-1", "calcStep_height_m")
+      calcStep(nil, "-2", "calcStep_evaStage_p")   -- (a right click: nothing)
+      steps = { calcState.atkStage, calcState.defStage, calcState.walk, calcState.height == nil, calcState.evaStage == nil,
+        UI.getAttribute("calcVal_atkStage", "text"), UI.getAttribute("calcVal_atkStage", "color"),
+        UI.getAttribute("calcVal_defStage", "text"), UI.getAttribute("calcVal_defStage", "color"),
+        UI.getAttribute("calcVal_walk", "text"), UI.getAttribute("calcVal_height", "text"),
+        UI.getAttribute("calcVal_height", "color") }
+      calcClear(nil, "-1")
       -- typing a name: the matching Pokémon listed under the cell, to the typist only; a click on one picks it
       calcTyping({ color = "Red" }, "scraf", "calcIn_def")
       sug = { UI.getAttribute("calcSug_def", "active"), UI.getAttribute("calcSug_def", "visibility"),
@@ -2432,12 +2548,22 @@ def main():
           and dict(g.cleared) == {"att": "Scrafty Mega", "def": "Tapu Lele"},
           "Swap trades the attacker and defender with their SPD stage and override (as the sheet's does); Clear blanks "
           "everything but the two Pokémon")
-    check(list(g.dirMenu.values()) == ["true", "Red"] and list(g.critMenu.values()) == ["White|Red", "false"]
-          and list(g.crit.values()) == [2.25, "2.25", "White"] and list(g.dir.values()) == ["Rear3x", "Rear3x", "false"]
-          and list(g.types.values()) == ["Neutral", "Fire", g.TYPE_COLORS.Fire, "#FFFFFF", "#D9D9D9"]
-          and (g.noType[1], g.noType[2], g.noType[3]) == (None, "", "#FFFFFF") and g.noMenus == "false",
-          "crit, direction and the type overrides are chosen from a list that opens under the cell, for the clicker "
-          "only; a choice fills the cell for everyone (types in their colours, None blanks it) and closes the list")
+    check(list(g.pMenu.values()) == ["true", "Red"] and list(g.mMenu.values()) == ["White|Red", "false"]
+          and g.afterChoice == "White"
+          and list(g.types.values()) == ["Neutral", "Fire", g.TYPE_COLORS.Fire, "#FFFFFF", "#D9D9D9", "#FFFFFF", "#00000000"]
+          and list(g.noType.values()) == [True, g.stats["Tapu Lele"].types[1], "#00000000"] and g.noMenus == "false",
+          "a type chip that can be changed (the defender's types, the attacker's move) opens its list under it, for the "
+          "clicker only; a choice changes the chip for everyone (in the type's colour, underlined) and closes the "
+          "list; None gives the Pokémon's own type back")
+    check(g.front is True and list(g.rear3.values()) == ["Rear3x", g.CALC_ON, g.CALC_OFF, g.CALC_ON, g.CALC_OFF]
+          and g.side3 == "Side3x" and list(g.frontAgain.values()) == [True, g.CALC_ON, g.CALC_NO_INK]
+          and list(g.segs.values()) == [2.25, 2, g.CALC_ON, g.CALC_ON, g.CALC_OFF]
+          and list(g.segsOff.values()) == [True, True, g.CALC_ON],
+          "the direction (its side, and how many times: the sheet's Rear3x), the crit and the attack's distance are "
+          "rows of buttons with the one that counts lit; the front has nothing to count; a right click does nothing")
+    check(list(g.steps.values()) == [6, -1, 2, True, True, "+6", g.CALC_UP, "-1", g.CALC_DOWN, "2", "0", g.CALC_DIM],
+          "the stages, the height difference and the distance walked go one down or up with - and +, within their "
+          "limits (a stage stops at 6, the distance walked at 0), raised in green and lowered in red")
     sug = list(g.sug.values())
     check(sug[:2] == ["true", "Red"] and sug[2].startswith("Scrafty") and sug[3].startswith("Scrafty") and sug[4] == "true"
           and sug[5] == "false" and list(g.sugPicked.values()) == [sug[3], sug[3], "false"] and g.noneFound == "false"
@@ -2448,6 +2574,180 @@ def main():
           and list(g.picked.values())[:2] == ["Tyranitar", 120] and g.picked[4] == "Tyranitar" and g.picked[5] == "120"
           and g.picked[3] is None and g.calcViewers.Red is None,
           "Pick, then a left-click on a Pokémon on the table: it becomes the defender (not picked up), bringing its HP")
+
+    # the filter search: the sheet's filterSearch tab, a panel lent to each player who opens it
+    dbp = [e for e in root.iter() if (e.get("id") or "").startswith("db_")]
+    one_db = dbp[0] if dbp else ET.Element("none")
+    fields = [e.get("id") for e in one_db.iter("InputField")]
+    masked = {f.get("id"): (m, f) for m in one_db.iter("Mask") for f in m.iter("InputField")}
+    dock_now = next(e for e in root.iter() if e.get("id") == "dock")
+    check(len(dbp) == g.DB_SLOTS == 4 and all(e.get("active") == "false" and e in list(dock_now) for e in dbp)
+          and sorted(fields) == sorted(f"dbIn_1_{k}" for k in ["name", "move", "cov", "mtext", "ability", "atext", "hp", "atk",
+                                                               "def", "spd", "bst", "rng", "pwr", "acc", "eatk", "edef"])
+          and len([e for e in one_db.iter("Button") if (e.get("id") or "").startswith("dbSort_")]) == 11
+          and len([e for e in one_db.iter("Button") if (e.get("id") or "").startswith("dbRow_")]) == g.DB_PAGE == 8
+          and len([e for e in one_db.iter("Button") if (e.get("id") or "").startswith("dbOpt_")]) == 19,
+          "the filter search is four like panels in the dock (lent to the players who open it), each with the sheet's "
+          "16 typed filters, a heading that sorts for each of 11 columns, 8 rows and a list of Any + the 18 types")
+    check(sorted(masked) == sorted(f"dbIn_1_{c[1]}" for c in g.DB_COLS.values()) and len(masked) == 10
+          and all(float(f.get("width")) >= float(m.get("width")) + 18 for m, f in masked.values()),
+          "each minimum's text box is wider than its well and cut off by it (a narrow text box shows one digit)")
+    pw, ph = float(one_db.get("width")), float(one_db.get("height"))
+    top = [r for r in rects(one_db) if not (r[0].get("id") or "").startswith("dbMenu_")]
+    outside = [r[0].get("id") for r in top if r[1] < 0 or r[2] < 0 or r[1] + r[3] > pw or r[2] + r[4] > ph]
+    overlap = [(a[0].get("id"), b[0].get("id")) for i, a in enumerate(top) for b in top[i + 1:]
+               if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]]
+    cards = [r for r in top if r[0].tag == "Panel" and len(r[0])]
+    for card in cards:
+        inner = rects(card[0])
+        outside += [r[0].get("id") or r[0].text for r in inner if r[1] < 0 or r[2] < 0 or r[1] + r[3] > card[3] or r[2] + r[4] > card[4]]
+        overlap += [(a[0].get("id") or a[0].text, b[0].get("id") or b[0].text) for i, a in enumerate(inner) for b in inner[i + 1:]
+                    if a[1] < b[1] + b[3] and b[1] < a[1] + a[3] and a[2] < b[2] + b[4] and b[2] < a[2] + a[4]]
+    check(not outside and not overlap and len(cards) == 3 and list(one_db)[-1].get("id") == "dbMenu_1",
+          f"its three cards and what's in them lie inside the panel without overlapping; the type list comes last "
+          f"(drawn over them) {outside[:3]} {overlap[:3]}")
+
+    # what it finds, against a separate reading of the sheet's FILTER formula over data/pokemon.json
+    cardsj = json.loads((REPO / "cards" / "index.json").read_text(encoding="utf-8"))["abilities"]
+    def isnum(x):
+        try:
+            float(x)
+            return True
+        except (TypeError, ValueError):
+            return False
+    refrows = []
+    for n, e in pk.items():
+        m = e.get("move") or {}
+        pwr = float(m["power"]) if isnum(m.get("power")) else None
+        acc = float(m["acc"]) if isnum(m.get("acc")) else None
+        refrows.append({"name": n, "key": e.get("key", 100000), "hp": e["hp"], "atk": e["atk"], "def": e["def"],
+                        "spd": e["spd"], "bst": e["hp"] + e["atk"] + e["def"] + e["spd"], "rng": e["rng"], "pwr": pwr,
+                        "acc": acc, "eatk": e["atk"] * (pwr or 0), "edef": e["hp"] * e["def"], "types": e["types"],
+                        "mtype": m.get("type"), "move": m.get("name", ""), "cov": m.get("cov", ""),
+                        "class": m.get("class", ""), "mtext": m.get("text", ""), "abilities": e.get("abilities", [])})
+    for r in refrows:
+        r["lname"] = r["name"].lower()
+    def reference(f, sort, desc):
+        def ok(r):
+            if f.get("type") and f["type"] not in r["types"]:
+                return False
+            if f.get("mtype") and r["mtype"] != f["mtype"]:
+                return False
+            if f.get("class") and f["class"] not in r["class"].lower():
+                return False
+            for k, text in (("name", r["name"]), ("move", r["move"]), ("cov", r["cov"]), ("mtext", r["mtext"])):
+                if f.get(k) and f[k].lower() not in text.lower():
+                    return False
+            if f.get("ability") and not any(f["ability"].lower() in a.lower() for a in r["abilities"]):
+                return False
+            if f.get("atext") and not any(f["atext"].lower() in (cardsj[a]["effect"] or "").lower() for a in r["abilities"]):
+                return False
+            return all(r[k] is None or r[k] >= f[k] for k in ("hp", "atk", "def", "spd", "bst", "rng", "pwr", "acc", "eatk", "edef")
+                       if f.get(k) is not None)
+        hits = [r for r in refrows if ok(r)]
+        hits.sort(key=lambda r: r["key"])
+        with_v = [r for r in hits if r[sort] is not None]
+        with_v.sort(key=lambda r: r[sort], reverse=desc)   # (stable: ties stay in Pokédex order)
+        return [r["name"] for r in with_v] + [r["name"] for r in hits if r[sort] is None]
+    rng = random.Random(7)
+    words = ["poison", "previous turn", "burn", "1 tile", "row 3", "levit", "intim", "surrounding", "mega", "a", "stage"]
+    wrong = []
+    for trial in range(150):
+        f = {}
+        if rng.random() < 0.35: f["type"] = rng.choice(types)
+        if rng.random() < 0.25: f["mtype"] = rng.choice(types)
+        if rng.random() < 0.3: f["class"] = rng.choice(["physical", "physical, contact", "physical, noncontact", "special"])
+        for k in ("name", "move", "cov", "mtext", "ability", "atext"):
+            if rng.random() < 0.12: f[k] = rng.choice(words)
+        for k, top_v in (("hp", 400), ("atk", 330), ("def", 300), ("spd", 300), ("bst", 1000), ("rng", 4), ("pwr", 60),
+                         ("acc", 100), ("eatk", 15000), ("edef", 70000)):
+            if rng.random() < 0.12: f[k] = rng.randint(1, top_v)
+        sort = rng.choice(["lname", "hp", "atk", "def", "spd", "bst", "rng", "pwr", "acc", "eatk", "edef"])
+        desc = rng.random() < 0.5
+        got = [r.name for r in g.dbSearch(lua.table_from({"f": lua.table_from(f), "sort": sort, "desc": desc})).values()]
+        if got != reference(f, sort, desc):
+            wrong.append((f, sort, desc, len(got), len(reference(f, sort, desc))))
+    check(not wrong and len(refrows) == 704,
+          f"on 150 random searches (a type, the move's type, class, minimums, words in names and texts, any column either "
+          f"way) the filter search lists what the sheet's FILTER and SORT would, ties in Pokédex order {wrong[:2]}")
+    first = [r.name for r in g.dbSearch(lua.table_from({"f": lua.table_from({}), "sort": "bst", "desc": True})).values()]
+    check(first[:3] == ["Slaking", "Beedrill Mega", "Meowstic Mega"] and len(first) == 704
+          and len(list(g.dbSearch(lua.table_from({"f": lua.table_from({"rng": 4}), "sort": "bst", "desc": True})).values())) == 169,
+          "with no filter it lists all 704 from the highest BST, as the sheet's tab opens (Slaking, Beedrill Mega, "
+          "Meowstic Mega); 169 have a range of 4")
+    lua.execute(r"""
+      dbState = {}
+      for _, c in ipairs({ "White", "Red", "Blue", "Green", "Pink" }) do toolClick({ color = c }, "-1", "tool_db") end
+      lent = { dbSlotOf.White, dbSlotOf.Red, dbSlotOf.Blue, dbSlotOf.Green, dbSlotOf.Pink == nil,
+        UI.getAttribute("db_1", "visibility"), UI.getAttribute("db_2", "visibility"), UI.getAttribute("db_2", "active") }
+      toolClick({ color = "Blue" }, "-1", "tool_db")   -- Blue closes it: Pink can have that panel
+      toolClick({ color = "Pink" }, "-1", "tool_db")
+      toolClick({ color = "Pink" }, "-1", "tool_db")
+      relent = { dbSlotOf.Blue == nil, dbSlotOf.Pink, UI.getAttribute("db_3", "visibility") }
+      for _, c in ipairs({ "Green", "Pink" }) do toolClick({ color = c }, "-1", "tool_calc") end   -- another tool: it goes
+      gone = { dbSlotOf.Green == nil, dbSlotOf.Pink == nil, UI.getAttribute("db_4", "active"), UI.getAttribute("db_3", "active") }
+      -- White searches; Red's panel is its own
+      opened = { UI.getAttribute("dbN_1_1", "text"), UI.getAttribute("dbCount_1", "text"), UI.getAttribute("dbDName_1", "text"),
+        UI.getAttribute("dbSort_1_bst", "text"), UI.getAttribute("dbSort_1_bst", "colors"), UI.getAttribute("dbSort_1_hp", "text") }
+      dbTyped({ color = "White" }, "4", "dbIn_1_rng")
+      dbTyped({ color = "White" }, "levit", "dbIn_1_ability")
+      dbTyped({ color = "Red" }, "999", "dbIn_1_hp")   -- (not Red's panel: nothing)
+      dbTypeMenu({ color = "White" }, "-1", "dbSel_1_type")
+      menu = { UI.getAttribute("dbMenu_1", "active"), UI.getAttribute("dbMenu_1", "offsetXY") == DB_MENU_AT.type }
+      dbTypeOption({ color = "White" }, "-1", "dbOpt_1_15")   -- (Any, then the 18: the 15th is Ghost)
+      dbSort({ color = "White" }, "-1", "dbSort_1_spd")
+      found = { UI.getAttribute("dbCount_1", "text"), UI.getAttribute("dbN_1_1", "text"), UI.getAttribute("dbV_1_1_spd", "text"),
+        UI.getAttribute("dbT1Bg_1_1", "color"), UI.getAttribute("dbAb_1_1", "text"), UI.getAttribute("dbSel_1_type", "text"),
+        UI.getAttribute("dbSelBg_1_type", "color"), UI.getAttribute("dbMenu_1", "active"), UI.getAttribute("dbSort_1_spd", "text"),
+        UI.getAttribute("dbSort_1_bst", "text"), UI.getAttribute("dbRowBg_1_8", "active"), dbState.White.f.rng,
+        UI.getAttribute("dbN_2_1", "text"), dbState.Red.f.hp == nil }
+      dbSort({ color = "White" }, "-1", "dbSort_1_spd")
+      slowest = { UI.getAttribute("dbSort_1_spd", "text"), UI.getAttribute("dbN_1_1", "text") }
+      dbClear({ color = "White" }, "-1", "dbClear_1")
+      cleared = { UI.getAttribute("dbCount_1", "text"), UI.getAttribute("dbIn_1_rng", "text"), UI.getAttribute("dbSel_1_type", "text"),
+        UI.getAttribute("dbSort_1_bst", "text") }
+      -- pages, and the Pokémon clicked shown below
+      dbPage({ color = "White" }, "-1", "dbPage_1_p")   -- (already the first)
+      dbPage({ color = "White" }, "-1", "dbPage_1_n")
+      page2 = { UI.getAttribute("dbCount_1", "text"), UI.getAttribute("dbDName_1", "text") == UI.getAttribute("dbN_1_1", "text") }
+      dbTyped({ color = "White" }, "rhyperior", "dbIn_1_name")
+      dbRowClick({ color = "White" }, "-1", "dbRow_1_1")
+      dbTyped({ color = "White" }, "rhy", "dbIn_1_name")
+      detail = { UI.getAttribute("dbCount_1", "text"), UI.getAttribute("dbDName_1", "text"), UI.getAttribute("dbDMove_1", "text"),
+        UI.getAttribute("dbDText_1", "text"), UI.getAttribute("dbDA_1_1", "text"), UI.getAttribute("dbDAT_1_1", "text"),
+        UI.getAttribute("dbDA_1_3", "text"), UI.getAttribute("dbDT3Bg_1", "color"), UI.getAttribute("dbRowBg_1_1", "color") }
+      -- closed and opened again: the search is still theirs
+      toolClick({ color = "White" }, "-1", "tool_db")
+      toolClick({ color = "Red" }, "-1", "tool_db")
+      toolClick({ color = "White" }, "-1", "tool_db")
+      again = { dbSlotOf.White, UI.getAttribute("dbIn_1_name", "text"), UI.getAttribute("dbDName_1", "text") }
+      toolClick({ color = "White" }, "-1", "tool_db")
+    """)
+    check(list(g.lent.values()) == [1, 2, 3, 4, True, "White", "Red", "true"] and list(g.relent.values()) == [True, 3, "Pink"]
+          and list(g.gone.values()) == [True, True, "false", "false"],
+          "each player who opens it is lent a panel of their own (only they see it); with all four out a fifth gets "
+          "none until one is given back; another tool, or the icon again, gives it back")
+    op, fd = list(g.opened.values()), list(g.found.values())
+    ghosts = reference({"rng": 4, "ability": "levit", "type": "Ghost"}, "spd", True)
+    check(op == ["Slaking", "1 – 8 of 704", "Slaking", "BST▼", g.CALC_ON, "HP"] and list(g.menu.values()) == ["true", True]
+          and fd[:4] == [f"1 – {min(8, len(ghosts))} of {len(ghosts)}", ghosts[0], str(pk[ghosts[0]]["spd"]),
+                         g.TYPE_COLORS[pk[ghosts[0]]["types"][0]]]
+          and "Levitate" in fd[4] and fd[5:10] == ["Ghost", g.TYPE_COLORS.Ghost, "false", "SPD▼", "BST"]
+          and fd[10] == ("true" if len(ghosts) >= 8 else "false") and fd[11:] == [4, "Slaking", True]
+          and list(g.slowest.values()) == ["SPD▲", ghosts[-1]],
+          "it opens on all 704 from the highest BST; typed filters, a type from the list and a heading clicked narrow "
+          "and sort the list as they are set (the heading again: the other way round); another player's panel and "
+          "search are untouched")
+    rh = pk["Rhyperior"]
+    dt = list(g.detail.values())
+    check(list(g.cleared.values()) == ["1 – 8 of 704", "", "Any", "BST▼"] and list(g.page2.values()) == ["9 – 16 of 704", True]
+          and dt[:2] == ["1 – 1 of 1", "Rhyperior"] and rh["move"]["name"] in dt[2] and "PWR " + rh["move"]["power"] in dt[2]
+          and rh["move"]["cov"] in dt[2] and dt[3] == rh["move"]["text"] and dt[4] == rh["abilities"][0]
+          and dt[5] == cardsj[rh["abilities"][0]]["effect"] and dt[6] == rh["abilities"][2]
+          and dt[7] == g.TYPE_COLORS[rh["move"]["type"]] and dt[8] == g.DB_PICKED
+          and list(g.again.values()) == [1, "rhy", "Rhyperior"],
+          "Clear empties the filters; the arrows turn the pages; a Pokémon clicked is shown below with its move's "
+          "text and its abilities' texts; closed and opened again, the search is as it was left")
 
     # the board isn't interactive; players can't delete or cut the stands or fixed map pieces (other things they can)
     lua.execute(r"""

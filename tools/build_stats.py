@@ -1,8 +1,10 @@
 """Write every Pokemon's stats from the spreadsheet to data/pokemon.json (the TTS mod downloads it).
 
 Usage:  python -I tools/build_stats.py <spreadsheet.xlsx>     (sheet "pokemonDB")
-data/pokemon.json: name -> {hp, atk, def, spd, rng, types: [primary, secondary?], move}, names exactly as the
-roster (figures/index.json) spells them. The mod shows each Pokemon's HP over its standee from "hp".
+data/pokemon.json: name -> {hp, atk, def, spd, rng, types: [primary, secondary?], move, abilities, key}, names
+exactly as the roster (figures/index.json) spells them. The mod shows each Pokemon's HP over its standee from "hp".
+"abilities" are the names of the abilities it can have (their texts are on the ability cards, cards/index.json) and
+"key" the sheet's Sort Key (its place in Pokedex order); the mod's filter search uses both.
 "move" is its attack: {name, type, power, acc, cov, class, text, pat}. "cov" is the sheet's wording for the tiles
 it reaches ("Row 3, 1 Away") and "pat" the sheet's own picture of them (its "dict" tab, the one the player sheets'
 move grid is coloured from): 18 digits, 6 rows of 3 read from the farthest row to the row behind the user, who
@@ -75,6 +77,10 @@ def main(argv):
             entry["move"] = {"name": text(cell("Move")), "type": text(cell("M Type")), "power": text(cell("PWR")),
                              "acc": text(cell("ACC")), "cov": cov, "class": text(cell("Class")),
                              "text": text(cell("Move Text")), "pat": pat}
+        entry["abilities"] = [a for a in (text(cell(k)) for k in ("Ability 1", "Ability 2", "Ability 3"))
+                              if a and a != "N/A"]
+        if number(cell("Sort Key")) is not None:
+            entry["key"] = number(cell("Sort Key"))
         if entry["hp"] is None:
             missing.append(name)
         stats[name] = entry
