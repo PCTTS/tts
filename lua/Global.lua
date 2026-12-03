@@ -105,13 +105,15 @@ TYPE_COLORS = {
   Rock = "#B9AA69", Ghost = "#6667BA", Dragon = "#7767EB", Dark = "#765544", Steel = "#ABAABA", Fairy = "#EE99EE",
 }
 -- Statuses from the rules, each in the colour of the type that inflicts it. `strength` = how far the figure's tint
--- moves from white toward that colour (default STATUS_TINT). Volatile ones can stack on a main status.
+-- moves from white toward that colour (default STATUS_TINT). Volatile ones can stack on a main status. `color`:
+-- its own colour where that isn't the type's (Badly poisoned: a darker purple than Poisoned), for its button in the
+-- status panel and for the tint.
 STATUS_TINT = 0.6
 STATUSES = {
   { key = "burn", label = "Burned", type = "Fire", strength = 0.75 },
   { key = "paralysis", label = "Paralyzed", type = "Electric", strength = 0.75 },
   { key = "poison", label = "Poisoned", type = "Poison", strength = 0.45 },
-  { key = "toxic", label = "Badly poisoned", type = "Poison", strength = 0.8 },
+  { key = "toxic", label = "Badly poisoned", type = "Poison", strength = 0.8, color = "#733B6B" },
   { key = "frostbite", label = "Frostbitten", type = "Ice", strength = 0.9 },
   { key = "drowsy", label = "Drowsy", type = "Normal", strength = 0.85 },
   { key = "confused", label = "Confused", type = "Psychic", volatile = true },
@@ -119,7 +121,7 @@ STATUSES = {
 }
 STATUS_BY_KEY, STATUS_ROWS = {}, {}  -- rows: every status, then "clear"
 for _, s in ipairs(STATUSES) do
-  s.color = TYPE_COLORS[s.type]
+  s.color = s.color or TYPE_COLORS[s.type]
   STATUS_BY_KEY[s.key] = s
   STATUS_ROWS[#STATUS_ROWS + 1] = s
 end

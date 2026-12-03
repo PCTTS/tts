@@ -304,9 +304,12 @@ def main():
         check(sb.get("colors").startswith("#FF4421|") and sb.get("textColor") == "#FFFFFF" and sb.get("text") == "Burned"
               and len(list(sp.iter("Button"))) == 1 + 8 + 1
               and [len(list(h.iter("Button"))) for h in sp.iter("HorizontalLayout")] == [1, 2, 2, 2, 2]
-              and not any((e.get("id") or "").startswith("statusSwatch") for e in root.iter()),
+              and not any((e.get("id") or "").startswith("statusSwatch") for e in root.iter())
+              and next(e for e in root.iter() if e.get("id") == "statusRes_White_toxic").get("colors").startswith("#733B6B|")
+              and next(e for e in root.iter() if e.get("id") == "statusRes_White_poison").get("colors").startswith(g.TYPE_COLORS.Poison + "|")
+              and g.STATUS_BY_KEY.toxic.color == "#733B6B" and g.STATUS_BY_KEY.poison.color == g.TYPE_COLORS.Poison,
               "the status panel is the eight statuses two to a row, each a button in its type's colour (Burned: Fire "
-              "#FF4421, white text), then Clear")
+              "#FF4421, white text; Badly poisoned a darker purple than Poisoned), then Clear")
     except ET.ParseError as e:
         check(False, f"UI XML parses ({e})")
     check(len(list(calls.assets.values())) == 11, "eleven toolbar icons registered")
@@ -1097,6 +1100,14 @@ def main():
     check(first() == "Status: Burned, Confused", "Confused stacks on Burned")
     g.statusPick(player, "-1", "statusRes_White_paralysis"); g.onObjectPickUp("White", fig)
     check(first() == "Status: Paralyzed, Confused", "a new main status replaces the old one")
+    g.statusPick(player, "-1", "statusRes_White_poison"); g.onObjectPickUp("White", fig)
+    pois = (fig.tint.r, fig.tint.g, fig.tint.b)
+    g.statusPick(player, "-1", "statusRes_White_toxic"); g.onObjectPickUp("White", fig)
+    tox = (fig.tint.r, fig.tint.g, fig.tint.b)
+    mix = lambda hx, t: tuple(round((1 + (int(hx[i:i + 2], 16) / 255 - 1) * t) * 255) for i in (1, 3, 5))
+    check(tuple(round(v * 255) for v in tox) == mix("#733B6B", 0.8) and tuple(round(v * 255) for v in pois) == mix("#A7569B", 0.45)
+          and all(a < b for a, b in zip(tox, pois)),
+          f"a badly poisoned Pokémon is tinted with its own darker purple (the button's), darker than a poisoned one ({tox})")
     g.statusPick(player, "-1", "statusRes_White_clear"); g.onObjectPickUp("White", fig)
     check("Status" not in fig.desc and fig.tint.r == 1 and fig.tint.b == 1, "Clear returns it to normal (no statuses, no tint)")
     check(calls.attrs["statusRes_White_burn.colors"].startswith("#FF4421|")
