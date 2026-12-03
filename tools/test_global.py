@@ -290,6 +290,15 @@ def main():
               and (pbox.get("colors"), pbox.get("textColor")) == (g.BOX_COLORS, g.BOX_TEXT)
               and "#E4E4E4" not in xml,
               "every panel's rows are dark buttons with light text and its text boxes dark (no light grey rows left)")
+        hint_rows = list(g.parseTeamList(g.PASTE_HINT).values())
+        check(pbox.get("placeholder") == g.PASTE_HINT and g.PASTE_HINT.startswith("Paste a team list...") and len(hint_rows) == 3
+              and all(r.dex and len(list(r.bad.values())) == 0 for r in hint_rows)
+              and [r.dex for r in hint_rows] == ["Gengar", "Garchomp", "Blastoise"]
+              and (hint_rows[0]["items"], hint_rows[0].abilities, hint_rows[0].skills) == ("Focus Sash", "Levitate", "Adrenaline")
+              and g.PASTE_HINT.split(chr(10))[1] == "e.g.," and "skills" not in dict(hint_rows[1])
+              and all(len(line) <= 44 for line in g.PASTE_HINT.split(chr(10))),
+              "the empty paste box shows what it is for and, under 'e.g.,', an example team that itself reads as three "
+              "Pokémon with real cards (each on one line: Pokémon | Item | Ability | Warrior Skill)")
         sb = next(e for e in root.iter() if e.get("id") == "statusRes_White_burn")
         sp = next(e for e in root.iter() if e.get("id") == "status_White")
         check(sb.get("colors").startswith("#FF4421|") and sb.get("textColor") == "#FFFFFF" and sb.get("text") == "Burned"
@@ -1374,9 +1383,10 @@ def main():
     # stand's slots in order (over whatever is there); Clear, clicked twice, takes the side's Pokemon and cards away.
     lua.execute(r"""
       for _, o in ipairs(objects) do if o.hasTag("Pokemon") or o.type == "Card" then o.destroyed = true end end
-      pasteText = '"TTS Export\nAurorus | Weather Stone | - | Snow Warning\nIron Bundle | Dumbell | Mighty Blow | Quark Drive\n'
-        .. 'tyranitar | TYRANITARITE | bustle | sand-stream\nPikachuu | Dumbel | - | Levitate\n"'
+      pasteText = '"TTS Export\nAurorus | Weather Stone | Snow Warning | -\nIron Bundle | Dumbell | Quark Drive | Mighty Blow\n'
+        .. 'tyranitar | TYRANITARITE | sand-stream | bustle\nPikachuu | Dumbel | Levitate | -\n"'
       pasted = parseTeamList(pasteText)
+      oldOrder = parseTeamList("Iron Bundle | Dumbell | Mighty Blow | Quark Drive\nCharizard | - | Levitat | Brace4Impact")
       ranged = parseTeamList("Mighty Blow\tDumbell\tQuark Drive\tIron Bundle\n\tWeather Stone\tSnow Warning\tAurorus\n")
       typed = parseTeamList("My Friday team\r\nCharizard\r\n\r\n")
     """)
@@ -1388,12 +1398,18 @@ def main():
     check(rows[3].get("abilities") == "Levitate" and "dex" not in rows[3]
           and rows[3]["bad"] == [{"text": "Pikachuu", "pos": "dex"}, {"text": "Dumbel", "pos": "items"}],
           f"names in none of the lists are kept as unknown, with their column ({rows[3]})")
+    old = from_lua(g.oldOrder)
+    check(list(g.PASTE_FIELDS.values()) == ["dex", "items", "abilities", "skills"]
+          and old[0] == {"dex": "Iron Bundle", "items": "Dumbell", "skills": "Mighty Blow", "abilities": "Quark Drive", "bad": {}}
+          and old[1]["bad"] == [{"text": "Levitat", "pos": "abilities"}, {"text": "Brace4Impact", "pos": "skills"}],
+          f"a row is Pokémon | Item | Ability | Warrior Skill (an unknown name is called by its column); a list in the "
+          f"older order (the skill third) still reads, each name finding its own list ({old})")
     rows = from_lua(g.ranged)
     check(rows == [{"dex": "Iron Bundle", "items": "Dumbell", "skills": "Mighty Blow", "abilities": "Quark Drive", "bad": {}},
                    {"dex": "Aurorus", "items": "Weather Stone", "abilities": "Snow Warning", "bad": {}}],
           "a range copied from the sheet (tabs; Skill, Item, Ability, Pokemon) reads the same: each name finds its own list")
     check(from_lua(g.typed) == [{"dex": "Charizard", "bad": {}}], "a typed list: one Pokemon a line, a title line skipped")
-    crlf = from_lua(g.parseTeamList('  "TTS Export\r\nAurorus | ""Weather Stone"" | - | Snow Warning\r\n"  '))
+    crlf = from_lua(g.parseTeamList('  "TTS Export\r\nAurorus | ""Weather Stone"" | Snow Warning | -\r\n"  '))
     check(crlf == [{"dex": "Aurorus", "items": "Weather Stone", "abilities": "Snow Warning", "bad": {}}],
           f"Windows line ends, spaces round the copied cell and its doubled quotes are all handled ({crlf})")
     reader = src[src.index("local function isSpace(b)"):src.index("-- A preview row:")]

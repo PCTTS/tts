@@ -3,8 +3,8 @@ Source: https://github.com/PCTTS/tts (lua/Global.lua). Edit there, not in TTS.
 
 Toolbar (right edge, a third of the way down the screen), one panel open at a time, each player gets their own:
   * Pokéball: search the roster, click a result and that figure goes on your next free pedestal. Below the search,
-              paste a team list (the sheet's TTS Export cell, or typed: one Pokémon a line, "Pokémon | Item | Warrior
-              Skill | Ability"); Spawn puts row i's Pokémon on pedestal i of your stand and its cards in column i,
+              paste a team list (the sheet's TTS Export cell, or typed: one Pokémon a line, "Pokémon | Item |
+              Ability | Warrior Skill"); Spawn puts row i's Pokémon on pedestal i of your stand and its cards in column i,
               Clear takes all of your side's Pokémon and cards away.
   * Potion:   scroll through (or search) the item cards, click one and it goes in the next free item slot.
   * Sparkle:  the same for Pokémon ability cards (the middle row of the stand).
@@ -1221,7 +1221,7 @@ function buildUI()
     for _, kind in ipairs(SEARCH_KINDS) do
       local cat = CATALOGS[kind]
       local rows = {
-        string.format('<InputField id="%sIn_%s" class="search" placeholder="Type part of a name..." onValueChanged="searchChanged"/>', kind, c),
+        string.format('<InputField id="%sIn_%s" class="search" placeholder="Type a name..." onValueChanged="searchChanged"/>', kind, c),
       }
       for i = 1, RESULTS do
         rows[#rows + 1] = string.format('<Button id="%sRes_%s_%d" class="row" active="false" onClick="searchPick" text=" "/>', kind, c, i)
@@ -3278,7 +3278,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Paste list (in the Pokéball's panel, below the search): a pasted team list fills the player's stand: row i's
 -- Pokémon on pedestal i, its item, warrior skill and ability cards in column i (from the player's left). The sheet's
--- TTS list cell gives one ("TTS Export", then "Pokémon | Item | Warrior Skill | Ability" a row, "-" for an empty
+-- TTS list cell gives one ("TTS Export", then "Pokémon | Item | Ability | Warrior Skill" a row, "-" for an empty
 -- slot); a copied range of the sheet (tab-separated, any column order) and a typed list work too: each name is looked
 -- up in the roster and the three card lists (they share no names), its column only breaking a tie. A line with no
 -- separator that isn't a Pokémon is a title and is skipped. The panel shows what it read, names it doesn't know in red.
@@ -3286,13 +3286,16 @@ end
 -- player's side: their Pokémon wherever they are, the cards on their stand and their half of the
 -- spectator stand (and cards spawned for them anywhere), and their stand goes back to 9 empty pedestals.
 ----------------------------------------------------------------------------------------------------
-PASTE_FIELDS = { "dex", "items", "skills", "abilities" }   -- a row's columns: Pokémon | Item | Warrior Skill | Ability
+PASTE_FIELDS = { "dex", "items", "abilities", "skills" }   -- a row's columns: Pokémon | Item | Ability | Warrior Skill
 PASTE_INPUT_H = 110      -- the text box's height
 PASTE_ROW_H = 40         -- a preview row (the Pokémon, its cards below) with the gap after it
 PASTE_EXTRA = PASTE_INPUT_H + 4 + 34 + 4 + 8   -- what it adds to the Pokéball's panel with no rows: box, buttons
 -- (and a little spare: the layout squeezes every row a few pixels if it's exactly full, and TTS then cuts off a
 -- row's second line)
 PASTE_BAD = "#FF6B6B"    -- a name that's in none of the lists
+-- What the empty box shows: what it is for, then a team as it should be written (real names, short enough for a line)
+PASTE_HINT = "Paste a team list...\ne.g.,\nGengar | Focus Sash | Levitate | Adrenaline\n"
+  .. "Garchomp | Rocky Helmet | Parry | -\nBlastoise | - | Torrent | Faith"
 pastes = {}              -- [colour] = the rows that player's pasted text reads as
 dexShown = {}            -- [colour] = how many search results that player's Pokéball panel shows
 
@@ -3309,8 +3312,9 @@ function pasteBody(c)
   local parts = {
     string.format('<Panel preferredHeight="%d" minHeight="%d" flexibleHeight="0">'
       .. '<InputField id="pasteIn_%s" onValueChanged="pasteChanged" lineType="MultiLineNewline" width="100%%" height="100%%" '
-      .. 'fontSize="13" characterLimit="0" placeholder="Paste a team list..." textColor="%s" colors="%s" '
-      .. 'selectionColor="#8DB8F766"/></Panel>', PASTE_INPUT_H, PASTE_INPUT_H, c, BOX_TEXT, BOX_COLORS),
+      .. 'fontSize="13" characterLimit="0" placeholder="%s" textColor="%s" colors="%s" '
+      .. 'selectionColor="#8DB8F766"/></Panel>', PASTE_INPUT_H, PASTE_INPUT_H, c,
+      (xmlText(PASTE_HINT):gsub("\n", "&#xA;")), BOX_TEXT, BOX_COLORS),
   }
   for i = 1, #SLOTS[9] do
     parts[#parts + 1] = string.format('<Text id="pasteRow_%s_%d" active="false" preferredHeight="%d" minHeight="%d" '
@@ -4733,7 +4737,7 @@ function calcXml()
       .. 'selectionColor="#8DB8F766" characterLimit="30" placeholder="%s" text="%s"/>%s', id,
       extra and ' onValueChanged="calcTyping"' or "", extra and 6 or 0, w - (extra and (extra.w + 6) or 0), h, size,
       CALC_INK, extra and "MiddleLeft" or "MiddleCenter", CALC_CLEAR,
-      xmlText(v.hint[id] or (extra and "Type part of a name...") or " "), xmlText(v.text[id]),
+      xmlText(v.hint[id] or (extra and "Type a name...") or " "), xmlText(v.text[id]),
       extra and extra.xml or ""), v.color["calcWell_" .. key] and ("calcWell_" .. key))
   end
   local function push(x, y, w, h, id, label, onClick, size, bold)   -- a button
@@ -4866,7 +4870,7 @@ function calcXml()
     panel(X + 120, 62, 110, 18, v.color.calcEffBg, string.format('<Text id="calcEff" fontSize="11" fontStyle="Bold" '
       .. 'color="%s" alignment="MiddleCenter">%s</Text>', v.color.calcEff, xmlText(v.text.calcEff)), "calcEffBg")
     local bx = W - 8 - CALC_BAR
-    text(bx, 8, 100, 14, "HP LEFT", 10, CALC_DIM, "MiddleLeft", true)
+    text(bx, 8, 100, 14, "FINAL HP", 10, CALC_DIM, "MiddleLeft", true)
     text(bx, 22, 110, 38, nil, 28, CALC_INK, "MiddleLeft", true, "calcHp")
     text(bx + 110, 36, CALC_BAR - 110, 22, nil, 13, CALC_DIM, "MiddleRight", false, "calcHpMax")
     panel(bx, 66, CALC_BAR, 10, CALC_WELL, string.format(
