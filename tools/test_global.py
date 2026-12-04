@@ -1306,11 +1306,32 @@ def main():
 
     def hp():
         return json.loads(h.memo)["hp"]
+    lua.execute("""
+      signSets = 0
+      local set = south[1].UI.setXml
+      south[1].UI.setXml = function(x) signSets = signSets + 1 set(x) end
+    """)
     g.hpEdited(player, "-35", f"hpIn_{p1}_F")
+    check(g.signSets == 1, f"an entry sets the sign again once, not three times: a second entry straight after is not cut short ({g.signSets})")
+    check(f1.get("onValueChanged") == "Global/hpTyped" and f1.get("onMouseEnter") == "Global/hpEntered"
+          and f1.get("onMouseExit") == "Global/hpLeft", "the sign's box reports the pointer coming and going and each keystroke")
+    g.hpEntered(player, "", f"hpIn_{p1}_F")
+    lua.execute("pedestalUI[south[1].guid].xml = nil; refreshPedestals()")
+    check(g.signSets == 1, "a sign is not set again while the pointer is over its box (a click there would be dropped)")
+    g.hpLeft(player, "", f"hpIn_{p1}_F")
+    check(g.signSets == 2, "what was held back is done once the pointer leaves")
+    g.hpLeft(player, "", f"hpIn_{p1}_F")
+    check(g.signSets == 2, "leaving again does nothing more")
+    g.hpEntered(player, "", f"hpIn_{p1}_F")
+    g.hpTyped(player, "-", f"hpIn_{p1}_F")
+    g.hpLeft(player, "", f"hpIn_{p1}_F")
+    lua.execute("pedestalUI[south[1].guid].xml = nil; refreshPedestals()")
+    check(g.signSets == 2, "while someone is typing in a sign it is not set again, wherever the pointer goes")
     check(hp() == gmax - 35 and ui(1)[0][f"hpIn_{p1}_B"].get("text") == str(gmax - 35),
           "typing -35 on the sign takes 35 HP from that Pokemon and updates both faces")
     g.hpEdited(player, "+500", f"hpIn_{p1}_B")
-    check(hp() == gmax, "+500 heals only up to the max")
+    check(hp() == gmax and g.signSets == 3 and ui(1)[0][f"hpIn_{p1}_F"].get("text") == str(gmax),
+          "+500 heals only up to the max; the entry ending sets the sign again")
     g.hpEdited(player, "120/230", f"hpIn_{p1}_F")
     check(hp() == 120, "typing a number sets it (a trailing /max is ignored)")
     g.hpEdited(player, "0", f"hpIn_{p1}_F")

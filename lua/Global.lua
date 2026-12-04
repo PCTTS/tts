@@ -2423,6 +2423,24 @@ BENCH_BUTTON = { x = 1.2, size = 50 }   -- beside the sign (on its player's side
 HP_COLOR, HP_FAINTED = "#FFFFFF", "#FF6B6B"
 PEDESTAL_REACH = 1.5 -- a Pokémon this close (sideways) to a pedestal's centre, and resting on it, counts as on it
 pedestalUI = {}      -- pedestal guid -> { assets, xml } it shows (set again only when they change)
+-- Setting a pedestal's UI again makes its sign's boxes anew, which drops whoever is typing in one (their entry was
+-- cut short: the user met it just after moving a Pokémon, when its sign is set again twice for its pictures). So a
+-- sign is left alone while the pointer is over one of its boxes, and from a keystroke in one until the entry ends;
+-- either way for at most HP_TYPING seconds. What was held back is done when the pointer leaves or the entry ends.
+hpTyping = {}        -- pedestal guid -> { t = when the pointer came or a key was last typed, key = a key was typed,
+                     --                    late = its sign is waiting to be set again }
+HP_TYPING = 20
+local function hpClock()
+  return (Time and Time.time) or os.clock()
+end
+function typingOn(ped)
+  local s = hpTyping[ped.guid]
+  if s and hpClock() - s.t < HP_TYPING then
+    s.late = true
+    return true
+  end
+  return false
+end
 flying = {}          -- Pokémon guid -> true while it flies to or from the spectator stand
 seatTaken = {}       -- spectator pedestal guid -> true while a Pokémon flies to it
 sliding = {}         -- team stand guid -> true while its pedestals slide
@@ -2522,7 +2540,8 @@ local function signLabelXml(ped, side, rotation, z, st)
   local hp, max = st and st.hp, st and st.maxHp
   return string.format([[
 <Panel position="0 %d %d" rotation="%s" width="170" height="50" color="#000000C8" active="%s">
-  <InputField id="hpIn_%s_%s" onEndEdit="Global/hpEdited" text="%d" rectAlignment="MiddleLeft" offsetXY="9 0" width="84" height="50"
+  <InputField id="hpIn_%s_%s" onEndEdit="Global/hpEdited" onValueChanged="Global/hpTyped" onMouseEnter="Global/hpEntered"
+    onMouseExit="Global/hpLeft" text="%d" rectAlignment="MiddleLeft" offsetXY="9 0" width="84" height="50"
     fontSize="26" textColor="%s" textAlignment="MiddleRight" characterLimit="8"
     colors="#00000000|#FFFFFF22|#FFFFFF33|#00000000"/>
   <Text rectAlignment="MiddleRight" width="85" height="50" fontSize="26" color="#FFFFFF" alignment="MiddleLeft">/%d</Text>
@@ -2567,6 +2586,7 @@ end
 
 -- A team pedestal's UI: the sign, the phantom while its Pokémon is away, the bench button while its stand holds 9.
 function updatePedestal(ped, st, mon, resting, stand)
+  if typingOn(ped) then return end   -- (hpEdited refreshes it when the entry ends)
   local hp = mon and hpState(mon)
   if hp and not hp.maxHp then hp = nil end
   local parts = { signLabelXml(ped, "F", "-90 0 0", -SIGN.face, hp), signLabelXml(ped, "B", "90 0 180", SIGN.face, hp) }
@@ -2597,7 +2617,7 @@ function updatePedestal(ped, st, mon, resting, stand)
   if fresh then   -- an image that was still downloading shows blank until the UI is set again
     for _, delay in ipairs({ 1, 3 }) do
       Wait.time(function()
-        if ped ~= nil and pedestalUI[ped.guid] == ui and ui.xml == xml then ped.UI.setXml(xml) end
+        if ped ~= nil and pedestalUI[ped.guid] == ui and ui.xml == xml and not typingOn(ped) then ped.UI.setXml(xml) end
       end, delay)
     end
   end
@@ -3301,6 +3321,29 @@ function parseHp(text, current, max)
   return math.max(0, math.min(max, v))
 end
 
+-- The pointer came over a sign's box, or a key was typed in it: the sign is left as it is (typingOn) until the
+-- pointer leaves without a key having been typed, or the entry ends.
+function hpEntered(player, value, id)
+  local guid = id:match("^hpIn_(%w+)_%a$")
+  if guid and not (hpTyping[guid] and hpTyping[guid].key) then hpTyping[guid] = { t = hpClock() } end
+end
+
+function hpTyped(player, value, id)
+  local guid = id:match("^hpIn_(%w+)_%a$")
+  if guid then hpTyping[guid] = { t = hpClock(), key = true, late = hpTyping[guid] and hpTyping[guid].late } end
+end
+
+function hpLeft(player, value, id)
+  local guid = id:match("^hpIn_(%w+)_%a$")
+  local s = guid and hpTyping[guid]
+  if not s or s.key then return end   -- (someone typing keeps their box wherever the pointer goes)
+  hpTyping[guid] = nil
+  if s.late then   -- its sign was held back meanwhile: set now
+    if pedestalUI[guid] then pedestalUI[guid].xml = nil end
+    refreshPedestals()
+  end
+end
+
 -- A sign's number was edited ("hpIn_<pedestal guid>_<side>"): change the HP of that pedestal's Pokémon.
 function hpEdited(player, value, id)
   local guid = id:match("^hpIn_(%w+)_%a$")
@@ -3318,7 +3361,11 @@ function hpEdited(player, value, id)
       end
     end
   end
-  pedestalUI[ped.guid] = nil   -- shows the result, or puts back the number if the entry wasn't one
+  hpTyping[ped.guid] = nil
+  -- the sign is set again: it shows the result, or puts back the number if the entry wasn't one. Only its XML is
+  -- forgotten: forgetting its pictures too had the sign set twice more over the next 3 seconds (updatePedestal),
+  -- which cut short a second entry typed straight after the first.
+  if pedestalUI[ped.guid] then pedestalUI[ped.guid].xml = nil end
   refreshPedestals()
   refreshZones()               -- a fainted Pokémon no longer holds a zone
 end
