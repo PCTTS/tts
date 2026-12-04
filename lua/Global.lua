@@ -65,7 +65,8 @@ BAR_ICON, BAR_MARGIN, BAR_GAP = 32, 3, 6
 -- The strip across the toolbar's top that tucks it away (an arrow pointing off the screen), and the tab left at the
 -- screen's edge, where the strip was, that brings it back: the bar would otherwise cover the controls of a popped-out
 -- PDF, which run down the same edge (the tab sits above them).
-BAR_HANDLE, BAR_TAB = 16, 18
+BAR_HANDLE = 16
+TAB_W, TAB_H = 30, 24   -- (an 18 x 16 tab was too small to show its arrow or to hit)
 TOOLS = {
   { kind = "dex", icon = "pokeball" },        -- Spawn a Pokémon
   { kind = "items", icon = "item" },          -- Item cards
@@ -1141,8 +1142,9 @@ local function toolbarXml()
     .. 'color="#000000E6" outline="#303030" outlineSize="1 1">\n  %s\n</Panel>\n', BAR_HANDLE / 2, w, h,
     table.concat(items, "\n  "))
     .. string.format('<Button id="barTab" active="false" rectAlignment="MiddleRight" offsetXY="0 %d" width="%d" '
-    .. 'height="%d" onClick="barExpand" text="◄" fontSize="9" textColor="#DCE1E5" '
-    .. 'colors="#000000E6|#303030|#505050|#000000E6"/>\n', h / 2, BAR_TAB, BAR_HANDLE)
+    .. 'height="%d" onClick="barExpand" text="◄" fontSize="12" textColor="#DCE1E5" '
+    .. 'colors="#000000E6|#303030|#505050|#000000E6"/>\n', (BAR_HANDLE + h - TAB_H) / 2, TAB_W, TAB_H)   -- its top
+    -- level with the bar's
 end
 
 PANEL_W, PANEL_PAD = 290, 8
@@ -1324,6 +1326,9 @@ local function refreshBar()
     if #who > 0 then UI.setAttribute(id, "visibility", table.concat(who, "|")) end
     UI.setAttribute(id, "active", #who > 0 and "true" or "false")
   end
+  -- the tab starts switched off, and a button's text colour set while it is off is lost (its arrow came up black
+  -- on black): set again once it shows
+  if #away > 0 then UI.setAttribute("barTab", "textColor", "#DCE1E5") end
 end
 
 -- The strip at the toolbar's top: the clicking player's bar goes away, with any panel they had open.

@@ -258,8 +258,10 @@ def main():
               and first.get("offsetXY") == "0 -19",
               "the strip across the toolbar's top tucks it away; the first icon sits just under it")
         check(tab.get("onClick") == "barExpand" and tab.get("active") == "false" and tab.get("rectAlignment") == "MiddleRight"
-              and tab.get("offsetXY") == "0 217" and tab.get("height") == "16" and tab not in list(bar),
-              "the tab that brings it back sits at the screen's edge where the strip was, outside the bar, hidden at first")
+              and tab.get("offsetXY") == "0 213" and (tab.get("width"), tab.get("height")) == ("30", "24")
+              and tab not in list(bar),
+              "the tab that brings it back sits at the screen's edge with its top where the bar's was, outside the bar, "
+              "hidden at first")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
@@ -1236,7 +1238,8 @@ def main():
     g.toolClick(green, "-1", "tool_items")
     g.barCollapse(player)
     check(calls.attrs["toolbar.visibility"] == everyone.replace("White|", "") and calls.attrs["toolbar.active"] == "true"
-          and calls.attrs["barTab.visibility"] == "White" and calls.attrs["barTab.active"] == "true",
+          and calls.attrs["barTab.visibility"] == "White" and calls.attrs["barTab.active"] == "true"
+          and calls.attrs["barTab.textColor"] == "#DCE1E5",
           "the strip hides the toolbar from White alone, who sees the tab instead")
     check(calls.attrs["items_White.active"] == "false" and calls.attrs["items_Green.active"] == "true"
           and calls.attrs["itemsList.visibility"] == "Green",
