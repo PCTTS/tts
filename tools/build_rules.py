@@ -24,12 +24,11 @@ def main():
         if re.search(rb"/Author\b", data):   # the theme writes a title only; never publish a name
             sys.exit(f"{name}: the PDF names an author - not written")
         out = REPO / "rules" / f"{name}.pdf"
-        pages = len(re.findall(rb"/Type\s*/Page\b", data))
         if out.exists() and out.read_bytes() == data:
-            print(f"{out.relative_to(REPO)}: unchanged ({pages} pages)")
+            print(f"{out.relative_to(REPO)}: unchanged")
         else:
             out.write_bytes(data)
-            print(f"{out.relative_to(REPO)}: written ({pages} pages, {len(data) // 1024} KB)")
+            print(f"{out.relative_to(REPO)}: written ({len(data) // 1024} KB)")
 
 
 if __name__ == "__main__":
