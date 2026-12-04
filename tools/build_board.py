@@ -829,7 +829,8 @@ def draw_marker(im, marker, x0, y0, p, both=False, button=None, palette=None, st
     """Paints a marker on the image im, upright in the tile at (x0, y0). both: its number as N/N (draw_pair).
     button: the buttons' ring colour (the map's palette "button"; default yellow). palette: the map's palette
     (colours some markers look up: "passage<n>", "flower-<name>"). style: the map's "marker_style": "plain" paints
-    spawns and jump pads as bare translucent white symbols (a number, a double chevron), no rings or colours (Avia)."""
+    spawns, flags and jump pads as bare translucent white symbols (an S with the player's number, an F, a double
+    chevron), no rings or colours."""
     if not marker:
         return
     o = ImageDraw.Draw(im)
@@ -855,6 +856,10 @@ def draw_marker(im, marker, x0, y0, p, both=False, button=None, palette=None, st
             tx, ty = cx + dx * (off + 12) * u, cy + dy * (off + 12) * u
             o.line([(tx - dx * arm + px * arm, ty - dy * arm + py * arm), (tx, ty),
                     (tx - dx * arm - px * arm, ty - dy * arm - py * arm)], fill=plain, width=round(11 * u), joint="curve")
+    elif style == "plain" and marker == "flag":   # an F like the spawns' S, under the flag that stands on the tile
+        big = font(round(58 * u))
+        fb = big.getbbox("F", anchor="ls")
+        o.text((cx - (fb[0] + fb[2]) / 2, cy - (fb[1] + fb[3]) / 2), "F", font=big, fill=plain, anchor="ls")
     elif marker.startswith("spawn"):   # spawn1, spawn2, spawn2-star (a controlled spawn: a star above the number)
         col = (47, 111, 214, 255) if marker == "spawn1" else (214, 69, 47, 255)
         r = 40 * u

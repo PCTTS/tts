@@ -287,4 +287,19 @@
   {\footnotesize\bfseries\color{indigo}\raggedright\centering #1\par}
   \end{minipage}\hspace{0.02\linewidth}\ignorespaces}
 \newenvironment{coveragerow}{\par\noindent\ignorespaces}{\par\vspace{0.1in}}
+% ---------------------------------------------------------------- the arenas document
+% \arena{name}{flavour}: an arena starts a page, under its name, with a line or two about the place
+\newcommand{\arena}[2]{\clearpage\section{#1}%
+  \if\relax\detokenize{#2}\relax\else{\itshape\color{sumi!85}#2\par}\fi}
+% \arenahead[w]{rows}{picture}: the arena's facts (rows of  label & value \\\midrule ) beside its board seen from
+% above (maps/<picture>.jpg, written by tools/build_map_pictures.py); w = the picture's share of the line (0.43)
+\NewDocumentCommand{\arenahead}{O{0.43} m m}{\par\vspace{0.04in}\noindent
+  \begin{minipage}[t]{\dimexpr0.96\linewidth-#1\linewidth\relax}\vspace{0pt}\small
+    \begin{tabularx}{\linewidth}{@{}>{\bfseries\color{indigo}}l >{\raggedright\arraybackslash}X@{}}
+    \arrayrulecolor{washiline}\toprule #2 \bottomrule
+    \end{tabularx}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{#1\linewidth}\vspace{0pt}\centering
+    \tikz{\node[inner sep=0pt, draw=kin, line width=0.8pt] {\includegraphics[width=\dimexpr\linewidth-1.6pt\relax]{maps/#3}};}\par
+  \end{minipage}\par\vspace{0.14in}}
 \endinput

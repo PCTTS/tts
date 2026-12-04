@@ -1,0 +1,278 @@
+% The arenas of the Conquest tabletop game: one page each. conquest-rules.sty gives the look; the pictures in maps/
+% are written by tools/build_map_pictures.py from the boards' own textures.
+% Build:  latexmk -pdf arenas.tex   (or pdflatex twice)
+\documentclass[11pt]{article}
+\usepackage{conquest-rules}
+\booktitle{Arenas}
+\pdftitle{Conquest: Arenas}
+
+\begin{document}
+\rulebooktitle{Pokémon Conquest}{Arenas}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{indigo}}l l X c@{}}
+\arrayrulecolor{washiline}\toprule
+\multicolumn{1}{@{}l}{\itshape\color{sumi!80}Arena} & \multicolumn{1}{l}{\itshape\color{sumi!80}Game style} & \multicolumn{1}{l}{\itshape\color{sumi!80}Deployment} & \multicolumn{1}{c@{}}{\itshape\color{sumi!80}Rounds} \\\midrule
+Avia & CTF & Turn Based Snake & 10 \\\midrule
+Chrysalia & KOTH & Turn Based Snake & 10 \\\midrule
+Fontaine & KOTH & Turn Based Snake & 10 \\\midrule
+Greenleaf & CTF & Double Blind & 10 \\\midrule
+Illusio & CTF & Double Blind & 10 \\\midrule
+Ingis & KOTH & Double Blind & 10 \\\midrule
+Nixtorm & CTF & Double Blind & 12 \\\midrule
+Pugilis & CTF & Double Blind & 15 \\\midrule
+Spectra & CTF & Turn Based Snake & 10 \\\midrule
+Terrera Mountain & CTF/KOTH hybrid & Double Blind & 10 \\\midrule
+Valora & KOTH & Double Blind & 10 \\\midrule
+Violight & KOTH & Turn Based Snake & 10 \\\midrule
+Viperia & CTF & Double Blind & 10 \\\midrule
+Yaksha & KOTH & Double Blind & 10 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Avia}{High above the clouds, strong winds in the Avia arena restrict Flying Pokémon from moving freely, lest they be blown away. The improvised jump pads and floating platforms act as makeshift traversal options in a pinch.}\label{arena:avia}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 4 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Turn Based Snake \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Air \\
+}{avia}
+
+\term{Jump pads.} When a grounded Pokémon ends its turn on a jump pad it jumps to a tile surrounding the jump pad it points at or the furthest valid tile in the indicated direction. It must land on a non map asset if possible. It can never land on a flag.
+
+\term{Air tiles.} Nongrounded Pokémon cannot move over air tiles during their move.
+
+\term{Floating platforms.} Floating platforms start on x's and move to the indicated space when a Pokémon ends its move on one.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Chrysalia}{Chrysalia arena was constructed to honor the creator of the ball game Pokimari and his Bug type Pokémon. The arena has multiple terrain types with pokimari balls dropping into the battlefield for participants to send flying at one another.}\label{arena:chrysalia}
+
+\arenahead[0.33]{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Turn Based Snake \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Lava, Water, Poison, Ice, Traps \\
+}{chrysalia}
+
+\term{Pokimari balls.} At the end of each round, up to 1 pokimari ball drops onto the field. The location of these balls is determined by rolling d20s for the corresponding spots. If a pokimari ball, Pokémon, gift, or substitute is present on the tile then the ball fails and is not dropped. Do not roll to get an extra ball to replace it. When a pokimari ball is hit, it bounces away on each tile in a row and deals 1/16 HP damage to any Pokémon it hits. The direction this ball moves is determined by summing the tiles needed to travel from the Pokémon to the pokimari ball. The ball moves in a straight line (no diagonals) in the direction with the highest total. If two directions are tied, the direction is determined by a coin flip. Pokimari balls cannot be targeted by attacks that take multiple turns to complete.
+
+\term{Ice.} Ice tiles can only be moved onto by grounded Pokémon if the move made is in a straight line. Once the Pokémon moves onto the ice, it continues in the straight line indefinitely until it lands on the first non ice tile in that row, collides with a map object, or collides with a Pokémon (friendly or enemy). Ice type Pokémon treat these tiles as normal tiles.
+
+\term{Controlled spawn.} The player 2 spawn marked with a star indicates a controlled spawn. Player 2 may not start the game with a Water type Pokémon or a nongrounded Pokémon on that tile. If player 2 places 5 Pokémon and is left with that spawn point and only Water type or nongrounded Pokémon on their team, they do not place a Pokémon and instead play the game with only 5 Pokémon. Commander Tatsugiri is exempt from this rule if Dondozo is already on the field (because Tatsugiri will immediately jump into Dondozo's mouth).
+
+\term{Traps.} If a Pokémon ends its turn on a trap, it finishes its activation and skips its next activation, at which point the trap is rendered useless for the rest of the game.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Fontaine}{The Fontaine arena was constructed in a valley where two rivers meet, acting as a source of power generation for the castle. The rushing water pushes aside all but the most resilient Pokémon and forces even the most carefully constructed gates open after time.}\label{arena:fontaine}
+
+\arenahead{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Turn Based Snake \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Water, Obstacles \\
+}{fontaine}
+
+\term{Fountains.} Ending a turn adjacent to a water fountain results in that Pokémon taking 1/16 HP in Water damage.
+
+\term{Rivers and water gates.} Rivers can be filled or drained by opening and closing water gates. Grounded Pokémon in river beds when water flushes through take 1/16 HP Water damage and move to a valid surrounding tile. Water gates can only be stood on when they are open. If a water gate closes while a Pokémon is standing on it, it loses 1/16 HP. Water gates are opened and closed when a grounded Pokémon ends its turn on a corresponding button tile. The gates always open at the end of the round following the round they are closed. The river is always considered low ground.
+
+\term{Gifts.} Gifts cannot be dropped on a gate or button.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Greenleaf}{The Greenleaf arena doubles as a garden for endangered and exotic plants, many of which have highly unique behaviors. Measures are in place to limit the exposure to battles, but some are more difficult to contain and can impact fights in the arena.}\label{arena:greenleaf}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 4 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Walls, Traps \\
+}{greenleaf}
+
+\term{Grass bridge.} At the end of every second round the grass bridge opens. If a Pokémon is on the bridge when it attempts to close, it does not check to close until the next scheduled round.
+
+\term{Traps.} If a Pokémon ends its turn on a trap, it finishes its activation and skips its next activation, at which point the trap is rendered useless for the rest of the game.
+
+\term{Secret passages.} When a grounded Pokémon ends its turn on a secret passage, it emerges on the other secret passage tile unless any other Pokémon is on that tile.
+
+\term{Flowers.} When a Pokémon ends its turn on a flower, it is flung to one of 3 corresponding locations randomly, retaining its orientation. If a target location is occupied, it is excluded from the possible landings. If all 3 are occupied, the plant does not throw the Pokémon.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Illusio}{The floating islands of Illusio, powered by crystals infused with ancient psychic energy, serve as a unique battle arena. The changing portals and opening of rope bridges force participants to constantly anticipate different potential battlefield states each round.}\label{arena:illusio}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 4 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Air \\
+}{illusio}
+
+\term{Rope bridges.} Rope bridges open and close at the end of every second round. If a Pokémon is standing on them while they attempt to close, they do not check to close until the next time all bridges do.
+
+\term{Portals.} Portals are randomized at the end of each round by a method agreed upon by both players. When a Pokémon ends its turn on a portal, it travels through and lands on a surrounding tile of the player's choice or the portal itself if no surrounding tiles are valid. This does not occur if the second portal is occupied by any other Pokémon.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Ingis}{The Ingis arena is in the center of an active volcano, causing the ceilings to be highly unstable. Lava fills pools in the ground, and rocks fall from the ceiling crushing unsuspecting Pokémon as the battle makes the mountain less stable.}\label{arena:ingis}
+
+\arenahead{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Lava \\
+}{ingis}
+
+\term{Falling rocks.} At the end of each round, rocks fall from the ceiling. The number of rocks is equal to the round count minus one. Rocks deal 1/8 HP Rock type damage. The tiles for each rock are determined by rolling two sets of d8s and adding the die to determine the x and y coordinates hit by each rock. Note that this means any tiles with a coordinate of 1 are impossible to be hit by rocks.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Nixtorm}{}\label{arena:nixtorm}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 4 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 12 \\\midrule
+Map terrain & Water, Ice \\
+}{snow}
+
+\term{Ice.} Moving onto an ice tile forces a grounded Pokémon that is not an Ice type to slide in the direction of the arrows until the end of the ice, ending its movement.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Pugilis}{The Pugilis arena was constructed for Fighting type Pokémon to duel each other. The emphasis on precision during battle led to the design of the pit with high walls that most Pokémon cannot climb, punishing mistakes harshly with a lengthy return to the center platform.}\label{arena:pugilis}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling 4 flags \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 15 \\\midrule
+Map terrain & Obstacles \\
+}{pugilis}
+
+\term{The pit.} Taking damage near indicated tiles causes Pokémon to fall into the pit. Pit height is uninteractable from the rest of the map except via the indicated steps. If a Pokémon is knocked back by an attack it must both begin and end the attack next to the indicated tiles to be knocked into the pit.
+
+\term{Flags.} Flags on this map restore 1/8 instead of 1/16 HP.
+
+\term{Bells.} 4 bells are on the map which can be attacked by Pokémon, giving all friendly Pokémon the corresponding stat bonus (+attack or +defense) until the end of the round. This stat bonus stacks with all others. Each bell may only be rung once per round.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Spectra}{Constructed in the center of a graveyard, ghosts of dead people and Pokémon possess the statues to move when disturbed by the sounds of battles. Some people even claim to see wisps of fire that move as if alive.}\label{arena:spectra}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Turn Based Snake \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Walls, Obstacles \\
+}{spectra}
+
+\term{Statues.} At the end of each round, two d8s are rolled. Any statues in either 2 of the columns rolled by the y die or rows by the x move. A statue moves by rolling 2 d4s, one for its first move and one for its second (chosen before rolling). The statue then moves in the directions indicated by the die in the order indicated. If the move is into another statue, an obstacle, or a Pokémon it does not make that move. Statues cannot be interacted with but can be attacked through by attacks that hit many tiles or that jump, and can be flown over by nongrounded Pokémon.
+
+\term{Lanterns.} Some corners of buildings have lanterns. If the x and y die rolled are identical, then the lanterns are lit. If a Pokémon ends its move within 2 tiles of a lit lantern, the fire inside attacks them, inflicting them with a random status condition (see the warrior skill Vipers Bite for how to determine the status) and the lantern goes out.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Terrera Mountain}{The Terrera arena was constructed in the main chamber of a long abandoned Durant hive. While the separate floors can be laboriously accessed directly through the unstable ground in the center, competitors opt to navigate the winding tunnels to travel between them, often taking wrong turns and ending at unexpected exits.}\label{arena:terrera}
+
+\arenahead{
+Game style & CTF/KOTH hybrid \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more of a combination of flags and control zones than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Quicksand \\
+}{terrera}
+
+\term{Flags.} Ending a turn on a flag restores 1/8 HP instead of 1/16.
+
+\term{Changing level.} During a Pokémon's turn, it may attempt to move to another level. From the center it may move to either other floor, but from each floor it may only move to the center. To do so, a Pokémon uses one of its movement range while on a tile numbered 1--4, and the player declares which level they are moving to. Then, the player rolls a d4, and the Pokémon moves to the corresponding tile on the layer they declared. The Pokémon retains its orientation. The Pokémon can continue its move if it has not used all of its range, and may attack as well. The Pokémon cannot travel back through the same entrance it emerged from in the same turn. If the tile selected is occupied, the move fails. The range that would have been used for that move is still consumed.
+
+\term{Quicksand.} A grounded Pokémon that ends its turn on quicksand moves in the direction indicated by the tile.
+
+\term{Crossed tiles.} A Pokémon that takes damage while standing on the crossed tiles falls through the floor to the corresponding tile on the lower floor. If that tile is occupied, it falls onto a surrounding tile, but must fall onto another crossed tile if possible. Pokémon standing on crossed tiles can be attacked for 1/2 damage by Pokémon on a different level.
+
+\term{Attacking between levels.} Pokémon in the center can attack or be attacked from either other zone, while Pokémon on the top or bottom level can only be attacked by Pokémon in the center. These attacks cause the targeted Pokémon to fall down a level.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Valora}{Valora's rich ore mines and heavy industrialization allowed for the integration of complex machinery into battles. Pressure sensitive gears litter the battlefield, slamming steel beams into the ground to open and close pathways in the midst of battles.}\label{arena:valora}
+
+\arenahead{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Walls, Obstacles \\
+}{valora}
+
+\term{Gears.} Ending a turn on a gear (marked with arrows) makes the gear turn in the direction of the arrows. Gears make a 270 degree turn in the direction indicated and move all Pokémon which are standing on one of the gear tiles. Pokémon moved on gears maintain their orientation.
+
+\term{Blockers.} When a numbered gear is stood on, the corresponding blockers are turned on or off. These blockers behave as solid obstacles. If a Pokémon is standing on the obstacles when they are turned on they move to a surrounding valid tile and suffer 1/16 HP Steel type damage. They must move to a non gear tile if possible. If no possible tiles surround the Pokémon, the Pokémon may be moved to any tiles adjacent to surrounding tiles.
+
+\term{Gifts.} Gifts dropped on gears will be dropped onto a surrounding non gear tile instead of the gear tile if possible. Gifts will move with gear turns if they are on them.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Violight}{Electric type Pokémon power massive generators in Violight, allowing for the constant charge of electricity through panels in the floor. The center spire acts as a massive power discharger, releasing excess energy during battles to protect the system from overloading.}\label{arena:violight}
+
+\arenahead{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Turn Based Snake \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Electric, Walls \\
+}{violight}
+
+\term{Buttons.} The 4 buttons on the map correspond to 4 zones. When a grounded Pokémon ends their turn on a button, any Pokémon in the corresponding zone take 1/16 HP of Electric damage and have a 10\% chance to be paralyzed.
+
+\term{Thunderbolts.} If at least 1 button was pressed, then at the end of the round 2 large thunderbolts per button pressed hit tiles. The spaces they target are determined by rolling 2 d8s for an x and y coordinate. Pokémon hit take 1/8 HP Electric damage and have a 20\% chance to be paralyzed. Do not roll additional thunderbolts if one strikes the center solid obstacle.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Viperia}{Home of criminals and crooks, Viperia is laden with traps and secrets to dissuade attackers that must be navigated in the heat of battle. The enclosed arena and cramped ceilings force attackers into close-quarter fights.}\label{arena:viperia}
+
+\arenahead{
+Game style & CTF \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more flags than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Poison, Walls \\
+}{viperia}
+
+\term{Water wells.} Grounded Pokémon that end their turn on a water well restore 1/8 HP and heal all status conditions.
+
+\term{Trap doors.} When a grounded Pokémon ends its turn on a trap door, it travels through it and lands on a surrounding valid tile of the player's choice or the trap door itself if no surrounding tiles are valid. This does not occur if the second trap door is occupied by any other Pokémon.
+
+% ---------------------------------------------------------------------------------------------------------------
+\arena{Yaksha}{The Yaksha arena houses a unique dark energy capable of forcefully moving Pokémon around the arena. The arena's gift rooms focus this energy, forcing Pokémon into specified areas when removed from the battle.}\label{arena:yaksha}
+
+\arenahead{
+Game style & KOTH \\\midrule
+Win condition & Score 3 points \\\midrule
+Score condition & End a round controlling more capture zones than your opponent \\\midrule
+Deployment & Double Blind \\\midrule
+Round count & 10 \\\midrule
+Map terrain & Water, Obstacles \\
+}{yaksha}
+
+\term{Trees.} Trees block a Pokémon from moving onto the tile until attacked and destroyed. When attacked the attacker receives a potion, and may replace their current held item with the potion.
+
+\term{Surprise boxes.} At the end of every third round, 1 Pokémon is selected from each player by a method agreed upon by both players and sent to their own surprise box area on a gift tile. This check does not occur if all gifts have been collected. These gifts always contain a super potion. This area cannot be left by any method other than the secret passages.
+
+\term{Secret passages.} Ending a turn on a secret passage causes the Pokémon to travel to the corresponding tile. The passage exits cannot be traveled through backward.
+
+\end{document}

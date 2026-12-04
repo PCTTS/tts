@@ -1,7 +1,7 @@
 {
  "Avia": {
   "mesh": "arenas/avia/board-v2.obj",
-  "texture": "arenas/avia/board-v2.jpg",
+  "texture": "arenas/avia/board-v3.jpg",
   "table": "misc/clouds-placeholder-v1.jpg",
   "depth": 55.2287,
   "width": 55.2287,
@@ -8775,7 +8775,7 @@
  },
  "Greenleaf": {
   "mesh": "arenas/greenleaf/board-v1.obj",
-  "texture": "arenas/greenleaf/board-v2.jpg",
+  "texture": "arenas/greenleaf/board-v3.jpg",
   "table": "misc/garden-placeholder-v1.jpg",
   "depth": 51.98,
   "width": 51.98,
@@ -11147,7 +11147,7 @@
  },
  "Illusio": {
   "mesh": "arenas/illusio/board-v6.obj",
-  "texture": "arenas/illusio/board-v7.jpg",
+  "texture": "arenas/illusio/board-v8.jpg",
   "table": "misc/sky-placeholder-v1.jpg",
   "depth": 51.98,
   "width": 51.98,
@@ -15133,7 +15133,7 @@
  },
  "Pugilis": {
   "mesh": "arenas/pugilis/board-v42.obj",
-  "texture": "arenas/pugilis/board-v43.jpg",
+  "texture": "arenas/pugilis/board-v44.jpg",
   "table": "misc/pugilis-dirt-v1.jpg",
   "depth": 51.98,
   "width": 51.98,
@@ -17138,7 +17138,7 @@
  },
  "Nixtorm": {
   "mesh": "arenas/snow/board-v2.obj",
-  "texture": "arenas/snow/board-v3.jpg",
+  "texture": "arenas/snow/board-v4.jpg",
   "table": "misc/snowfield-placeholder-v1.jpg",
   "depth": 58.4775,
   "width": 58.4775,
@@ -20239,7 +20239,7 @@
  },
  "Spectra": {
   "mesh": "arenas/spectra/board-v1.obj",
-  "texture": "arenas/spectra/board-v2.jpg",
+  "texture": "arenas/spectra/board-v3.jpg",
   "table": "misc/graveyard-placeholder-v1.jpg",
   "depth": 51.98,
   "width": 51.98,
@@ -22750,7 +22750,7 @@
  },
  "Terrera Mountain": {
   "mesh": "arenas/terrera/board-v4.obj",
-  "texture": "arenas/terrera/board-v5.jpg",
+  "texture": "arenas/terrera/board-v6.jpg",
   "table": "misc/cave-placeholder-v1.jpg",
   "depth": 51.98,
   "width": 55.2287,
@@ -30131,7 +30131,7 @@
  },
  "Viperia": {
   "mesh": "arenas/viperia/board-v1.obj",
-  "texture": "arenas/viperia/board-v3.jpg",
+  "texture": "arenas/viperia/board-v4.jpg",
   "table": "misc/jungle-placeholder-v1.jpg",
   "depth": 48.7312,
   "width": 51.98,

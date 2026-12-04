@@ -52,7 +52,6 @@
       "level": 2,
       "surface": "floor",
       "marker": "flag",
-      "paint": false,
       "piece": true
     },
     "A": {
@@ -140,7 +139,7 @@
   "stair_lines": false,
   "board": {
     "mesh": "board-v42.obj",
-    "texture": "board-v43.jpg",
+    "texture": "board-v44.jpg",
     "geometry": "board-v42.json"
   },
   "_table": "Image for the table around the board: the user's Dirt 2 / Dirt 5 mixed like the top floor, a shade darker (between the top floor and the stairs; tools/draw_placeholders.py pugilis_table; v2, shaded like the stairs, was tried and reverted).",
