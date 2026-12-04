@@ -116,7 +116,7 @@
   },
   "Beast of Famine": {
    "class": null,
-   "effect": "this pokemon restores 1/4th its total hp when a friendly pokemon within 3 is ko'd",
+   "effect": "this pokemon restores 1/4th its total hp when an allied pokemon within 3 is ko'd",
    "face": "cards/abilities/beast-of-famine-accdd227.jpg",
    "group": null
   },
@@ -434,7 +434,7 @@
   },
   "Disgust": {
    "class": null,
-   "effect": "Pokemon hit by this pokemon will switch places with a friendly neighbor",
+   "effect": "Pokemon hit by this pokemon will switch places with an adjacent ally",
    "face": "cards/abilities/disgust-1e709bce.jpg",
    "group": null
   },
@@ -476,7 +476,7 @@
   },
   "Dragon's Maw": {
    "class": null,
-   "effect": "friendly Dragon pokemon within 2 have their attacks base power multiplied by 1.3x",
+   "effect": "allied Dragon pokemon within 2 have their attacks base power multiplied by 1.3x",
    "face": "cards/abilities/dragons-maw-3be49d51.jpg",
    "group": null
   },
@@ -584,7 +584,7 @@
   },
   "Fairy Aura": {
    "class": null,
-   "effect": "friendly pokemon within 2 with fairy type attacks gain a 1.5x damage multiplier",
+   "effect": "allied pokemon within 2 with fairy type attacks gain a 1.5x damage multiplier",
    "face": "cards/abilities/fairy-aura-044bd7e7.jpg",
    "group": null
   },
@@ -632,7 +632,7 @@
   },
   "Flame Boost": {
    "class": null,
-   "effect": "adjacent friendly Fire pokemon's attacks deal 1.5x damage",
+   "effect": "adjacent allied Fire pokemon's attacks deal 1.5x damage",
    "face": "cards/abilities/flame-boost-982e57e4.jpg",
    "group": null
   },
@@ -656,7 +656,7 @@
   },
   "Flower Veil": {
    "class": null,
-   "effect": "friendly Grass pokemon within 4 tiles cannot have their stats lowered by enemy pokemon and effects",
+   "effect": "allied Grass pokemon within 4 tiles cannot have their stats lowered by enemy pokemon and effects",
    "face": "cards/abilities/flower-veil-1d18d04c.jpg",
    "group": null
   },
@@ -674,7 +674,7 @@
   },
   "Friend Guard": {
    "class": null,
-   "effect": "when a friendly pokemon within 2 tiles is attacked, treat the attack as having .75x base power",
+   "effect": "when an allied pokemon within 2 tiles is attacked, treat the attack as having .75x base power",
    "face": "cards/abilities/friend-guard-8e9a898f.jpg",
    "group": null
   },
@@ -788,19 +788,19 @@
   },
   "Heart of Ice": {
    "class": null,
-   "effect": "friendly Ice type pokemon within 2 have their attacks base power multiplied by 1.3x",
+   "effect": "allied Ice type pokemon within 2 have their attacks base power multiplied by 1.3x",
    "face": "cards/abilities/heart-of-ice-a84de9a1.jpg",
    "group": null
   },
   "Heart of Rock": {
    "class": null,
-   "effect": "friendly Rock type pokemon within 2 have their attacks base power multiplied by 1.3x",
+   "effect": "allied Rock type pokemon within 2 have their attacks base power multiplied by 1.3x",
    "face": "cards/abilities/heart-of-rock-be8f265e.jpg",
    "group": null
   },
   "Heart of Steel": {
    "class": null,
-   "effect": "friendly Steel type pokemon within 2 have their attacks base power multiplied by 1.3x",
+   "effect": "allied Steel type pokemon within 2 have their attacks base power multiplied by 1.3x",
    "face": "cards/abilities/heart-of-steel-aa958339.jpg",
    "group": null
   },
@@ -926,7 +926,7 @@
   },
   "Illusion": {
    "class": null,
-   "effect": "start disguised as a friendly pokemon (until you take damage from an attack)",
+   "effect": "start disguised as an allied pokemon (until you take damage from an attack)",
    "face": "cards/abilities/illusion-9dd775b4.jpg",
    "group": null
   },
@@ -1412,7 +1412,7 @@
   },
   "Pastel Veil": {
    "class": null,
-   "effect": "this pokemon and friendly pokemon within 4 cannot be Poisoned. friendly pokemon that enter within range 4 of this pokemon are cured of Poison (aura)",
+   "effect": "friendly pokemon within 4 cannot be Poisoned. friendly pokemon that enter within range 4 of this pokemon are cured of Poison (aura)",
    "face": "cards/abilities/pastel-veil-e0b41a4c.jpg",
    "group": null
   },
@@ -1520,7 +1520,7 @@
   },
   "Power Spot": {
    "class": null,
-   "effect": "friendly pokemon within 2 have their attacks base power multiplied by 1.3x (aura)",
+   "effect": "allied pokemon within 2 have their attacks base power multiplied by 1.3x (aura)",
    "face": "cards/abilities/power-spot-a6663f28.jpg",
    "group": null
   },
@@ -1814,7 +1814,7 @@
   },
   "Share": {
    "class": null,
-   "effect": "This pokemon receives buffs from warrior abilities applied to other friendly pokemon",
+   "effect": "This pokemon receives buffs from warrior abilities applied to allied pokemon",
    "face": "cards/abilities/share-85da50aa.jpg",
    "group": null
   },
@@ -1910,7 +1910,7 @@
   },
   "Social Pheremones": {
    "class": null,
-   "effect": "this pokemons attacks deal 1.1x damage for every friendly pokemon within 2 that shares at least 1 type with this pokemon",
+   "effect": "this pokemons attacks deal 1.1x damage for every allied pokemon within 2 that shares at least 1 type with this pokemon",
    "face": "cards/abilities/social-pheremones-9802d5ad.jpg",
    "group": null
   },
@@ -2078,7 +2078,7 @@
   },
   "Sunlit Garden": {
    "class": null,
-   "effect": "if this pokemon is in the sun, any friendly pokemon that move to within 2 or leave beyond 2 restore 1/16 their total hp. this effect can only trigger once during a pokemons turn",
+   "effect": "if this pokemon is in the sun, any allied pokemon that move to within 2 or leave beyond 2 restore 1/16 their total hp. this effect can only trigger once during a pokemons turn",
    "face": "cards/abilities/sunlit-garden-6e27c19c.jpg",
    "group": null
   },
@@ -2132,7 +2132,7 @@
   },
   "Sweet Veil": {
    "class": null,
-   "effect": "friendly pokemon within 4 cannot be slept",
+   "effect": "allied pokemon within 4 cannot be slept",
    "face": "cards/abilities/sweet-veil-f8fab655.jpg",
    "group": null
   },
@@ -2150,7 +2150,7 @@
   },
   "Symbiosis": {
    "class": null,
-   "effect": "when a friendly pokemon within 2 uses an item, give it this pokemons item (cannot be used this turn if it is a manual consumable)",
+   "effect": "when an allied pokemon within 2 uses an item, give it this pokemons item (cannot be used this turn if it is a manual consumable)",
    "face": "cards/abilities/symbiosis-01d6f2f1.jpg",
    "group": null
   },
@@ -2204,7 +2204,7 @@
   },
   "Telepathy": {
    "class": null,
-   "effect": "always dodges friendly pokemons attacks",
+   "effect": "always dodges allied pokemons attacks",
    "face": "cards/abilities/telepathy-dc53228b.jpg",
    "group": null
   },
@@ -2294,7 +2294,7 @@
   },
   "Transistor": {
    "class": null,
-   "effect": "friendly Electric pokemon within 2 have thier attacks base power multiplied by 1.3x",
+   "effect": "allied Electric pokemon within 2 have their attacks base power multiplied by 1.3x",
    "face": "cards/abilities/transistor-bad359a4.jpg",
    "group": null
   },
@@ -2571,7 +2571,7 @@
   },
   "Antidote": {
    "class": "Consumable",
-   "effect": "heals poison for pokemon and allies within 2",
+   "effect": "heals poison for friendly pokemon within 2",
    "face": "cards/items/antidote-399887bf.jpg",
    "group": "Type 1"
   },
@@ -2583,7 +2583,7 @@
   },
   "Attack Bell": {
    "class": "Consumable",
-   "effect": "increases attack of all allies by 1.15x this turn",
+   "effect": "increases attack of all friendly pokemon by 1.15x this turn",
    "face": "cards/items/attack-bell-8df09613.jpg",
    "group": null
   },
@@ -2595,7 +2595,7 @@
   },
   "Awakening": {
    "class": "Consumable",
-   "effect": "heals sleep for pokemon and allies within 2",
+   "effect": "heals drowsy for friendly pokemon within 2",
    "face": "cards/items/awakening-d1ff31ab.jpg",
    "group": "Type 1"
   },
@@ -2679,13 +2679,13 @@
   },
   "Burn Block": {
    "class": "Consumable",
-   "effect": "blocks burn for 3 turns for pokemon and allies within 2",
+   "effect": "blocks burn for 3 turns for friendly pokemon within 2",
    "face": "cards/items/burn-block-c467a187.jpg",
    "group": "Type 2"
   },
   "Burn Heal": {
    "class": "Consumable",
-   "effect": "heals burn for pokemon and allies within 2",
+   "effect": "heals burn for friendly pokemon within 2",
    "face": "cards/items/burn-heal-8fddc79f.jpg",
    "group": "Type 1"
   },
@@ -2787,7 +2787,7 @@
   },
   "DNA Splicer": {
    "class": "Consumable",
-   "effect": "Choose a friendly pokemon within 3 and one core stat (attack, defense, speed). Set both pokemons base value of that stat to the average of the two until the end of the following turn",
+   "effect": "Choose an allied pokemon within 3 and one core stat (attack, defense, speed). Set both pokemons base value of that stat to the average of the two until the end of the following turn",
    "face": "cards/items/dna-splicer-1f32688a.jpg",
    "group": null
   },
@@ -2799,7 +2799,7 @@
   },
   "Defense Bell": {
    "class": "Consumable",
-   "effect": "increases defense of all allies by 1.15x this turn",
+   "effect": "increases defense of all friendly pokemon by 1.15x this turn",
    "face": "cards/items/defense-bell-f149bb40.jpg",
    "group": null
   },
@@ -2901,7 +2901,7 @@
   },
   "Enchanted Earmuffs": {
    "class": "Active",
-   "effect": "protects pokemon and adjacent allies from sleep and confusion",
+   "effect": "protects pokemon and adjacent allies from drowsy and confusion",
    "face": "cards/items/enchanted-earmuffs-918e4038.jpg",
    "group": "Type 3"
   },
@@ -2979,7 +2979,7 @@
   },
   "Full Heal": {
    "class": "Consumable",
-   "effect": "heals all status conditions for pokemon and allies within 2",
+   "effect": "heals all status conditions for friendly pokemon within 2",
    "face": "cards/items/full-heal-65a65e19.jpg",
    "group": null
   },
@@ -3135,13 +3135,13 @@
   },
   "Ice Block": {
    "class": "Consumable",
-   "effect": "protects from freeze for 3 turns for pokemon and allies within 2",
+   "effect": "protects from frostbite for 3 turns for friendly pokemon within 2",
    "face": "cards/items/ice-block-874fced6.jpg",
    "group": "Type 2"
   },
   "Ice Heal": {
    "class": "Consumable",
-   "effect": "heals freeze for pokemon and allies within 2",
+   "effect": "heals frostbite for friendly pokemon within 2",
    "face": "cards/items/ice-heal-faf61926.jpg",
    "group": "Type 1"
   },
@@ -3375,25 +3375,25 @@
   },
   "Omniblock": {
    "class": "Consumable",
-   "effect": "blocks all status conditions for pokemon and allies within 2 for 3 turns",
+   "effect": "blocks all status conditions for friendly pokemon within 2 for 3 turns",
    "face": "cards/items/omniblock-8987dd2b.jpg",
    "group": null
   },
   "Padded Cloak": {
    "class": "Active",
-   "effect": "protects pokemon and adjacent allies from burn and freeze",
+   "effect": "protects pokemon and adjacent allies from burn and frostbite",
    "face": "cards/items/padded-cloak-253cf2ad.jpg",
    "group": "Type 3"
   },
   "Paralyz Block": {
    "class": "Consumable",
-   "effect": "block paralysis for 3 turns for pokemon allies within 2",
+   "effect": "block paralysis for 3 turns for friendly pokemon within 2",
    "face": "cards/items/paralyz-block-5019e4d2.jpg",
    "group": "Type 2"
   },
   "Paralyz Heal": {
    "class": "Consumable",
-   "effect": "heals paralysis for pokemon and allies within 2",
+   "effect": "heals paralysis for friendly pokemon within 2",
    "face": "cards/items/paralyz-heal-2f5de40e.jpg",
    "group": "Type 1"
   },
@@ -3429,7 +3429,7 @@
   },
   "Poison Block": {
    "class": "Consumable",
-   "effect": "protects form poison for 3 turns for pokemon and allies within 2",
+   "effect": "protects from poison for 3 turns for friendly pokemon within 2",
    "face": "cards/items/poison-block-6baf156c.jpg",
    "group": "Type 2"
   },
@@ -3633,7 +3633,7 @@
   },
   "Sleep Block": {
    "class": "Consumable",
-   "effect": "protects from sleep for 3 turns for pokemon and allies within 2",
+   "effect": "protects from drowsy for 3 turns for friendly pokemon within 2",
    "face": "cards/items/sleep-block-35972042.jpg",
    "group": "Type 2"
   },
@@ -3663,7 +3663,7 @@
   },
   "Speed Bell": {
    "class": "Consumable",
-   "effect": "increase speed for all allies by 1.15x this turn",
+   "effect": "increase speed for all friendly pokemon by 1.15x this turn",
    "face": "cards/items/speed-bell-1b64a481.jpg",
    "group": null
   },
@@ -3837,7 +3837,7 @@
   },
   "Third Eye": {
    "class": "Active",
-   "effect": "this pokemon will always dodge friendly pokemons attacks",
+   "effect": "this pokemon will always dodge allied pokemons attacks",
    "face": "cards/items/third-eye-c54f359a.jpg",
    "group": null
   },
@@ -4025,7 +4025,7 @@
   },
   "Bewilder": {
    "class": "Hero",
-   "effect": "all allies have an 80% chance to confuse for 1 turn",
+   "effect": "all friendly pokemon have an 80% chance to confuse for 1 turn",
    "face": "cards/skills/bewilder-49b12836.jpg",
    "group": null
   },
@@ -4037,19 +4037,19 @@
   },
   "Brotherhood": {
    "class": "Normal",
-   "effect": "give self and allies within 3 +1 defense stage for 1 turn",
+   "effect": "give friendly pokemon within 3 +1 defense stage for 1 turn",
    "face": "cards/skills/brotherhood-bce2dda6.jpg",
    "group": null
   },
   "Bustle": {
    "class": "Normal",
-   "effect": "give self and allies within 2 +1 range for 1 turn",
+   "effect": "give friendly pokemon within 2 +1 range for 1 turn",
    "face": "cards/skills/bustle-26f2fb76.jpg",
    "group": null
   },
   "Call To Action": {
    "class": "Recovery",
-   "effect": "Restore 40 hp to all allies. Can be used twice",
+   "effect": "Restore 40 hp to all friendly pokemon. Can be used twice",
    "face": "cards/skills/call-to-action-8d3d1baa.jpg",
    "group": null
   },
@@ -4061,7 +4061,7 @@
   },
   "Chesto": {
    "class": "Hero",
-   "effect": "increase attack 3 stages and decrease defense 2 stages for pokemon and allies within 2",
+   "effect": "increase attack 3 stages and decrease defense 2 stages for friendly pokemon within 2",
    "face": "cards/skills/chesto-5585e2c9.jpg",
    "group": null
   },
@@ -4073,13 +4073,13 @@
   },
   "Compassion": {
    "class": "Hero",
-   "effect": "heal allies within 3 and self for 80 and give affected allies 2 stages of defense",
+   "effect": "heal friendly pokemon within 3 for 80 and give affected allies 2 stages of defense",
    "face": "cards/skills/compassion-ecd51b7a.jpg",
    "group": null
   },
   "Convalesce": {
    "class": "Recovery",
-   "effect": "apply following buff to all allies: for three turns at the end of each turn restore 10% hp",
+   "effect": "apply following buff to all friendly pokemon: for three turns at the end of each turn restore 10% hp",
    "face": "cards/skills/convalesce-0a632768.jpg",
    "group": null
   },
@@ -4091,7 +4091,7 @@
   },
   "Crack Shot": {
    "class": "Normal",
-   "effect": "allies within 2 skip accuracy check for 1 turn",
+   "effect": "friendly pokemon within 2 skip accuracy check for 1 turn",
    "face": "cards/skills/crack-shot-e2cc6b16.jpg",
    "group": null
   },
@@ -4121,13 +4121,13 @@
   },
   "Detox": {
    "class": "Normal",
-   "effect": "heal all allied pokemon from poison or paralysis. Heal any pokemon that had a status removed for 1/4 their max hp",
+   "effect": "heal all friendly pokemon from poison or paralysis. Heal any pokemon that had a status removed for 1/4 their max hp",
    "face": "cards/skills/detox-7129dd24.jpg",
    "group": "Type X"
   },
   "Eagle Eye": {
    "class": "Normal",
-   "effect": "increase accuracy by 1 stage for 3 turns for allies within 2",
+   "effect": "increase accuracy by 1 stage for 3 turns for friendly pokemon within 2",
    "face": "cards/skills/eagle-eye-52fa76fb.jpg",
    "group": null
   },
@@ -4145,13 +4145,13 @@
   },
   "Empathy": {
    "class": "Recovery",
-   "effect": "Restore 100 hp to user and all allies within 4",
+   "effect": "Restore 100 hp to all friendly pokemon within 4",
    "face": "cards/skills/empathy-59c32864.jpg",
    "group": null
   },
   "Faith": {
    "class": "Hero",
-   "effect": "all allies skip accuracy check for 3 turns",
+   "effect": "all friendly pokemon skip accuracy check for 3 turns",
    "face": "cards/skills/faith-7391e520.jpg",
    "group": null
   },
@@ -4163,13 +4163,13 @@
   },
   "Furin Kazan": {
    "class": "Hero",
-   "effect": "raise attack, defense, and accuracy of all allies by 1 for 1 turn",
+   "effect": "raise attack, defense, and accuracy of all friendly pokemon by 1 for 1 turn",
    "face": "cards/skills/furin-kazan-eedcf03a.jpg",
    "group": null
   },
   "Grace": {
    "class": "Hero",
-   "effect": "fully restore hp of pokemon and allies within 3 but also makes them drowsy",
+   "effect": "fully restore hp of friendly pokemon within 3 but also makes them drowsy",
    "face": "cards/skills/grace-1bd6b5d7.jpg",
    "group": null
   },
@@ -4199,7 +4199,7 @@
   },
   "Inspiration": {
    "class": "Hero",
-   "effect": "raise attack and evasion for all allies for 1 turn",
+   "effect": "raise attack and evasion for all friendly pokemon for 1 turn",
    "face": "cards/skills/inspiration-3e0db4a3.jpg",
    "group": null
   },
@@ -4211,25 +4211,25 @@
   },
   "Kabuki Dance": {
    "class": "Hero",
-   "effect": "raise all allies attack and speed 1 stage for 1 turn",
+   "effect": "raise all friendly pokemons attack and speed 1 stage for 1 turn",
    "face": "cards/skills/kabuki-dance-8586df7f.jpg",
    "group": null
   },
   "Lazybones": {
    "class": "Hero",
-   "effect": "block all crits and stops checks for secondary effects on all allies for 3 turns",
+   "effect": "block all crits and stops checks for secondary effects on all friendly pokemon for 3 turns",
    "face": "cards/skills/lazybones-e140f35c.jpg",
    "group": null
   },
   "Love N Honor": {
    "class": "Hero",
-   "effect": "pokemon and allies within 3 restore 80 health and gain 1 attack for 1 turn",
+   "effect": "friendly pokemon within 3 restore 80 health and gain 1 attack for 1 turn",
    "face": "cards/skills/love-n-honor-92fd2cb8.jpg",
    "group": null
   },
   "Marksman": {
    "class": "Normal",
-   "effect": "gain +2 crit stages and +1 accuracy for allies within 2",
+   "effect": "gain +2 crit stages and +1 accuracy for friendly pokemon within 2",
    "face": "cards/skills/marksman-d861bd37.jpg",
    "group": null
   },
@@ -4247,7 +4247,7 @@
   },
   "Natures Blessing": {
    "class": "Recovery",
-   "effect": "Restore 80 hp to all grounded allies",
+   "effect": "Restore 80 hp to all grounded friendly pokemon",
    "face": "cards/skills/natures-blessing-dc182b1e.jpg",
    "group": null
   },
@@ -4265,7 +4265,7 @@
   },
   "One Eyed Dragon": {
    "class": "Hero",
-   "effect": "increase range of pokemon and allies within 2 by 3 for 1 turn",
+   "effect": "increase range of friendly pokemon within 2 by 3 for 1 turn",
    "face": "cards/skills/one-eyed-dragon-7234566c.jpg",
    "group": null
   },
@@ -4277,7 +4277,7 @@
   },
   "Rebellion": {
    "class": "Hero",
-   "effect": "increase crit chance by 2 for all allies for 3 turns",
+   "effect": "increase crit chance by 2 for all friendly pokemon for 3 turns",
    "face": "cards/skills/rebellion-8d12895e.jpg",
    "group": null
   },
@@ -4295,13 +4295,13 @@
   },
   "Salve": {
    "class": "Normal",
-   "effect": "cure pokemon and allies within 3 of all status conditions. Heal any pokemon that had a status removed for 1/4 their max hp",
+   "effect": "cure friendly pokemon within 3 of all status conditions. Heal any pokemon that had a status removed for 1/4 their max hp",
    "face": "cards/skills/salve-0df378a1.jpg",
    "group": null
   },
   "Shout": {
    "class": "Normal",
-   "effect": "cure any allies who are confused or sleeping. Heal any pokemon that had a status removed for 1/4 their max hp",
+   "effect": "cure any friendly pokemon who are confused or drowsy. Heal any pokemon that had a status removed for 1/4 their max hp",
    "face": "cards/skills/shout-76a78403.jpg",
    "group": "Type X"
   },
@@ -4313,13 +4313,13 @@
   },
   "Soft Light": {
    "class": "Hero",
-   "effect": "heals all allies for 70 and removes status conditions",
+   "effect": "heals all friendly pokemon for 70 and removes status conditions",
    "face": "cards/skills/soft-light-1f899f77.jpg",
    "group": null
   },
   "Strategist": {
    "class": "Hero",
-   "effect": "all allies gain +1 speed and +1 crit chance for 3 turns",
+   "effect": "all friendly pokemon gain +1 speed and +1 crit chance for 3 turns",
    "face": "cards/skills/strategist-8fcbde4c.jpg",
    "group": null
   },
@@ -4331,19 +4331,19 @@
   },
   "Sweet Song": {
    "class": "Recovery",
-   "effect": "Restore 50 hp to all allies",
+   "effect": "Restore 50 hp to all friendly pokemon",
    "face": "cards/skills/sweet-song-8b74d5ef.jpg",
    "group": null
   },
   "Tactical Retreat": {
    "class": "Recovery",
-   "effect": "restore 40 hp to all allies and give them +1 range. Allies with no enemies within 2 tiles (ignoring all obstacles) restore 80 hp but do not receive the range bonus",
+   "effect": "restore 40 hp to all friendly pokemon and give them +1 range. Friendly pokemon with no enemies within 2 tiles (ignoring all obstacles) restore 80 hp but do not receive the range bonus",
    "face": "cards/skills/tactical-retreat-a8553ddd.jpg",
    "group": null
   },
   "Temperate": {
    "class": "Normal",
-   "effect": "heal all allies who are burned or frozen. Heal any pokemon that had a status removed for 1/4 their max hp",
+   "effect": "heal all friendly pokemon who are burned or frostbitten. Heal any pokemon that had a status removed for 1/4 their max hp",
    "face": "cards/skills/temperate-79823a33.jpg",
    "group": "Type X"
   },

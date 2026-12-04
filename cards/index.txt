@@ -21,7 +21,7 @@ card	abilities	Battle Armor			cards/abilities/battle-armor-ac7a7b17.jpg	cannot b
 card	abilities	Battle Formation			cards/abilities/battle-formation-5de92e9d.jpg	start of turn:gain 1 stage of attack and defense, pokemon cannot make a 180 turn(even to attack)
 card	abilities	Beads of Ruin			cards/abilities/beads-of-ruin-9d8c5763.jpg	aura that lowers defense of all pokemon within 2 by 25%
 card	abilities	Beast Boost			cards/abilities/beast-boost-a0c8f2a3.jpg	when this pokemon makes a ko, gain 1 stage to highest stat
-card	abilities	Beast of Famine			cards/abilities/beast-of-famine-accdd227.jpg	this pokemon restores 1/4th its total hp when a friendly pokemon within 3 is ko'd
+card	abilities	Beast of Famine			cards/abilities/beast-of-famine-accdd227.jpg	this pokemon restores 1/4th its total hp when an allied pokemon within 3 is ko'd
 card	abilities	Berserk			cards/abilities/berserk-4ffd60fa.jpg	raises attack 1 stage when hp drops to 50% or lower
 card	abilities	Big Pecks			cards/abilities/big-pecks-ee53c7d5.jpg	defense cannot be lowered
 card	abilities	Black Hole			cards/abilities/black-hole-269a425e.jpg	adjacent enemies cannot move
@@ -74,14 +74,14 @@ card	abilities	Devouring Storm			cards/abilities/devouring-storm-859ceb00.jpg	po
 card	abilities	Dilated Pupils			cards/abilities/dilated-pupils-39dff94f.jpg	this pokemon ignores non stat stage effects that would lower its accuracy, including speed accuracy penalties
 card	abilities	Directionally Challenged			cards/abilities/directionally-challenged-0a2fbbad.jpg	all pokemon within 2 have any directional damage multipliers from attacks on them doubled
 card	abilities	Disguise			cards/abilities/disguise-9f71c49d.jpg	prevents the first attack this pokemon takes from doing damage
-card	abilities	Disgust			cards/abilities/disgust-1e709bce.jpg	Pokemon hit by this pokemon will switch places with a friendly neighbor
+card	abilities	Disgust			cards/abilities/disgust-1e709bce.jpg	Pokemon hit by this pokemon will switch places with an adjacent ally
 card	abilities	Divided Attention			cards/abilities/divided-attention-fd946163.jpg	when this pokemoon takes damage from an attack, restore its held item and reduce defense 1 stage
 card	abilities	Dodge			cards/abilities/dodge-0e7c2355.jpg	start of game choose one - 20% chance to dodge attacks that make contact, lowers attackers speed on proc or 20% chance to dodge attacks that make do not make contact, lowers attackers speed on proc
 card	abilities	Dominant Species			cards/abilities/dominant-species-9437af12.jpg	when a pokemon within 3 attempts to consume a berry, this pokemon consumes it instead and gains its bonus is applicable
 card	abilities	Doodle			cards/abilities/doodle-be8d3a65.jpg	start of turn: choose a pokemon within 3 and gain its ability until the end of this turn
 card	abilities	Download			cards/abilities/download-e1f5dcde.jpg	if targets defense is higher than this pokemons attack, gain +1 attack before hitting
 card	abilities	Dragon Fury			cards/abilities/dragon-fury-734ea0ea.jpg	this pokemons attacks push targets 1 tile back
-card	abilities	Dragon's Maw			cards/abilities/dragons-maw-3be49d51.jpg	friendly Dragon pokemon within 2 have their attacks base power multiplied by 1.3x
+card	abilities	Dragon's Maw			cards/abilities/dragons-maw-3be49d51.jpg	allied Dragon pokemon within 2 have their attacks base power multiplied by 1.3x
 card	abilities	Dragonize			cards/abilities/dragonize-5e16530b.jpg	Enemy pokemon within 3 are treated as having the dragon type
 card	abilities	Drizzle			cards/abilities/drizzle-70ce56fc.jpg	Summon rain weather condition within 2 tiles (start of turn)
 card	abilities	Drought			cards/abilities/drought-02f06476.jpg	Summons sun weather condition within 2 tiles (start of turn)
@@ -99,7 +99,7 @@ card	abilities	Erosion			cards/abilities/erosion-c1b1535c.jpg	this pokemons atta
 card	abilities	Explode			cards/abilities/explode-c67d092f.jpg	On death all surrounding pokemon take damage. Damage is calculated as an attack with 50 base power, calculated with users attack stat. Cannot be avoided
 card	abilities	Eye Shadow			cards/abilities/eye-shadow-87f1222c.jpg	this pokemon ignores any positive evasion bonuses that the target has
 card	abilities	Eye of the Storm			cards/abilities/eye-of-the-storm-0631cda9.jpg	any weather or terrain set within 2 is completely canceled (start of turn). this effect checks every time a weather or terrain ability is activated
-card	abilities	Fairy Aura			cards/abilities/fairy-aura-044bd7e7.jpg	friendly pokemon within 2 with fairy type attacks gain a 1.5x damage multiplier
+card	abilities	Fairy Aura			cards/abilities/fairy-aura-044bd7e7.jpg	allied pokemon within 2 with fairy type attacks gain a 1.5x damage multiplier
 card	abilities	Fairy Lock			cards/abilities/fairy-lock-7de40049.jpg	Any pokemon that hit this pokemon have the range of their next move set to 2, ignoring any other range buffs or debuffs
 card	abilities	Fillet Away			cards/abilities/fillet-away-28c89402.jpg	When this pokemon is damaged, gain +1 attack and speed
 card	abilities	Filter			cards/abilities/filter-b6578b49.jpg	super effective attacks that target this pokemon have their base power treated as .75x (only effects this pokemon)
@@ -107,14 +107,14 @@ card	abilities	Fire Mane			cards/abilities/fire-mane-ebdc55bf.jpg	water type att
 card	abilities	Fire Spitter			cards/abilities/fire-spitter-0af81b17.jpg	once per round when this pokemon is attacked, it may make a 12 base power fire type attack on its attacker that does not trigger on hit effects
 card	abilities	Fisticuffs			cards/abilities/fisticuffs-72e94fe6.jpg	this pokemon ignores immunities. this pokemons attacks gain an addative .2x multiplier for each enemy within 2 at the time of the hit
 card	abilities	Flame Body			cards/abilities/flame-body-a487011d.jpg	start of game choose one - 30% chance to burn attackers that make contact or 30% chance to burn attackers that do not make contact
-card	abilities	Flame Boost			cards/abilities/flame-boost-982e57e4.jpg	adjacent friendly Fire pokemon's attacks deal 1.5x damage
+card	abilities	Flame Boost			cards/abilities/flame-boost-982e57e4.jpg	adjacent allied Fire pokemon's attacks deal 1.5x damage
 card	abilities	Flame Ward			cards/abilities/flame-ward-86c18738.jpg	this pokemon is immune to fire type attacks. when this pokemon attacks, it it was hit by a fire type attack at any point since its last attack, it may select one target surrounding one of its attack targets and make an attack on it with 1/2 this pokemons attacks normal base power
 card	abilities	Flash Fire			cards/abilities/flash-fire-03df508a.jpg	raises attack one stage when hit by a Fire move. take no damage from attack
 card	abilities	Flower Gift			cards/abilities/flower-gift-3c5363f9.jpg	attack and defense are 1.5x in the sunlight
-card	abilities	Flower Veil			cards/abilities/flower-veil-1d18d04c.jpg	friendly Grass pokemon within 4 tiles cannot have their stats lowered by enemy pokemon and effects
+card	abilities	Flower Veil			cards/abilities/flower-veil-1d18d04c.jpg	allied Grass pokemon within 4 tiles cannot have their stats lowered by enemy pokemon and effects
 card	abilities	Fluffy			cards/abilities/fluffy-e33aebc9.jpg	start of game choose one - damage from physical moves is halved or damage from special moves is halved. damage from Fire moves is doubled
 card	abilities	Focused Lens			cards/abilities/focused-lens-082c4608.jpg	this pokemons attacks always crit against a pokemon that resists it
-card	abilities	Friend Guard			cards/abilities/friend-guard-8e9a898f.jpg	when a friendly pokemon within 2 tiles is attacked, treat the attack as having .75x base power
+card	abilities	Friend Guard			cards/abilities/friend-guard-8e9a898f.jpg	when an allied pokemon within 2 tiles is attacked, treat the attack as having .75x base power
 card	abilities	Frighten			cards/abilities/frighten-c6645d36.jpg	lowers speed and range of enemies within 2 (start of turn)
 card	abilities	Frostbite			cards/abilities/frostbite-f0987296.jpg	start of game choose one - 30% chance to inflict frostbite on attackers that make contact or 30% chance to inflict frostbite attackers that do not make contact
 card	abilities	Fur Coat			cards/abilities/fur-coat-d42fe626.jpg	start of game choose one - take 1/2 damage from physical attacks or take 1/2 damage from special attacks
@@ -133,9 +133,9 @@ card	abilities	Gulp Missile			cards/abilities/gulp-missile-85259438.jpg	collects
 card	abilities	Harvest			cards/abilities/harvest-48162f9c.jpg	50% chance to regain a used berry each turn if no item is held, 100% in sun
 card	abilities	Healer			cards/abilities/healer-dc379958.jpg	50% chance to heal adjacent allies status conditions (end of turn)
 card	abilities	Healing Steps			cards/abilities/healing-steps-dff2379a.jpg	all adjacent tiles and tiles this pokemon walks over provide allies who end their turn on them 1/8 their total hp. each time a new movement occurs, previous trail dissapears
-card	abilities	Heart of Ice			cards/abilities/heart-of-ice-a84de9a1.jpg	friendly Ice type pokemon within 2 have their attacks base power multiplied by 1.3x
-card	abilities	Heart of Rock			cards/abilities/heart-of-rock-be8f265e.jpg	friendly Rock type pokemon within 2 have their attacks base power multiplied by 1.3x
-card	abilities	Heart of Steel			cards/abilities/heart-of-steel-aa958339.jpg	friendly Steel type pokemon within 2 have their attacks base power multiplied by 1.3x
+card	abilities	Heart of Ice			cards/abilities/heart-of-ice-a84de9a1.jpg	allied Ice type pokemon within 2 have their attacks base power multiplied by 1.3x
+card	abilities	Heart of Rock			cards/abilities/heart-of-rock-be8f265e.jpg	allied Rock type pokemon within 2 have their attacks base power multiplied by 1.3x
+card	abilities	Heart of Steel			cards/abilities/heart-of-steel-aa958339.jpg	allied Steel type pokemon within 2 have their attacks base power multiplied by 1.3x
 card	abilities	Heatproof			cards/abilities/heatproof-0c83255e.jpg	this pokemon takes 1/2 damage from fire type moves and cannot be burned (only applied to this pokemon)
 card	abilities	Hero			cards/abilities/hero-1ddbd36f.jpg	gain 1 attack and defense if you have 2 less pokemon than your oponent lasts until the end of the following turn)
 card	abilities	Hexapod			cards/abilities/hexapod-83ba1b34.jpg	this pokemon has 2 extra range, and can use its range to move in any way it would like
@@ -156,7 +156,7 @@ card	abilities	Ice Face			cards/abilities/ice-face-8d3b2c25.jpg	pokemon does not
 card	abilities	Ice Scales			cards/abilities/ice-scales-025f6baf.jpg	start of game choose one - damage from physical moves is halved or damage from special moves is halved. damage from Fire moves is doubled
 card	abilities	Ignite			cards/abilities/ignite-1e9e4b09.jpg	when this pokemon takes damage from an attack that was benefiting from a positive, non height non direction based multiplier, the attacker is burned
 card	abilities	Illuminate			cards/abilities/illuminate-0d06e09f.jpg	allies within 3 gain a +10% accuracy modifier
-card	abilities	Illusion			cards/abilities/illusion-9dd775b4.jpg	start disguised as a friendly pokemon (until you take damage from an attack)
+card	abilities	Illusion			cards/abilities/illusion-9dd775b4.jpg	start disguised as an allied pokemon (until you take damage from an attack)
 card	abilities	Immunity			cards/abilities/immunity-40e963aa.jpg	cannot be Poisoned
 card	abilities	Impenetrable Shell			cards/abilities/impenetrable-shell-b6e6c8ca.jpg	if this pokemon is hit by a crit, ignore the normal effect and instead lower attackers attack 1 stage
 card	abilities	Imposing Stature			cards/abilities/imposing-stature-dc513dea.jpg	this pokemon prevents all enemy start of turn triggers that affect pokemon within 3 from occuring
@@ -237,7 +237,7 @@ card	abilities	Own Tempo			cards/abilities/own-tempo-00bda817.jpg	cannot be slep
 card	abilities	Panic Response			cards/abilities/panic-response-997e880c.jpg	this pokemon has +2 range while suffering from a status ailment
 card	abilities	Parental Bond			cards/abilities/parental-bond-c03f252a.jpg	this pokemon makes 2 checks for any attack effects
 card	abilities	Parry			cards/abilities/parry-7bc4f38d.jpg	start of game choose one - 30% chance tododge attacks that make contact or 30% chance to dodge attacks that do not make contact
-card	abilities	Pastel Veil			cards/abilities/pastel-veil-e0b41a4c.jpg	this pokemon and friendly pokemon within 4 cannot be Poisoned. friendly pokemon that enter within range 4 of this pokemon are cured of Poison (aura)
+card	abilities	Pastel Veil			cards/abilities/pastel-veil-e0b41a4c.jpg	friendly pokemon within 4 cannot be Poisoned. friendly pokemon that enter within range 4 of this pokemon are cured of Poison (aura)
 card	abilities	Perfect Mimic			cards/abilities/perfect-mimic-cae47b4c.jpg	triples positive accuracy and damage bonuses from direction and height differences
 card	abilities	Perish Body			cards/abilities/perish-body-239162c3.jpg	
 card	abilities	Perpetual Motion			cards/abilities/perpetual-motion-ab513422.jpg	Get a copy of any item consumed by allies within 3. Must replace current item.
@@ -255,7 +255,7 @@ card	abilities	Polyscale			cards/abilities/polyscale-eb162539.jpg	the first hit 
 card	abilities	Positive Outlook			cards/abilities/positive-outlook-6d6c00de.jpg	Any bonus effect checks made on or by a pokemon within 2 tiles has their odds doubled. automatically succeeds if chance goes above 100%
 card	abilities	Powder			cards/abilities/powder-e95473ba.jpg	at the start of the game choose a type. If any pokemon within 2 uses a move of that type, it loses 1/4 of its maximum hp
 card	abilities	Power Construct			cards/abilities/power-construct-35b5eef6.jpg	transform into zygarde complete when hp drops to 50% or lower
-card	abilities	Power Spot			cards/abilities/power-spot-a6663f28.jpg	friendly pokemon within 2 have their attacks base power multiplied by 1.3x (aura)
+card	abilities	Power Spot			cards/abilities/power-spot-a6663f28.jpg	allied pokemon within 2 have their attacks base power multiplied by 1.3x (aura)
 card	abilities	Power of Alchemy			cards/abilities/power-of-alchemy-aba40e8b.jpg	this pokemon steals the ability from the first enemy it hits (steals the closer enemies ability if many are hit at once)
 card	abilities	Prehistoric Predator			cards/abilities/prehistoric-predator-76b1b339.jpg	while attacking a pokemon who has an attack that is supereffective on you, treat your attack as being super effective. If it is already super effective, it is double super effective. if it is already double supper effective, add an extra 1.5x multiplier
 card	abilities	Pride			cards/abilities/pride-ba8079e9.jpg	has 1.5x base attack and defense when suffering from status ailment. ignores the attack drop from burn or frostbite
@@ -304,7 +304,7 @@ card	abilities	Serene Grace			cards/abilities/serene-grace-d92bea71.jpg	doubles 
 card	abilities	Shackle			cards/abilities/shackle-59e0bc1c.jpg	this pokemons attacks lower targets range
 card	abilities	Shadow Dash			cards/abilities/shadow-dash-ce3965f2.jpg	When no pokemon are within 3, range increases 2
 card	abilities	Shadow Tag			cards/abilities/shadow-tag-17fb6600.jpg	enemy pokemon within 2 cannot move away from this pokemon
-card	abilities	Share			cards/abilities/share-85da50aa.jpg	This pokemon receives buffs from warrior abilities applied to other friendly pokemon
+card	abilities	Share			cards/abilities/share-85da50aa.jpg	This pokemon receives buffs from warrior abilities applied to allied pokemon
 card	abilities	Sharpness			cards/abilities/sharpness-5f22a6b4.jpg	gain an addative .2x multiplier for each consecutive turn the target pokemon has been attacked by this pokemon
 card	abilities	Shattering Presence			cards/abilities/shattering-presence-f719d60a.jpg	enemy pokemon within 3 have their abilities turned off
 card	abilities	Shed Skin			cards/abilities/shed-skin-9b74e133.jpg	50% chance to heal from status ailments (end of turn)
@@ -320,7 +320,7 @@ card	abilities	Slush Rush			cards/abilities/slush-rush-a91197c9.jpg	doubles spee
 card	abilities	Sniper			cards/abilities/sniper-0c1b97ae.jpg	crits deal 2.25x damage instead of 1.5x
 card	abilities	Snow Cloak			cards/abilities/snow-cloak-8b97d008.jpg	increases evasion 1.25x in the snow
 card	abilities	Snow Warning			cards/abilities/snow-warning-5cfcab70.jpg	summons snow weather effect within 2 tiles (start of turn)
-card	abilities	Social Pheremones			cards/abilities/social-pheremones-9802d5ad.jpg	this pokemons attacks deal 1.1x damage for every friendly pokemon within 2 that shares at least 1 type with this pokemon
+card	abilities	Social Pheremones			cards/abilities/social-pheremones-9802d5ad.jpg	this pokemons attacks deal 1.1x damage for every allied pokemon within 2 that shares at least 1 type with this pokemon
 card	abilities	Soft Shelled			cards/abilities/soft-shelled-59bd4678.jpg	this pokemon takes 2.25x damage from crits, but takes 0.9x damage from non crits
 card	abilities	Solar Opposite			cards/abilities/solar-opposite-aebe366b.jpg	if lunatone is on the field, this pokemon can make a second move after attacking with a range of 2. This pokemon must end its move on a map asset to be affected by or affect it
 card	abilities	Solar Power			cards/abilities/solar-power-251ddfc2.jpg	attack base power is 1.5x when in sun, but pokemon takes 1/8hp at the end of turn (checks at the start of turn)
@@ -348,7 +348,7 @@ card	abilities	Storm Drain			cards/abilities/storm-drain-ef2bd795.jpg	when an en
 card	abilities	Strong Jaw			cards/abilities/strong-jaw-9381186a.jpg	ignore all positive defense modifiers while attacking
 card	abilities	Sturdy			cards/abilities/sturdy-40fe9528.jpg	The first time this pokemons hp is lowerd to 0, it survives on 1 hp
 card	abilities	Suction Cups			cards/abilities/suction-cups-ef0ff13b.jpg	cannot be pushed by enemy pokemon effects
-card	abilities	Sunlit Garden			cards/abilities/sunlit-garden-6e27c19c.jpg	if this pokemon is in the sun, any friendly pokemon that move to within 2 or leave beyond 2 restore 1/16 their total hp. this effect can only trigger once during a pokemons turn
+card	abilities	Sunlit Garden			cards/abilities/sunlit-garden-6e27c19c.jpg	if this pokemon is in the sun, any allied pokemon that move to within 2 or leave beyond 2 restore 1/16 their total hp. this effect can only trigger once during a pokemons turn
 card	abilities	Super Conductor			cards/abilities/super-conductor-42c1761b.jpg	this pokemons attack deals 1.3x damage to paralyzed targets and removes the paralyzed condition (this attack cannot inflict the paralyzed condition to a pokemon whos paralysis was removed this way this turn)
 card	abilities	Super Fighting Robot			cards/abilities/super-fighting-robot-130832ab.jpg	this pokemon can make a second attack using its base form's attack with 1/2 power
 card	abilities	Super Luck			cards/abilities/super-luck-8099895c.jpg	this pokemon has +1 crit stage
@@ -357,10 +357,10 @@ card	abilities	Supersweet Syrup			cards/abilities/supersweet-syrup-8e80fc46.jpg	
 card	abilities	Supreme Overlord			cards/abilities/supreme-overlord-5f80812c.jpg	gains 10% base attack per fallen ally
 card	abilities	Surge Surfer			cards/abilities/surge-surfer-ae064a20.jpg	doubles speed when on Electric terrain
 card	abilities	Swarm			cards/abilities/swarm-d881470b.jpg	this pokemons attacks deal 1.5x damage when it is below 1/3 hp
-card	abilities	Sweet Veil			cards/abilities/sweet-veil-f8fab655.jpg	friendly pokemon within 4 cannot be slept
+card	abilities	Sweet Veil			cards/abilities/sweet-veil-f8fab655.jpg	allied pokemon within 4 cannot be slept
 card	abilities	Swift Swim			cards/abilities/swift-swim-17472868.jpg	double speed when in the rain (start of turn)
 card	abilities	Sword of Ruin			cards/abilities/sword-of-ruin-fa14bb45.jpg	aura that lowers defense of all pokemon within 2 by 25%
-card	abilities	Symbiosis			cards/abilities/symbiosis-01d6f2f1.jpg	when a friendly pokemon within 2 uses an item, give it this pokemons item (cannot be used this turn if it is a manual consumable)
+card	abilities	Symbiosis			cards/abilities/symbiosis-01d6f2f1.jpg	when an allied pokemon within 2 uses an item, give it this pokemons item (cannot be used this turn if it is a manual consumable)
 card	abilities	Synchronize			cards/abilities/synchronize-9c580958.jpg	status ailments and stat changes applied to this pokemon by enemies are applied to the enemy as well
 card	abilities	Syrup Bomb			cards/abilities/syrup-bomb-3026a174.jpg	When you hit a target, lower its speed by 2 stages
 card	abilities	Tablets of Ruin			cards/abilities/tablets-of-ruin-d5996986.jpg	aura that lowers attack of all pokemon within 2 by 25%
@@ -369,7 +369,7 @@ card	abilities	Tangled Feet			cards/abilities/tangled-feet-de24baa4.jpg	evasion 
 card	abilities	Tangling Hair			cards/abilities/tangling-hair-78dd952b.jpg	start of game choose one - enemies that make contact lose 1 speed or enemies that do not make contact lose 1 speed
 card	abilities	Tar Shot			cards/abilities/tar-shot-1705f201.jpg	start of turn: make the nearest enemy within 2 take 1.5x damage from fire type attacks until the end of the turn
 card	abilities	Teatime			cards/abilities/teatime-1e0d12f5.jpg	when this pokemon hits an opponent, the target immediately consumes its held item if it is consumable
-card	abilities	Telepathy			cards/abilities/telepathy-dc53228b.jpg	always dodges friendly pokemons attacks
+card	abilities	Telepathy			cards/abilities/telepathy-dc53228b.jpg	always dodges allied pokemons attacks
 card	abilities	Tenacity			cards/abilities/tenacity-35a630ae.jpg	start of game choose one - 30% chance to flinch attackers who make contact or 30% chance to flinch attackers that do not make contact
 card	abilities	Terrify			cards/abilities/terrify-5f51e27f.jpg	lowers attack and defense of enemy pokemon within 3 (start of turn)
 card	abilities	Thermal Exchange			cards/abilities/thermal-exchange-f0a59fe5.jpg	gains 1 attack when hit by a Fire move, cannot be burned
@@ -384,7 +384,7 @@ card	abilities	Toxic Boost			cards/abilities/toxic-boost-fd263f20.jpg	attacks ba
 card	abilities	Toxic Chain			cards/abilities/toxic-chain-f88f37d0.jpg	30% chance to badly Poison on hit(triggers before attacks effect)
 card	abilities	Toxic Debris			cards/abilities/toxic-debris-4be6412c.jpg	when hit, put toxic spikes on surrounding tiles (lasts until the end of next turn, any pokemon that end their turn on debris is Poisoned)
 card	abilities	Trace			cards/abilities/trace-163b7083.jpg	Copy the ability of the first enemy you hit. You choose the ability if many are hit at once
-card	abilities	Transistor			cards/abilities/transistor-bad359a4.jpg	friendly Electric pokemon within 2 have thier attacks base power multiplied by 1.3x
+card	abilities	Transistor			cards/abilities/transistor-bad359a4.jpg	allied Electric pokemon within 2 have their attacks base power multiplied by 1.3x
 card	abilities	Triage			cards/abilities/triage-53658017.jpg	this pokemon doubles any healing recieved
 card	abilities	Truant			cards/abilities/truant-088eb700.jpg	cannot attack twice in a row
 card	abilities	True Ground			cards/abilities/true-ground-e958a317.jpg	enemy pokemon with Electric attacks must attack this pokemon if possible. when this pokemon is hit by an Electric move, raises defense and take no damage
@@ -429,11 +429,11 @@ card	items	Aggronite	Consumable	Mega Stone	cards/items/aggronite-01da1079.jpg	ag
 card	items	Alakazite	Consumable	Mega Stone	cards/items/alakazite-d926f252.jpg	alakazam holding this item can mega evolve. this item can be "consumed" to gain 1 stage of attack
 card	items	Altarianite	Active	Mega Stone	cards/items/altarianite-4115f7eb.jpg	altaria holding this item cann mega evolve. holder restores 1/16 hp when they end their turn outside or any weather or terrain
 card	items	Ampharosite	Active	Mega Stone	cards/items/ampharosite-2da1d60c.jpg	ampharos holding this item can mega evolve. when this pokemon attacks, it gains a .05x addative multiplier for every tile that would have been within its move range that it could not move to for any reason (including borders of arena)
-card	items	Antidote	Consumable	Type 1	cards/items/antidote-399887bf.jpg	heals poison for pokemon and allies within 2
+card	items	Antidote	Consumable	Type 1	cards/items/antidote-399887bf.jpg	heals poison for friendly pokemon within 2
 card	items	Apicot Berry	Consumable	Berry	cards/items/apicot-berry-be74ee92.jpg	eaten at 1/2 hp, raises defense until the end of next turn
-card	items	Attack Bell	Consumable		cards/items/attack-bell-8df09613.jpg	increases attack of all allies by 1.15x this turn
+card	items	Attack Bell	Consumable		cards/items/attack-bell-8df09613.jpg	increases attack of all friendly pokemon by 1.15x this turn
 card	items	Audinite	Consumable	Mega Stone	cards/items/audinite-40a3b099.jpg	audino holding this item can mega evolved. this item can be "consumed" to double the effect or chances of any healing effect this pokemon caused
-card	items	Awakening	Consumable	Type 1	cards/items/awakening-d1ff31ab.jpg	heals sleep for pokemon and allies within 2
+card	items	Awakening	Consumable	Type 1	cards/items/awakening-d1ff31ab.jpg	heals drowsy for friendly pokemon within 2
 card	items	Banettite	Consumable	Mega Stone	cards/items/banettite-aea453b2.jpg	bannette holding this item can mega evolve. this item can be "consumed" to supress one ability that checks for distance to a target from being created from an enemy pokemon within 2 until the end of the round
 card	items	Barbaracite	Consumable	Mega Stone	cards/items/barbaracite-4334986c.jpg	barbaracle holding this item can mega evolve. this item can be "consumed" to gain 1 stage of defense until the end of the round
 card	items	Battle Shield	Active		cards/items/battle-shield-802f74fb.jpg	this pokemon protects allies from attacks
@@ -447,8 +447,8 @@ card	items	Blastoisinite	Active	Mega Stone	cards/items/blastoisinite-b8bcf57e.jp
 card	items	Blazikenite	Consumable	Mega Stone	cards/items/blazikenite-0cc54b93.jpg	blaziken holding this item can mega evolve. this item can be "consumed" to give a 1.1x attack multiplier on for each turn before the current that this pokemon has attacked
 card	items	Booster Energy	Consumable		cards/items/booster-energy-f6fac433.jpg	trigger this pokemons ability if that ability is protosynthesis or quark drive
 card	items	Bottle Cap	Consumable		cards/items/bottle-cap-a5b68bea.jpg	choose a stat and clear any negative stat stages it currently has
-card	items	Burn Block	Consumable	Type 2	cards/items/burn-block-c467a187.jpg	blocks burn for 3 turns for pokemon and allies within 2
-card	items	Burn Heal	Consumable	Type 1	cards/items/burn-heal-8fddc79f.jpg	heals burn for pokemon and allies within 2
+card	items	Burn Block	Consumable	Type 2	cards/items/burn-block-c467a187.jpg	blocks burn for 3 turns for friendly pokemon within 2
+card	items	Burn Heal	Consumable	Type 1	cards/items/burn-heal-8fddc79f.jpg	heals burn for friendly pokemon within 2
 card	items	Cameruptite	Consumable	Mega Stone	cards/items/cameruptite-4c9b393b.jpg	camerupt holding this item can mega evolve. this item can be "consumed" to add a 50% chance to lower targets attack during holders next attack
 card	items	Chandelurite	Active	Mega Stone	cards/items/chandelurite-da61ec96.jpg	chandelure holding this item can mega evolve. this pokemon is always treated as being on high ground while attacking or being attacked
 card	items	Charizardite X	Active	Mega Stone	cards/items/charizardite-x-63c99aaf.jpg	charizard holding this item can mega evolve into charizard x. whenever this pokemon takes damage, it may move 1 tile
@@ -465,9 +465,9 @@ card	items	Covert Cloak	Active		cards/items/covert-cloak-e3ec3576.jpg	protects t
 card	items	Crabominite	Active	Mega Stone	cards/items/crabominite-649ef1a2.jpg	crabominable holding this item can mega evolve. holder does not trigger on hit effects
 card	items	Cursed Flute	Active		cards/items/cursed-flute-162ab992.jpg	when defeated, nearby pokemon are confused
 card	items	Custap Berry	Consumable	Berry	cards/items/custap-berry-f6e2593b.jpg	eaten at 1/2 hp, raises speed until the end of next turn
-card	items	DNA Splicer	Consumable		cards/items/dna-splicer-1f32688a.jpg	Choose a friendly pokemon within 3 and one core stat (attack, defense, speed). Set both pokemons base value of that stat to the average of the two until the end of the following turn
+card	items	DNA Splicer	Consumable		cards/items/dna-splicer-1f32688a.jpg	Choose an allied pokemon within 3 and one core stat (attack, defense, speed). Set both pokemons base value of that stat to the average of the two until the end of the following turn
 card	items	Darkranite	Active	Mega Stone	cards/items/darkranite-81a7fc5e.jpg	darkrai holding this item can mega evolve. holder deals an extra 1.1x damage to non drowsy targets
-card	items	Defense Bell	Consumable		cards/items/defense-bell-f149bb40.jpg	increases defense of all allies by 1.15x this turn
+card	items	Defense Bell	Consumable		cards/items/defense-bell-f149bb40.jpg	increases defense of all friendly pokemon by 1.15x this turn
 card	items	Defensive Underdog Charm	Active		cards/items/defensive-underdog-charm-98496e74.jpg	when attacked, gain a +.01 defense multiplier for each 10 BST lower the holder is than the attacker
 card	items	Delphoxite	Active	Mega Stone	cards/items/delphoxite-621d1732.jpg	delphox holding this item can mega evolve. holder restores 1/8th its total hp whenever it lowers an enemies stats
 card	items	Diancite	Active	Mega Stone	cards/items/diancite-8f604473.jpg	diancie holding this item can mega evolve. this pokemon has a 1.05x defense multiplier
@@ -484,7 +484,7 @@ card	items	Eelektrossite	Active	Mega Stone	cards/items/eelektrossite-ff7bc153.jp
 card	items	Eject Button	Active		cards/items/eject-button-063d1f3b.jpg	when hit by an attack, will move up to 3 spaces (in a line) directly away from attacker (consumed)
 card	items	Electric Seed	Consumable		cards/items/electric-seed-e365cb52.jpg	summon electric terrain effect for 2 turn within 2 spaces
 card	items	Emboarite	Active	Mega Stone	cards/items/emboarite-46cfc54b.jpg	emboar holding this item can mega evolve. holders attacks cannot be blocked or redirected
-card	items	Enchanted Earmuffs	Active	Type 3	cards/items/enchanted-earmuffs-918e4038.jpg	protects pokemon and adjacent allies from sleep and confusion
+card	items	Enchanted Earmuffs	Active	Type 3	cards/items/enchanted-earmuffs-918e4038.jpg	protects pokemon and adjacent allies from drowsy and confusion
 card	items	Enigma Berry	Consumable	Berry	cards/items/enigma-berry-a84c3f81.jpg	eaten after being hit with a super effective move, restores 1/4 hp
 card	items	Excadrite	Active	Mega Stone	cards/items/excadrite-4e355afe.jpg	excadrill holding this item can mega evolve. holder takes .9x damage from attacks targetting the side or rear of this pokemon
 card	items	Expert Belt	Active		cards/items/expert-belt-85158406.jpg	super effective attacks get a 1.3x damage boost
@@ -497,7 +497,7 @@ card	items	Focus Sash	Active		cards/items/focus-sash-75914f3c.jpg	the first time
 card	items	Fog Machine	Active		cards/items/fog-machine-a4d34b2f.jpg	extra 10% evasion bonus when attacked
 card	items	Froslassite	Active	Mega Stone	cards/items/froslassite-703d6246.jpg	froslass holding this item can mega evolve. when this pokemon is standing in snow weather, that weather cannot be replaced by a different weather condition
 card	items	Frozen Stone	Consumable		cards/items/frozen-stone-c4121cc8.jpg	summon snow weather effect for 2 turn within 2 spaces
-card	items	Full Heal	Consumable		cards/items/full-heal-65a65e19.jpg	heals all status conditions for pokemon and allies within 2
+card	items	Full Heal	Consumable		cards/items/full-heal-65a65e19.jpg	heals all status conditions for friendly pokemon within 2
 card	items	Galladite	Active	Mega Stone	cards/items/galladite-d772c3e6.jpg	gallade holding this item can mega evolve. this pokemon has +1 crit stage
 card	items	Garchompite	Active	Mega Stone	cards/items/garchompite-f41c08d9.jpg	garchomp holding this item can mega evolve into normal mega garchomp. this pokemons attacks ignore immunities
 card	items	Garchompite Z	Active	Mega Stone	cards/items/garchompite-z-26ac7a46.jpg	garchomp holding this item can mega evolve into garchomp z. this pokemons attacks gain 1.5 accuracy (rounded down) per 10 speed higher instead of 1, and attacks made against this pokemon lose 1.5 accruacy (rounded down) per 10 speed lower instead of 1
@@ -523,8 +523,8 @@ card	items	Hero's Proof	Consumable		cards/items/heros-proof-d8f1581d.jpg	raises 
 card	items	Heros Shield	Consumable		cards/items/heros-shield-1941ed37.jpg	this pokemon cannot attack this turn. If this pokemon is attacked this turn, treat the attack as failing against this target. This pokemon cannot end its turn on a flag
 card	items	Honey	Consumable		cards/items/honey-9037f2c3.jpg	Restore 70 hp, lowers users range by 1
 card	items	Houndoominite	Active	Mega Stone	cards/items/houndoominite-1ffad088.jpg	houndoom holding this item can mega evolve. this pokemon restores 1/16 its total hp when it ends its turn outside of sun
-card	items	Ice Block	Consumable	Type 2	cards/items/ice-block-874fced6.jpg	protects from freeze for 3 turns for pokemon and allies within 2
-card	items	Ice Heal	Consumable	Type 1	cards/items/ice-heal-faf61926.jpg	heals freeze for pokemon and allies within 2
+card	items	Ice Block	Consumable	Type 2	cards/items/ice-block-874fced6.jpg	protects from frostbite for 3 turns for friendly pokemon within 2
+card	items	Ice Heal	Consumable	Type 1	cards/items/ice-heal-faf61926.jpg	heals frostbite for friendly pokemon within 2
 card	items	Icicle Plate	Consumable		cards/items/icicle-plate-bfdaa6d5.jpg	for this turn, this pokemon's attack deals ice type damage (instead of its normal type)
 card	items	Insect Plate	Consumable		cards/items/insect-plate-ef5b1a6e.jpg	for this turn, this pokemon's attack deals bug type damage (instead of its normal type)
 card	items	Iron Plate	Consumable		cards/items/iron-plate-233386b4.jpg	for this turn, this pokemon's attack deals steel type damage (instead of its normal type)
@@ -563,16 +563,16 @@ card	items	Ninja Cloak	Active		cards/items/ninja-cloak-f71e0a7b.jpg	pokemon can 
 card	items	Noise Maker	Consumable		cards/items/noise-maker-ff5e6155.jpg	stops warrior abilities from being activated at all next turn
 card	items	Obvious Weak Spot	Active		cards/items/obvious-weak-spot-ee669169.jpg	if an enemy attacks this pokemon, you can choose for their secondary attack effect roll to automatically succeed. If you chose not to, they perform the check normally
 card	items	Offensive Underdog Charm	Active		cards/items/offensive-underdog-charm-f41f9711.jpg	when attacked, gain a +.01 attack multiplier for each 10 BST lower the holder is than the attacker
-card	items	Omniblock	Consumable		cards/items/omniblock-8987dd2b.jpg	blocks all status conditions for pokemon and allies within 2 for 3 turns
-card	items	Padded Cloak	Active	Type 3	cards/items/padded-cloak-253cf2ad.jpg	protects pokemon and adjacent allies from burn and freeze
-card	items	Paralyz Block	Consumable	Type 2	cards/items/paralyz-block-5019e4d2.jpg	block paralysis for 3 turns for pokemon allies within 2
-card	items	Paralyz Heal	Consumable	Type 1	cards/items/paralyz-heal-2f5de40e.jpg	heals paralysis for pokemon and allies within 2
+card	items	Omniblock	Consumable		cards/items/omniblock-8987dd2b.jpg	blocks all status conditions for friendly pokemon within 2 for 3 turns
+card	items	Padded Cloak	Active	Type 3	cards/items/padded-cloak-253cf2ad.jpg	protects pokemon and adjacent allies from burn and frostbite
+card	items	Paralyz Block	Consumable	Type 2	cards/items/paralyz-block-5019e4d2.jpg	block paralysis for 3 turns for friendly pokemon within 2
+card	items	Paralyz Heal	Consumable	Type 1	cards/items/paralyz-heal-2f5de40e.jpg	heals paralysis for friendly pokemon within 2
 card	items	Pidgeotite	Active	Mega Stone	cards/items/pidgeotite-3e0fa601.jpg	pidgeot holding this item can mega evolve. enemy pokemon within 2 have the effect of any positive multiplier halved when attacking or being attacked
 card	items	Pinsirite	Consumable	Mega Stone	cards/items/pinsirite-f75dd7ab.jpg	pinsir holding this item can mega evolve. this item can be "consumed" to give the user a 1.1x attack and defense multiplier per enemy within 3 tiles that shares at least 1 type with user
 card	items	Pixie Plate	Consumable		cards/items/pixie-plate-4a6f3ea1.jpg	for this turn, this pokemon's attack deals fairy type damage (instead of its normal type)
 card	items	Plush Doll	Consumable		cards/items/plush-doll-6f059857.jpg	move 1 tile in any direction and sacrafice 1/4 hp to summon a plush doll with twice that many hitpoints and the users base defense (the plush doll is cosidered an allied pokemon that cannot receive stat bonuses, obstructs enemies from moving, does not take a turn, and will count towards objectives)
 card	items	Pocket Sand	Active	Type 4	cards/items/pocket-sand-af07e895.jpg	attacker takes 30% recoil damage when attacking with a physical non-contact move. Does not stack with effects like jagged edge
-card	items	Poison Block	Consumable	Type 2	cards/items/poison-block-6baf156c.jpg	protects form poison for 3 turns for pokemon and allies within 2
+card	items	Poison Block	Consumable	Type 2	cards/items/poison-block-6baf156c.jpg	protects from poison for 3 turns for friendly pokemon within 2
 card	items	Poison Capsule	Active		cards/items/poison-capsule-f461b0c2.jpg	when defeated, nearby pokemon are poisoned
 card	items	Potion	Consumable		cards/items/potion-b4250d1a.jpg	heals 50 hp
 card	items	Power Charm	Active		cards/items/power-charm-e2c4eea2.jpg	if this pokemon is your last to move, increase attack by 1
@@ -606,12 +606,12 @@ card	items	Siren Song	Consumable		cards/items/siren-song-899084fb.jpg	for 2 turn
 card	items	Sitrus Berry	Consumable	Berry	cards/items/sitrus-berry-ef671460.jpg	eaten at 1/2 hp, restore 1/4 hp
 card	items	Skarmorite	Active	Mega Stone	cards/items/skarmorite-bc9ebcfe.jpg	skarmory holding this item can mega evolve. any attack that targets this pokemon and another pokemon 0.9x multiplier on each target for each target over 1 that the attack suceeds on
 card	items	Sky Plate	Consumable		cards/items/sky-plate-c6563e7a.jpg	for this turn, this pokemon's attack deals flying type damage (instead of its normal type)
-card	items	Sleep Block	Consumable	Type 2	cards/items/sleep-block-35972042.jpg	protects from sleep for 3 turns for pokemon and allies within 2
+card	items	Sleep Block	Consumable	Type 2	cards/items/sleep-block-35972042.jpg	protects from drowsy for 3 turns for friendly pokemon within 2
 card	items	Sleeping Salts	Active		cards/items/sleeping-salts-8d8ca53c.jpg	when defeated, nearby pokemon are made drowsy
 card	items	Slippery Fish	Active		cards/items/slippery-fish-7be576f6.jpg	when this pokemon makes contact or has contact made with it, switch this item with the other pokemons held item
 card	items	Slowbronite	Active	Mega Stone	cards/items/slowbronite-4e80cd77.jpg	slowbro holding this item can mega evolve. attacks on user have -1 crit stage, which switches to +1 while mega evolved
 card	items	Sniper Lense	Consumable		cards/items/sniper-lense-e4f18efd.jpg	for 2 turns this pokemons attack has +3 crit stage (only affects first hit of multihits)
-card	items	Speed Bell	Consumable		cards/items/speed-bell-1b64a481.jpg	increase speed for all allies by 1.15x this turn
+card	items	Speed Bell	Consumable		cards/items/speed-bell-1b64a481.jpg	increase speed for all friendly pokemon by 1.15x this turn
 card	items	Speedy Underdog Charm	Active		cards/items/speedy-underdog-charm-0b33391f.jpg	when attacking or defending, gain a +.01 speed multiplier for each 10 BST lower the holder is than the attacker/target
 card	items	Spicy Sandwich	Consumable		cards/items/spicy-sandwich-2443e84e.jpg	for 3 turns, attacks have a 50% chance to lower targets attack
 card	items	Spicy Smoothie	Consumable		cards/items/spicy-smoothie-40dc67b7.jpg	for 3 turns, attacks have a 50% chance to raise attack (stats raised this way count as an attack effect stat raise)
@@ -640,7 +640,7 @@ card	items	Target Charm	Active		cards/items/target-charm-5080c541.jpg	increases 
 card	items	Tatsugirinite	Consumable	Mega Stone	cards/items/tatsugirinite-3e74d540.jpg	tatsugiri holding this pokemon can mega evolve. this item can be "consumed" to remove 1 weather or terrain this pokemon is standing in
 card	items	Terrain Orb	Active		cards/items/terrain-orb-4fad3a8c.jpg	increases range of terrain effects by 1 tile
 card	items	Theiving Sack	Active		cards/items/theiving-sack-a0af8fcb.jpg	at the end of each turn, will collect and use any collectable items that are dropped as a present within 3 (does not affect passively active items) (this pokemon will pickup the egg in capture the egg if it in range and no other egg is held)
-card	items	Third Eye	Active		cards/items/third-eye-c54f359a.jpg	this pokemon will always dodge friendly pokemons attacks
+card	items	Third Eye	Active		cards/items/third-eye-c54f359a.jpg	this pokemon will always dodge allied pokemons attacks
 card	items	Toxic Plate	Consumable		cards/items/toxic-plate-c0768915.jpg	for this turn, this pokemon's attack deals poison type damage (instead of its normal type)
 card	items	Travelers Charm	Active		cards/items/travelers-charm-902cdce8.jpg	cannot be statused, must be equipped to a pokemon with single tile target attack
 card	items	Trekking Pole	Consumable		cards/items/trekking-pole-1ad10b4f.jpg	for 2 turns, gain +.05 attack multiplier for each tile moved during this turn (Does NOT stack with nomad or run up)
@@ -671,60 +671,60 @@ card	items	Zoom Lense	Active		cards/items/zoom-lense-bffd8bcb.jpg	gain 20% accur
 card	skills	Added Bonus	Normal		cards/skills/added-bonus-27d6f19f.jpg	gain +30% chance to inflict status condition for 2 turns
 card	skills	Adrenaline	Normal		cards/skills/adrenaline-9f588b3c.jpg	gain 1 attack stage for 1 turn
 card	skills	Belief	Hero		cards/skills/belief-261e77ff.jpg	increase defense 2 stage and block status for 3 turns
-card	skills	Bewilder	Hero		cards/skills/bewilder-49b12836.jpg	all allies have an 80% chance to confuse for 1 turn
+card	skills	Bewilder	Hero		cards/skills/bewilder-49b12836.jpg	all friendly pokemon have an 80% chance to confuse for 1 turn
 card	skills	Brace For Impact	Normal		cards/skills/brace-for-impact-513b6c7c.jpg	Gain +2 defense
-card	skills	Brotherhood	Normal		cards/skills/brotherhood-bce2dda6.jpg	give self and allies within 3 +1 defense stage for 1 turn
-card	skills	Bustle	Normal		cards/skills/bustle-26f2fb76.jpg	give self and allies within 2 +1 range for 1 turn
-card	skills	Call To Action	Recovery		cards/skills/call-to-action-8d3d1baa.jpg	Restore 40 hp to all allies. Can be used twice
+card	skills	Brotherhood	Normal		cards/skills/brotherhood-bce2dda6.jpg	give friendly pokemon within 3 +1 defense stage for 1 turn
+card	skills	Bustle	Normal		cards/skills/bustle-26f2fb76.jpg	give friendly pokemon within 2 +1 range for 1 turn
+card	skills	Call To Action	Recovery		cards/skills/call-to-action-8d3d1baa.jpg	Restore 40 hp to all friendly pokemon. Can be used twice
 card	skills	Camouflage	Normal		cards/skills/camouflage-54fcd621.jpg	Choose one of your types and replace it with a new type until the end of the following turn. New type cannot match your second type
-card	skills	Chesto	Hero		cards/skills/chesto-5585e2c9.jpg	increase attack 3 stages and decrease defense 2 stages for pokemon and allies within 2
+card	skills	Chesto	Hero		cards/skills/chesto-5585e2c9.jpg	increase attack 3 stages and decrease defense 2 stages for friendly pokemon within 2
 card	skills	Cold Eyes	Hero		cards/skills/cold-eyes-66a5d68e.jpg	increases speed, and evasion 1 stage and skip accuracy check for 3 turns
-card	skills	Compassion	Hero		cards/skills/compassion-ecd51b7a.jpg	heal allies within 3 and self for 80 and give affected allies 2 stages of defense
-card	skills	Convalesce	Recovery		cards/skills/convalesce-0a632768.jpg	apply following buff to all allies: for three turns at the end of each turn restore 10% hp
+card	skills	Compassion	Hero		cards/skills/compassion-ecd51b7a.jpg	heal friendly pokemon within 3 for 80 and give affected allies 2 stages of defense
+card	skills	Convalesce	Recovery		cards/skills/convalesce-0a632768.jpg	apply following buff to all friendly pokemon: for three turns at the end of each turn restore 10% hp
 card	skills	Courage	Hero		cards/skills/courage-e7a38cd2.jpg	increase range and attack by 2 stages for 1 turn
-card	skills	Crack Shot	Normal		cards/skills/crack-shot-e2cc6b16.jpg	allies within 2 skip accuracy check for 1 turn
+card	skills	Crack Shot	Normal		cards/skills/crack-shot-e2cc6b16.jpg	friendly pokemon within 2 skip accuracy check for 1 turn
 card	skills	Critical Success	Normal		cards/skills/critical-success-5f9edaaa.jpg	This pokemons next attack roll this turn will roll a 20 on the damage roll and succeed any secondary attack effect rolls
 card	skills	Cunning	Hero		cards/skills/cunning-c4cc219a.jpg	increase speed 2 stages and add 50% chance to status for 3 turns
 card	skills	Cyclone	Normal		cards/skills/cyclone-e2c035dc.jpg	Push enemies back 2 additional tiles this turn
 card	skills	Deafening Shout	Normal		cards/skills/deafening-shout-08c334a9.jpg	For the rest of this turn all pokemon are treated as having no abilities during attacks. Any active stat changes as a result of the pokemons ability are nullified during the attack. This does not include form change abilities
-card	skills	Detox	Normal	Type X	cards/skills/detox-7129dd24.jpg	heal all allied pokemon from poison or paralysis. Heal any pokemon that had a status removed for 1/4 their max hp
-card	skills	Eagle Eye	Normal		cards/skills/eagle-eye-52fa76fb.jpg	increase accuracy by 1 stage for 3 turns for allies within 2
+card	skills	Detox	Normal	Type X	cards/skills/detox-7129dd24.jpg	heal all friendly pokemon from poison or paralysis. Heal any pokemon that had a status removed for 1/4 their max hp
+card	skills	Eagle Eye	Normal		cards/skills/eagle-eye-52fa76fb.jpg	increase accuracy by 1 stage for 3 turns for friendly pokemon within 2
 card	skills	Elegance	Hero		cards/skills/elegance-060a47db.jpg	for 3 turns increases range 2 and attack skips accuracy checks
 card	skills	Elements Blessing	Normal		cards/skills/elements-blessing-5eecd006.jpg	If this pokemons attack makes a bonus check against its target, replace it with a 30% chance to burn and a 30% chance to inflict frostbite for 2 turns
-card	skills	Empathy	Recovery		cards/skills/empathy-59c32864.jpg	Restore 100 hp to user and all allies within 4
-card	skills	Faith	Hero		cards/skills/faith-7391e520.jpg	all allies skip accuracy check for 3 turns
+card	skills	Empathy	Recovery		cards/skills/empathy-59c32864.jpg	Restore 100 hp to all friendly pokemon within 4
+card	skills	Faith	Hero		cards/skills/faith-7391e520.jpg	all friendly pokemon skip accuracy check for 3 turns
 card	skills	Fortify	Normal		cards/skills/fortify-2c00b036.jpg	gain 1 defense stage for 3 turns
-card	skills	Furin Kazan	Hero		cards/skills/furin-kazan-eedcf03a.jpg	raise attack, defense, and accuracy of all allies by 1 for 1 turn
-card	skills	Grace	Hero		cards/skills/grace-1bd6b5d7.jpg	fully restore hp of pokemon and allies within 3 but also makes them drowsy
+card	skills	Furin Kazan	Hero		cards/skills/furin-kazan-eedcf03a.jpg	raise attack, defense, and accuracy of all friendly pokemon by 1 for 1 turn
+card	skills	Grace	Hero		cards/skills/grace-1bd6b5d7.jpg	fully restore hp of friendly pokemon within 3 but also makes them drowsy
 card	skills	Great Uniter	Hero		cards/skills/great-uniter-9d5a80c2.jpg	raise attack and accuracy 1 stage for 3 turns and restore 1/4 max hp when you defeat an enemy for those three turns
 card	skills	Greed	Normal		cards/skills/greed-730da626.jpg	defeated targets drop a second gift for 3 turns. This gift contains a copy of your help item. If you hold no item, it contains a super potion instead. You choose which surrounding tile the box lands on
 card	skills	High Jump	Normal		cards/skills/high-jump-0f6cae85.jpg	can jump high elevations and enemy pokemon for 3 turns. This pokemon is treated as standing on high ground for 3 turns
 card	skills	Impact	Normal		cards/skills/impact-07ccbb0c.jpg	gain 50% chance to flinch for 2 turns
-card	skills	Inspiration	Hero		cards/skills/inspiration-3e0db4a3.jpg	raise attack and evasion for all allies for 1 turn
+card	skills	Inspiration	Hero		cards/skills/inspiration-3e0db4a3.jpg	raise attack and evasion for all friendly pokemon for 1 turn
 card	skills	Invigorate	Normal		cards/skills/invigorate-60a01869.jpg	Gain +2 speed
-card	skills	Kabuki Dance	Hero		cards/skills/kabuki-dance-8586df7f.jpg	raise all allies attack and speed 1 stage for 1 turn
-card	skills	Lazybones	Hero		cards/skills/lazybones-e140f35c.jpg	block all crits and stops checks for secondary effects on all allies for 3 turns
-card	skills	Love N Honor	Hero		cards/skills/love-n-honor-92fd2cb8.jpg	pokemon and allies within 3 restore 80 health and gain 1 attack for 1 turn
-card	skills	Marksman	Normal		cards/skills/marksman-d861bd37.jpg	gain +2 crit stages and +1 accuracy for allies within 2
+card	skills	Kabuki Dance	Hero		cards/skills/kabuki-dance-8586df7f.jpg	raise all friendly pokemons attack and speed 1 stage for 1 turn
+card	skills	Lazybones	Hero		cards/skills/lazybones-e140f35c.jpg	block all crits and stops checks for secondary effects on all friendly pokemon for 3 turns
+card	skills	Love N Honor	Hero		cards/skills/love-n-honor-92fd2cb8.jpg	friendly pokemon within 3 restore 80 health and gain 1 attack for 1 turn
+card	skills	Marksman	Normal		cards/skills/marksman-d861bd37.jpg	gain +2 crit stages and +1 accuracy for friendly pokemon within 2
 card	skills	Mayhem	Hero		cards/skills/mayhem-4457d80f.jpg	pokemon can jump high ledges and enemies, increase range by 1, and 50% chance to flinch for 3 turns
 card	skills	Mighty Blow	Normal		cards/skills/mighty-blow-a974863b.jpg	this pokemons next attack has a 1.3x multiplier applied to it. This affects all hits of a multihit
-card	skills	Natures Blessing	Recovery		cards/skills/natures-blessing-dc182b1e.jpg	Restore 80 hp to all grounded allies
+card	skills	Natures Blessing	Recovery		cards/skills/natures-blessing-dc182b1e.jpg	Restore 80 hp to all grounded friendly pokemon
 card	skills	Nene Ninpo	Hero		cards/skills/nene-ninpo-b66ce9b3.jpg	all moves that target pokemon have a base accuracy of 0 for 1 turn. this pokemons attack has a base accuracy of 100 for this turn
 card	skills	Ninjitsu	Hero		cards/skills/ninjitsu-8acb1acf.jpg	increases range, lets pokemon jump enemies and high ledges, and increases crit chance 3 stages for 3 turns
-card	skills	One Eyed Dragon	Hero		cards/skills/one-eyed-dragon-7234566c.jpg	increase range of pokemon and allies within 2 by 3 for 1 turn
+card	skills	One Eyed Dragon	Hero		cards/skills/one-eyed-dragon-7234566c.jpg	increase range of friendly pokemon within 2 by 3 for 1 turn
 card	skills	Quick Strike	Normal		cards/skills/quick-strike-e60e7b9b.jpg	gain 1 range and 50% chance to flinch (does not count as an attack effect)
-card	skills	Rebellion	Hero		cards/skills/rebellion-8d12895e.jpg	increase crit chance by 2 for all allies for 3 turns
+card	skills	Rebellion	Hero		cards/skills/rebellion-8d12895e.jpg	increase crit chance by 2 for all friendly pokemon for 3 turns
 card	skills	Resolution	Hero		cards/skills/resolution-af799f11.jpg	increase defense 3 stages for 3 turns
 card	skills	Sacrifice	Hero		cards/skills/sacrifice-20374536.jpg	increase range and attack by 2 stages, accuracy and speed by 1 permanantly. Set max HP to 1/4 of base hp
-card	skills	Salve	Normal		cards/skills/salve-0df378a1.jpg	cure pokemon and allies within 3 of all status conditions. Heal any pokemon that had a status removed for 1/4 their max hp
-card	skills	Shout	Normal	Type X	cards/skills/shout-76a78403.jpg	cure any allies who are confused or sleeping. Heal any pokemon that had a status removed for 1/4 their max hp
+card	skills	Salve	Normal		cards/skills/salve-0df378a1.jpg	cure friendly pokemon within 3 of all status conditions. Heal any pokemon that had a status removed for 1/4 their max hp
+card	skills	Shout	Normal	Type X	cards/skills/shout-76a78403.jpg	cure any friendly pokemon who are confused or drowsy. Heal any pokemon that had a status removed for 1/4 their max hp
 card	skills	Sirens Blessing	Normal		cards/skills/sirens-blessing-75a2667a.jpg	If this pokemons attack makes a bonus check against its target, replace it with a 30% chance to make drowsy and a 30% chance to confuse for 2 turns
-card	skills	Soft Light	Hero		cards/skills/soft-light-1f899f77.jpg	heals all allies for 70 and removes status conditions
-card	skills	Strategist	Hero		cards/skills/strategist-8fcbde4c.jpg	all allies gain +1 speed and +1 crit chance for 3 turns
+card	skills	Soft Light	Hero		cards/skills/soft-light-1f899f77.jpg	heals all friendly pokemon for 70 and removes status conditions
+card	skills	Strategist	Hero		cards/skills/strategist-8fcbde4c.jpg	all friendly pokemon gain +1 speed and +1 crit chance for 3 turns
 card	skills	Stroke Of Genius	Normal		cards/skills/stroke-of-genius-fa038a48.jpg	Recover one of your previously held items (replace current item if holding one)
-card	skills	Sweet Song	Recovery		cards/skills/sweet-song-8b74d5ef.jpg	Restore 50 hp to all allies
-card	skills	Tactical Retreat	Recovery		cards/skills/tactical-retreat-a8553ddd.jpg	restore 40 hp to all allies and give them +1 range. Allies with no enemies within 2 tiles (ignoring all obstacles) restore 80 hp but do not receive the range bonus
-card	skills	Temperate	Normal	Type X	cards/skills/temperate-79823a33.jpg	heal all allies who are burned or frozen. Heal any pokemon that had a status removed for 1/4 their max hp
+card	skills	Sweet Song	Recovery		cards/skills/sweet-song-8b74d5ef.jpg	Restore 50 hp to all friendly pokemon
+card	skills	Tactical Retreat	Recovery		cards/skills/tactical-retreat-a8553ddd.jpg	restore 40 hp to all friendly pokemon and give them +1 range. Friendly pokemon with no enemies within 2 tiles (ignoring all obstacles) restore 80 hp but do not receive the range bonus
+card	skills	Temperate	Normal	Type X	cards/skills/temperate-79823a33.jpg	heal all friendly pokemon who are burned or frostbitten. Heal any pokemon that had a status removed for 1/4 their max hp
 card	skills	Terminate	Hero		cards/skills/terminate-8d3956dd.jpg	cancel all active warrior effects
 card	skills	The Pharoah's Curse	Normal		cards/skills/the-pharoahs-curse-b2515989.jpg	Replace this pokemons ability with mummy for 2 turns (you choose contact or non contact)
 card	skills	Top Speed	Normal		cards/skills/top-speed-a854046a.jpg	Increase range by 2

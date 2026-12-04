@@ -8,7 +8,9 @@ exactly as the roster (figures/index.json) spells them. The mod shows each Pokem
 "move" is its attack: {name, type, power, acc, cov, class, text, pat}. "cov" is the sheet's wording for the tiles
 it reaches ("Row 3, 1 Away") and "pat" the sheet's own picture of them (its "dict" tab, the one the player sheets'
 move grid is coloured from): 18 digits, 6 rows of 3 read from the farthest row to the row behind the user, who
-stands in the middle of the 5th row; 1 = attack, 2 = move, 3 = push, 4 = optional attack, 5 = optional move.
+stands in the middle of the 5th row; 1 = attack, 2 = move, 3 = push, 4 = optional attack, 5 = optional move,
+6 = a tile that may be attacked or landed on (worked out here for "<pattern>, A to B Away, Jumps A to B", as in
+tools/build_coverage.py: the sheet shows those tiles as landings only).
 The mod writes the move into the figure's hover text and draws "pat" on the board from the button on its base.
 """
 import json, sys
@@ -16,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fast_data  # noqa: E402
+from build_coverage import ranged  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "data" / "pokemon.json"
@@ -39,13 +42,13 @@ def text(v):
 
 def patterns(wb):
     """The sheet's "dict" tab: coverage wording (lower case) -> its 18 digits."""
-    out = {}
+    named = {}
     for i, r in enumerate(wb["dict"].iter_rows(values_only=True)):
         if i and r and r[0] and r[1]:
             digits = str(r[1]).strip().strip('"')
             if len(digits) == 18 and digits.isdigit():
-                out[text(r[0]).lower()] = digits
-    return out
+                named[text(r[0])] = digits
+    return {name.lower(): ranged(name, named) or digits for name, digits in named.items()}
 
 
 def main(argv):

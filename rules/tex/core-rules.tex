@@ -1,0 +1,287 @@
+% The core rules of the Conquest tabletop game. The wording is the rules' own; conquest-rules.sty gives the look.
+% Build:  latexmk -pdf core-rules.tex   (or pdflatex twice)
+\documentclass[11pt]{article}
+\usepackage{conquest-rules}
+\booktitle{Core Rules}
+\pdftitle{Conquest: Core Rules}
+% \shownewfalse   % uncomment to print what is new in this version like the rest of the text
+
+\begin{document}
+\rulebooktitle{Pok\'emon Conquest}{Core Rules \textperiodcentered{} Version 2.5}
+
+\section{Team building}
+\begin{itemize}
+\item A team consists of 9 pokemon, each with a held item, and 6 warrior skills
+\item The selected warrior skills must be composed of:
+  \begin{itemize}
+    \item 1 Hero Skill
+    \item 1 Recovery Skill
+    \item 4 Normal Skills
+  \end{itemize}
+\item Unless otherwise stated, Pokemon may be assigned any item and any ability within their ability list, but may not switch them during a game.
+\item A team may only be assigned one copy of an item or warrior skill.
+\end{itemize}
+
+\section{General gameplay}
+\subsection{Before the game}
+Games begin by comparing each team's BST. The team with the lower BST decides either the map or the player order. The opponent's team recieves the other choice. The map is selected before player order.
+
+\subsection{Deployment}
+Players will then deploy 6 of their 9 pokemon according to the map's rules, either Double Blind or Turn Based Snake.\\
+Double Blind -- Players hide their team and deployment zones on the board, deploying 6 Pokemon to any valid starting squares and assigning each of them 1 warrior skill.\\
+Turn Based Snake -- Players take turns deploying 6 Pokemon in view of the other player, in the player order 1 2 2 1 1 2 2 1 1 2 2 1, and then secretly assign each of their Pokemon 1 warrior skill.
+
+\subsection{Rounds and turns}
+Each round, players alternate choosing 1 Pokemon from their team to take a turn, during which it may use its items, warrior skills, movements, and attacks. A pokemon may only take 1 turn per round. A round is complete once all Pokemon have taken 1 turn, and any end of round effects are resolved.
+
+\subsection{Movement}
+Once during a Pokemon's turn, after a player decides whether to use any items or warrior skills, the activated Pokemon may move any number of tiles up to its current range. Pokemon may only move through adjacent tiles, and must take the most direct path to its final destination tile. Pokemon are always oriented in the direction of their movement relative to the last tile they moved through, and cannot change their orientation unless turning to make an attack on a valid target. Pokemon must move around certain map obstacles and enemy pokemon, but may freely move through allied Pokemon.
+
+\subsection{Valid targets}
+Solid obstacles are the fully colored squares on a map, or the large physical obstacles in TTS. Unlike normal terrain obstacles, they cannot be flown or levitated over, and they block attacks. An attack reaches a tile around a solid obstacle only when both of these are true:
+
+\begin{itemize}
+\item An uninterrupted line can be drawn from the attacker to the tile through adjacent tiles, with no more than one 90 degree turn.
+\item No tile of the attack that is in the same column and closer to the attacker is a solid obstacle. Ignore this if the obstructed tile is adjacent to the attacker.
+\end{itemize}
+
+\obstaclekey
+
+\begin{patternrow}
+  \obstacle{{0,0,B,0,0},{0,0,B,0,0},{0,0,S,0,0},{0,0,U,0,0},{0,0,0,0,0}}{a solid obstacle in the column blocks the tiles behind it}
+  \obstacle[{\draw[cqline] (2.5,-3.5) -- (1.5,-3.5) -- (1.5,-1.6);}]{{0,0,B,0,0},{0,1,0,1,0},{0,0,S,0,0},{0,0,U,0,0},{0,0,0,0,0}}{the side tiles are in other columns, and a line with one turn still reaches them}
+  \obstacle{{0,0,0,0,0},{0,1,S,B,0},{0,0,1,S,0},{0,0,U,0,0},{0,0,0,0,0}}{both lines to the right-hand tile are cut, so the attack cannot reach it}
+\end{patternrow}
+
+\subsection{Attack steps}
+After a Pokemon ends its movement, it may make an attack on a valid target, following the attack steps:
+
+\begin{steps}
+\step{0.5} For multihit attacks, determine how many times an attack hits by rolling an appropriately sided die (e.g. a d4 for 2-5 hits). Multihit attacks hit all targeted tiles an equal number of times. Repeat steps 1--3 for each hit. A multihit that fails any hit on any target stops there, even if other targets were hit or more hits were rolled. A multihit with several targets hits them all simultaneously.
+\step Perform an accuracy check for each target to determine if the attack hits or misses. 
+  \begin{steps}[label = \alph*]
+    \step Determine the base accuracy by dividing an attack's accuracy by the target's evasion stat, subject to any stage or other multipliers. Truncate the result.
+    \step Determine the accuracy speed modifier. Subtract the defender's speed stat from the attacker's speed stat, divide by 10, and truncate.
+    \step Determine the positional accuracy modifier. Attacking the side or rear of a Pokemon applies a +5 or +10 modifier respectively. Attacking a Pokemon from high or low ground applies a +5 or -5 modifier respectively. Add these modifiers together to determine the positional accuracy modifier.
+    \step Determine the final accuracy. Add all of the above accuracy modifiers and any other fixed accuracy modifiers (e.g. Wide Lens, Sylph Wings) to the base accuracy to determine the final accuracy a Pokemon must achieve to hit.
+    \step Roll 2 d10's for a value 0--99. If the roll is lower than the final accuracy, the attack hits. If using a d100, the attack hits if the roll is less than or equal to the final accuracy.
+  \end{steps}
+\step Determine critical hits for each target. Crit stages range from 0--4. At 0, a Pokemon has a 1/16 chance to crit, doubling for each stage. Players may determine how to resolve the chance to crit however they would like, or may use the following method: At 0, call a number 1--4 and roll 2 d4s. A crit succeeds if both dice resolve to that number. At +1, roll one d8. At +2, roll 1d4. At +3, flip a coin. At +4, a crit always succeeds. Critical hits apply a 1.5 damage multiplier, and ignore the attacker's attack stage if it is below 0 and the target's defense stage if it is above 0.
+\step Calculate the attack damage for each target
+  \begin{steps}[label = \alph*]
+    \step Determine the base damage by multiplying the attacker's attack stat with the attack's power and divide by the target's defense stat, subject to any attack or defense stage multipliers. Truncate the result.
+    \step Determine the damage roll multiplier. Roll a d20 to determine the damage roll multiplier of 0.81--1.00.
+    \step Determine the positional damage multiplier. Start from 1. Attacking the side or rear of a Pokemon adds 0.15 or 0.25 respectively. Attacking a Pokemon from high or low ground adds or subtracts 0.15 respectively.
+    \step Determine dropoff multipliers. Pokemon that move 4 tiles before attacking incur a 0.95 movement dropoff multiplier, further adjusted -0.05 per additional tile walked. Attacks incur a 0.95 attack dropoff multiplier when the attacker and defender are separated by a one tile gap, further adjusted -0.10 per additional tile apart. For an attack that moves its user, attack dropoff is measured from the tile the user starts the attack on.
+    \step Determine the multi-target multiplier. An attack that hits more than one target applies a 0.75 multiplier to the attack. Targets the attack missed, or that are immune to it, do not count.
+    \step Determine the final damage. Multiply all of the above multipliers with the base damage, as well as any other multipliers (e.g. critical hits, super effectiveness multipliers, weather) and truncate for the final damage.
+  \end{steps}
+  \step Resolve bonus effects of attacks, or any other secondary effects, for each target. Do not check for an effect the target is immune to (e.g. burning a fire type or a Pokemon with another nonvolatile status, flinching an already flinched Pokemon).
+\end{steps}
+
+An attack that misses, is absorbed by an ability, or targets a Pokemon immune to it has failed, and none of its effects occur.
+
+\subsection{Defeat and Gifts}
+A pokemon is defeated when its hp is reduced to 0 or below. A defeated Pokemon drops its held item if it has one, or a potion if it does not. in the form of a gift on the tile it was defeated. If the tile is not a valid target for a gift, the gift drops onto a surrounding tile chosen by the defeated Pokémon's owner. Flags, trapdoors, portals, hidden passages, wellsprings, floating platforms, other Pokemon, and bridges are invalid targets. Pokemon that are defeated by an end of round damage effect do not count towards objectives on that round. Pokemon always suffer end of round damage effects BEFORE any end of round healing effects. When a pokemon ends their turn on a gift, they may choose to drop their item for the item in the gift. If they do, their original item disappears. If they do not, the item in the gift disappears. When a pokemon holding a mega stone ends its turn on a gift box, the gift box is removed and the item is automatically discarded.
+
+\section{Objectives}
+There are two kinds of objectives -- capture zones and flags
+
+Flags inhabit a single tile and are captured when a pokemon ends its turn on the flag. Flags remain captured for a given team until a pokemon from the opposing team captures it. Any pokemon that ends the round on a flag heals a percentage of its HP depending on the map (either 1/16 or 1/8).
+
+Capture zones are areas of the map that take up multiple tiles. At the end of each round, tally how many pokemon from each team are on a given capture zone. Whichever team has more pokemon inside the zone's borders captures it. Repeat for all capture zones on the map. If a zone has the same number of pokemon from both teams, the zone is not captured by either.
+
+The conditions to score a point, as well as the number of points required to win, depend on the map. A team wins when either all Pokemon from the opposing team are defeated or the map's win condition is satisfied. If the round limit is reached before either condition is satisfied, the player with the most points wins. If both players have the same number of points, the player with the most surviving Pokemon wins.
+
+\section{Stat changes}
+An effect that raises or lowers a stat does so by 1 stage, unless it says otherwise.
+
+\subsection{Stages}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{indigo}}l *{13}{>{\centering\arraybackslash}X}@{}}
+\arrayrulecolor{washiline}\toprule
+Stage & \textminus{}6 & \textminus{}5 & \textminus{}4 & \textminus{}3 & \textminus{}2 & \textminus{}1 & 0 & +1 & +2 & +3 & +4 & +5 & +6 \\\midrule
+Attack, Defense, Speed & 0.25 & 0.29 & 0.33 & 0.4 & 0.5 & 0.67 & 1 & 1.5 & 2 & 2.5 & 3 & 3.5 & 4 \\\midrule
+Accuracy, Evasion & 0.33 & 0.38 & 0.43 & 0.5 & 0.6 & 0.75 & 1 & 1.33 & 1.67 & 2 & 2.33 & 2.67 & 3 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Stacking}
+Lowered stages always stack. Raised stages of attack, defense, and speed are limited by their source:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{indigo}}l X@{}}
+\arrayrulecolor{washiline}\toprule
+Warrior Skill Bonuses & Do not stack \\\midrule
+Item Bonuses & Do not stack \\\midrule
+Attack Effect Bonuses & Stack with attack effects and pokemon abilities \\\midrule
+Pokemon Ability Bonuses & Stack with attack effects and pokemon abilities \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \term{Below 0.} While a stat is below 0 these limits are ignored: bonuses that would not normally stack may all be used to bring it back to 0 (e.g.\ a pokemon at \textminus{}2 attack can use both a Power Charm and Adrenaline to reach 0). Past 0, only a legal combination of the bonuses that remain counts.
+\item \term{Range.} Range bonuses never stack.
+\item \term{Accuracy and evasion} are not core stats and are exempt from stacking restrictions.
+\end{itemize}
+
+\subsection{Stat stage durations}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{indigo}}p{1.45in} >{\raggedright\arraybackslash}p{1.7in} >{\raggedright\arraybackslash}X@{}}
+\arrayrulecolor{washiline}\toprule
+\multicolumn{1}{@{}l}{\itshape\color{sumi!80}Applied by} & \multicolumn{1}{l}{\itshape\color{sumi!80}Lasts until} & \multicolumn{1}{l@{}}{\itshape\color{sumi!80}Example} \\\midrule
+A warrior skill, item, or pokemon ability that triggers at the start of a round or turn & the end of the round, unless stated otherwise. A change that lasts several rounds counts down by one at the end of a round. & Confidence raises the defense of allies within 2 at the start of the round, until the end of that round. A pokemon with Protosynthesis that is not in sun at the start of the round, but is when it activates, gains its stage then, until the end of the round. \\\midrule
+An ability that triggers in the middle of a turn & the end of the affected pokemon's next turn & Stamina raises defense when its pokemon is hit. Hit before its turn this round, the stage ends with that turn. Hit after its turn, the stage lasts through its turn in the next round. Gooey lowers an attacker's speed until the end of the attacker's next turn. \\\midrule
+An attack effect & the end of the affected pokemon's turn in the following round & Charge Beam raises its user's attack until the end of the user's turn next round. Apple Acid lowers the target's defense until the end of the target's turn next round, even if the target has yet to act this round. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+An ability that works by giving an attack a secondary effect makes an attack effect.
+
+Once an ability has applied a stat stage, the stage lasts for its duration regardless of what happens to the ability afterwards. Suppressing the ability, or removing what triggered it, does not remove the stage unless otherwise specified.
+
+\subsection{Bonuses that are not stages}
+Abilities and items whose bonus is not a stat stage (doubling, halving, 1.2\x{}, 1.3\x{}, etc.) work independently of stat stages and multiply together without limit.
+
+If a single effect can give its bonus more than once, the bonuses are added, not multiplied: an attack that gains 1.2\x{} each time something happens gains 1.4\x{} when it happens twice, not 1.2\textsuperscript{2}\x{}.
+
+Crit chance is not a stat stage. It behaves like an attack effect, and most effects that target stat stages do not interact with it.
+
+\section{Status conditions}
+Burned, Frostbitten, Paralyzed, Poisoned, Badly poisoned, and Drowsy are nonvolatile: a Pokemon can have only one of them at a time. Confused and Flinched are volatile, and can be held alongside a nonvolatile status. Damage given as a fraction is of the Pokemon's maximum HP.
+
+\begin{entry}{tyFire}{Burned}
+Halves the base power of its attack if the move is physical. Deals 1/16 HP at the end of each round. Fire types are immune.
+
+\end{entry}
+\begin{entry}{tyIce}{Frostbitten}
+Halves the base power of its attack if the move is special. Deals 1/16 HP at the end of each round. Ice types are immune. A fire type move gains the secondary effect of removing frostbite from its user.
+
+\end{entry}
+\begin{entry}{tyElectric}{Paralyzed}
+Halves its speed. At the start of its turn it has a 25\% chance of being unable to move or attack; it still takes its turn and can use warrior skills. If the paralysis is cleansed, it takes its turn normally. Electric types are immune.
+
+\end{entry}
+\begin{entry}{tyPoison}{Poisoned}
+Deals 1/8 HP at the end of each round. Poison and steel types are immune.
+
+\end{entry}
+\begin{entry}{tyToxic}{Badly poisoned}
+Deals 1/16 HP at the end of the round, doubling each round. Poison and steel types are immune.
+
+\end{entry}
+\begin{entry}{tyNormal}{Drowsy}
+Its attacks have a 33\% chance to fail when declared, and it takes 1.1\x{} damage from all attacks. It has a 50\% chance to wake after being hit by an attack (a multihit makes one check) and at the start of each round. An attack that wakes a drowsy target cannot inflict a status on it.
+
+\end{entry}
+\begin{entry}{tyPsychic}{Confused}
+It has a 33\% chance to hit itself when it declares an attack, taking 1/16 HP damage. Lasts 1--3 turns, determined when applied. The count goes down on each of its turns, whether or not it declares an attack.
+
+\end{entry}
+\begin{entry}{tyDark}{Flinched}
+It must take its turn after every friendly Pokemon that is not flinched. Several flinched Pokemon may take their turns in any order after those. Lasts until the end of the round.
+
+\end{entry}
+
+\section{Weather and terrain}
+\subsection{General info}
+Weather and terrain are placed by abilities, attacks, and items, which give their own range. They spread through adjacent tiles up to that range, and cannot jump tile gaps or cross solid obstacles.
+
+Abilities that set weather or terrain activate in speed order, and override other weather or terrain. A tile can be affected by a single weather and a single terrain at once.
+
+Abilities that trigger at the start of the round in weather or terrain always wait to check until all weather and terrain abilities have occurred. They are also activated if the tile they are standing on becomes affected by weather or terrain later in the round (through a seed or stone, or an ability that was blocked becoming unblocked). This check removes any bonus the ability is still providing if the new weather or terrain is not the required type. An ability cannot activate while the effect of a previous activation is still active.
+
+\begin{note}
+Stat stages a weather based ability has already applied stay for their duration, e.g., a Pokemon keeps the stage from Protosynthesis until the end of the round even if the sun is replaced.
+\end{note}
+
+A Pokemon is in a weather or terrain when the tile it stands on is affected by it. An attack is in a weather or terrain when its user or one of its targets is.
+
+\subsection{Weather}
+\begin{entry}{tyFire}{Sun}
+Fire type attacks in sun deal 1.5\x{} damage, and Water type attacks deal half. Frostbite checks do not occur for attacks in sun, unless by random status effects such as Tri Attack. Solar Beam and Solar Blade lose their unique downsides in sun.
+
+\end{entry}
+\begin{entry}{tyWater}{Rain}
+Water type attacks in rain deal 1.5\x{} damage, and Fire type attacks deal half. Thunder, Hurricane, Bleakwind Storm, Wildbolt Storm, and Sandsear Storm skip their accuracy check in rain, and Electro Shot completes in one turn.
+
+\end{entry}
+\begin{entry}{tyIce}{Snow}
+Ice types in snow have 1.5\x{} base defense. Blizzard skips its accuracy check in snow, and moves that inflict frostbite have their base chance doubled.
+
+\end{entry}
+\begin{entry}{tyRock}{Sandstorm}
+Rock types in a sandstorm have 1.5\x{} base defense. At the end of each round, a Pokemon in a sandstorm that is not a Rock, Ground, or Steel type loses 1/16 HP. Pokemon with Sand Rush, Sand Veil, or Sand Force ignore this damage regardless of type.
+
+\end{entry}
+\subsection{Terrain}
+A terrain's secondary effects only affect grounded Pokemon. Nongrounded Pokemon are still considered standing on terrain for effects that check for it, such as Quark Drive.
+
+\begin{entry}{tyGrass}{Grassy terrain}
+Grass type attacks in grassy terrain deal 1.3\x{} damage. Bulldoze and Earthquake have their base power halved against a target in grassy terrain.
+
+Secondary effect: at the end of each round, a Pokemon in grassy terrain restores 1/16 HP.
+
+\end{entry}
+\begin{entry}{tyPsychic}{Psychic terrain}
+Psychic type attacks in psychic terrain deal 1.3\x{} damage.
+
+Secondary effect: a move that conditionally adds base power adds none against a target in psychic terrain. Base power multipliers are not affected.
+
+\end{entry}
+\begin{entry}{tyFairy}{Misty terrain}
+Dragon type attacks in misty terrain have their base power halved.
+
+Secondary effect: a Pokemon in misty terrain cannot be afflicted with any status condition.
+
+\end{entry}
+\begin{entry}{tyElectric}{Electric terrain}
+Electric type attacks in electric terrain deal 1.3\x{} damage.
+
+Secondary effect: a Pokemon in electric terrain cannot become drowsy. A drowsy Pokemon is cured when electric terrain is placed on its tile, or when it moves into electric terrain.
+
+\end{entry}
+
+\section{Map Terrain and Inherent Type Properties}
+Several maps have unique terrain which limits the ability of Pokemon to traverse them. Pokemon of certain types can ignore these restrictions, or interact with them in unique ways.
+\begin{itemize}
+\item \type{Water} Water tiles can only be moved over or stood on by Water type Pokemon.
+\item \type{Fire} Lava tiles can only be moved over or stood on by Fire type Pokemon.
+\item \type{Electric} Electric tiles can only be moved over or stood on by Electric type Pokemon.
+\item \type{Poison} \type{Steel} Poison tiles poison a Pokemon that ends its turn on them. Poison and Steel type Pokemon are immune.
+\item \type{Ice} Ice tiles slide a Pokemon that moves onto them, in the way the map describes. Ice type Pokemon move across them as if they are normal tiles.
+\item \type{Flying} Flying type Pokemon are considered nongrounded and can thus move up or down any height of terrain, cross tile gaps, end their turn on any kind of terrain, move over any terrain, move over enemy Pokemon, and never interact with grounded map obstacles.
+\item \type{Ghost} Ghost type Pokemon can pass through enemy Pokemon.
+\end{itemize}
+
+\section{Auras}
+An aura is an ability whose effect moves with its Pokemon. It applies at once to any Pokemon that comes within its range, and stops applying as soon as that Pokemon is out of range. Abilities that check at the start of a round, or that trigger when something happens, are not auras.
+
+\subsection{Aura Rulings}
+\begin{longtable}{@{}>{\raggedright\arraybackslash\bfseries\leavevmode\color{indigo}}p{2.45in} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.45in-2\tabcolsep\relax}@{}}
+\arrayrulecolor{washiline}\toprule
+Pickup & If two Pokemon with Pickup are in range of the same item, the faster one takes it. \\\midrule
+Magnet Pull & A target in range of two Pokemon with Magnet Pull may move toward either. \\\midrule
+Dancer, Costar & Do not copy stat changes gained through another Pokemon's Dancer or Costar. \\\midrule
+Queenly Majesty, Armor Tail, Dazzling & Apply only if the attacker is in range when the attack begins. \\\midrule
+Treasures of Ruin & Identical auras do not stack. Beads and Sword of Ruin are identical, as are Tablets and Vessel of Ruin. \\
+\bottomrule\end{longtable}
+
+\subsection{Suppressed abilities}
+Neutralizing Gas, Shattering Presence, Aura Break, Aura Guard, and Imposing Stature are auras that suppress other abilities within their range. An ability that normally checks for a condition at the start of the round also checks when it stops being suppressed. That check cannot apply its effect to a Pokemon still affected by a trigger from before the suppression.
+
+\begin{note}
+Friendly Pokemon are all the Pokemon on a team, including the Pokemon itself. Allied Pokemon are the friendly Pokemon other than itself.
+\end{note}
+
+\section{Attack patterns}
+Each move names its coverage. The tiles of every coverage are shown below.
+
+\coveragekey
+
+\input{coverage}
+
+\end{document}

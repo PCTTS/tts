@@ -1,0 +1,277 @@
+% The look of the Conquest rulebooks: a campaign scroll. Washi-coloured pages inside a fine double frame, a band
+% of seigaiha waves along the head and foot, sumi ink for the text, indigo headings behind a vermilion seal.
+% Everything on the page is drawn here (TikZ): no pictures are loaded.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{conquest-rules}[2026/12/02 Conquest rulebook theme]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[letterpaper, top=1.32in, bottom=1.22in, left=1.0in, right=1.0in, headsep=0.2in, footskip=0.5in]{geometry}
+\RequirePackage{libertinus}
+\RequirePackage{cinzel}
+% The display font. (Not the package's own \cinzel: that command's definition ends a line without a %, so it
+% leaves a space behind it wherever it is used in a line, and everything after it stood a space to the right.)
+\newcommand*{\cqdisplay}{\fontfamily{Cinzel-LF}\selectfont}
+\RequirePackage[protrusion=true, expansion=false, tracking=true]{microtype}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta}
+\RequirePackage{eso-pic}
+\RequirePackage[nobottomtitles*]{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{enumitem}
+\RequirePackage{xparse}
+\RequirePackage{multicol}
+\RequirePackage{array, tabularx, booktabs}
+\RequirePackage{colortbl}
+\RequirePackage{longtable}
+\RequirePackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------- colours
+\definecolor{washi}{HTML}{F5EEDC}      % the page
+\definecolor{washidark}{HTML}{E6DABD}  % the wave bands, panels on the page
+\definecolor{washiline}{HTML}{D2C29A}  % lines drawn in the paper's own tone
+\definecolor{sumi}{HTML}{221D17}       % text
+\definecolor{indigo}{HTML}{27375A}     % headings
+\definecolor{shu}{HTML}{C23B2B}        % vermilion: seals, what is new
+\definecolor{kin}{HTML}{A8853A}        % gold: rules and frame
+% the game's type colours (as in the mod), for chips
+\definecolor{tyNormal}{HTML}{ABAA95}\definecolor{tyFire}{HTML}{FF4421}\definecolor{tyWater}{HTML}{2F9BFE}
+\definecolor{tyElectric}{HTML}{E0AC00}\definecolor{tyGrass}{HTML}{5FB83C}\definecolor{tyIce}{HTML}{3FB6F0}
+\definecolor{tyFighting}{HTML}{B95742}\definecolor{tyPoison}{HTML}{A7569B}\definecolor{tyGround}{HTML}{C4A53A}
+\definecolor{tyFlying}{HTML}{859AFF}\definecolor{tyPsychic}{HTML}{FF5697}\definecolor{tyBug}{HTML}{AABB21}
+\definecolor{tyRock}{HTML}{B9AA69}\definecolor{tyGhost}{HTML}{6667BA}\definecolor{tyDragon}{HTML}{7767EB}
+\definecolor{tyDark}{HTML}{765544}\definecolor{tySteel}{HTML}{9998AC}\definecolor{tyFairy}{HTML}{E07FE0}
+\definecolor{tyToxic}{HTML}{733B6B}
+% tiles in the diagrams (the mod's own key: attack green, move blue, push red, optional yellow and purple)
+\definecolor{tileEmpty}{HTML}{E4D9BC}\definecolor{tileAttack}{HTML}{5DAE4B}\definecolor{tileMove}{HTML}{4A8FE0}
+\definecolor{tilePush}{HTML}{D9534A}\definecolor{tileOptAttack}{HTML}{E3BE3A}\definecolor{tileOptMove}{HTML}{9B6AD6}
+% for the pictures of blocked attacks: a solid obstacle, and a tile of the attack that it cannot reach
+\definecolor{tileSolid}{HTML}{4B4439}\definecolor{tileBlocked}{HTML}{CBD3A6}
+
+\color{sumi}
+\pagecolor{washi}
+
+% ---------------------------------------------------------------- the page: frame and wave bands, drawn once
+\newsavebox{\cq@pagebox}
+\newcommand{\cq@waves}[2]{% a band of seigaiha between y = #1 and y = #2 (numbers: inches from the page's foot), frame to frame
+  \begin{scope}
+    \clip (0.46in, #1in) rectangle (8.04in, #2in);
+    \fill[washidark] (0.46in, #1in) rectangle (8.04in, #2in);
+    \foreach \row in {0, ..., 4} {
+      \foreach \col in {0, ..., 30} {
+        \pgfmathsetmacro{\cx}{0.46 + 0.26 * \col + (mod(\row, 2) == 1 ? 0.13 : 0)}
+        \pgfmathsetmacro{\cy}{#2 - 0.075 * \row}
+        \foreach \rad in {0.13, 0.09, 0.05} {
+          \draw[washi, line width=0.55pt] (\cx in + \rad in, \cy in) arc[start angle=0, end angle=-180, radius=\rad in];
+        }
+      }
+    }
+  \end{scope}}
+\AtBeginDocument{%
+  \sbox{\cq@pagebox}{%
+    \begin{tikzpicture}[x=1in, y=1in]
+      \useasboundingbox (0, 0) rectangle (8.5in, 11in);
+      \cq@waves{10.22}{10.54}
+      \cq@waves{0.46}{0.78}
+      \draw[kin, line width=1.1pt] (0.4in, 0.4in) rectangle (8.1in, 10.6in);
+      \draw[kin, line width=0.4pt] (0.46in, 0.46in) rectangle (8.04in, 10.54in);
+      \draw[kin, line width=0.4pt] (0.46in, 10.22in) -- (8.04in, 10.22in) (0.46in, 0.78in) -- (8.04in, 0.78in);
+      \foreach \x/\y in {0.4/0.4, 8.1/0.4, 0.4/10.6, 8.1/10.6} {% a small diamond on each corner
+        \fill[shu] (\x in, \y in) ++(0, 0.055in) -- ++(0.055in, -0.055in) -- ++(-0.055in, -0.055in) -- ++(-0.055in, 0.055in) -- cycle;
+      }
+    \end{tikzpicture}}%
+  \AddToShipoutPictureBG{\AtPageLowerLeft{\usebox{\cq@pagebox}}}}
+
+% ---------------------------------------------------------------- head and foot
+\newcommand{\cq@booktitle}{}
+\newcommand{\booktitle}[1]{\renewcommand{\cq@booktitle}{#1}}
+% the PDF's own title (it carries no author: the rulebooks are published without a name)
+\newcommand{\pdftitle}[1]{\pdfinfo{/Title (#1)}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\cqdisplay\textls[80]{\textcolor{indigo}{\cq@booktitle}}}
+\fancyhead[R]{\footnotesize\cqdisplay\textls[80]{\textcolor{kin}{\leftmark}}}
+\fancypagestyle{plain}{\fancyhf{}}
+% Numbers on seals and badges. The heading font's digits stand on the baseline and are 0.713 em tall, but their
+% boxes are taller, so a node centred on its box sets them low: they are placed by their baseline instead, 0.357 em
+% under the middle of the shape. (Call with the number's font already chosen: the em is that font's.)
+\newcommand{\cq@number}[2]{\node[anchor=base, inner sep=0pt, text=washi] at ($(#1) + (0, -0.357em)$) {#2};}
+% the page number, on a seal in the middle of the foot band
+% (its number is \small = 10pt, so 0.357 em is 3.57pt)
+\AddToShipoutPictureFG{\AtPageLowerLeft{\begin{tikzpicture}[x=1in, y=1in]%
+  \useasboundingbox (0, 0) rectangle (8.5in, 11in);
+  \fill[shu] (4.25in, 0.62in) circle[radius=0.18in];
+  \draw[washi, line width=0.5pt] (4.25in, 0.62in) circle[radius=0.152in];
+  \node[anchor=base, inner sep=0pt, text=washi, font=\small\cqdisplay\bfseries] at ($(4.25in, 0.62in) + (0, -3.57pt)$) {\thepage};
+\end{tikzpicture}}}
+
+% ---------------------------------------------------------------- headings
+% a chapter of the rules: its number on a vermilion seal, the heading in indigo capitals, and a gold rule running
+% on from the seal's foot to the margin (drawn with the seal)
+% (the heading is \Large = 14.4pt: its capitals are 0.7 em = 10pt tall, so their middle is 5pt above the baseline)
+\newcommand{\cq@seal}[1]{{\normalsize\cqdisplay\bfseries\begin{tikzpicture}[baseline=(b)]
+  \node[fill=shu, inner sep=0pt, minimum size=0.3in, rounded corners=1.2pt] (s) {};
+  \draw[washi, line width=0.5pt, rounded corners=0.6pt] ($(s.south west) + (0.028in, 0.028in)$) rectangle ($(s.north east) - (0.028in, 0.028in)$);
+  \cq@number{s.center}{#1}
+  \coordinate (b) at ($(s.center) + (0, -5pt)$);
+  \draw[overlay, kin, line width=0.8pt] ($(s.south east) + (0, 0.4pt)$) -- ++(\dimexpr\linewidth-0.3in\relax, 0);
+\end{tikzpicture}}}
+\titleformat{\section}[block]
+  {\Large\cqdisplay\bfseries\color{indigo}}
+  {\cq@seal{\thesection}}{0.14in}{\textls[60]}
+\titlespacing*{\section}{0pt}{0.28in plus 0.1in minus 0.04in}{0.12in}
+\titleformat{\subsection}[block]
+  {\normalsize\cqdisplay\bfseries\color{indigo}}{}{0pt}{\textls[50]}
+\titlespacing*{\subsection}{0pt}{0.16in plus 0.05in}{0.04in}
+% a heading moves to the next page when less than this is left under it (titlesec's default, a fifth of the
+% page, pushed whole sections over and left half-empty pages)
+\renewcommand{\bottomtitlespace}{.12\textheight}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ---------------------------------------------------------------- text
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.09in plus 0.02in minus 0.01in}
+\linespread{1.06}
+\setlist{leftmargin=0.26in, itemsep=0.035in, topsep=0.04in, parsep=0pt}
+\newcommand{\cq@bullet}[1]{\raisebox{0.18ex}{\tikz{\fill[#1] (0, 0.032in) -- (0.032in, 0) -- (0, -0.032in) -- (-0.032in, 0) -- cycle;}}}
+\setlist[itemize, 1]{label={\cq@bullet{shu}}}
+\setlist[itemize, 2]{label={\cq@bullet{kin}}}
+% what is new or changed in this version of the rules
+\newif\ifshownew \shownewtrue
+\newcommand{\new}[1]{\ifshownew{\color{shu}#1}\else#1\fi}
+% numbers
+\newcommand{\x}{\texttimes}
+\newcommand{\upto}{\ensuremath{\rightarrow}}
+% a term defined where it stands
+\newcommand{\term}[1]{{\bfseries\color{indigo}#1}}
+% a type's chip
+\newcommand{\chip}[2][sumi]{{\footnotesize\sffamily\bfseries\tikz[baseline=(c.base)]{\node[fill=#1, text=white, rounded corners=1.4pt,
+  inner xsep=3.2pt, inner ysep=0.27em, text height=0.72em, text depth=0pt] (c) {#2};}}}
+\newcommand{\type}[1]{\chip[ty#1]{#1}}
+
+% ---------------------------------------------------------------- boxes
+% the title page's block: \rulebooktitle{title}{subtitle}, or \rulebooktitle{title}{subtitle}[a small line under them]
+\NewDocumentCommand{\rulebooktitle}{m m o}{%
+  \thispagestyle{plain}
+  \begin{center}
+    \vspace*{0.05in}
+    {\fontsize{30}{34}\selectfont\cqdisplay\bfseries\color{indigo}\textls[90]{#1}\par}
+    \vspace{0.07in}
+    \begin{tikzpicture}
+      \draw[kin, line width=0.8pt] (-2.2in, 0) -- (-0.14in, 0) (0.14in, 0) -- (2.2in, 0);
+      \fill[shu] (0, 0.07in) -- (0.07in, 0) -- (0, -0.07in) -- (-0.07in, 0) -- cycle;
+    \end{tikzpicture}\par
+    \vspace{0.05in}
+    {\Large\cqdisplay\color{shu}\textls[120]{#2}\par}
+    \IfValueT{#3}{\vspace{0.04in}{\small\itshape\color{sumi!75}#3\par}}
+  \end{center}
+  \vspace{0.02in}}
+% The steps of a procedure, each with its number on a badge at the left. An enumitem list:
+%   \begin{steps} \step ... \step ... \end{steps}          numbered 1, 2, 3... by itself
+%   \begin{steps}[label=\alph*]                             a, b, c... (\Alph*, \roman*, \Roman*, \arabic*); any other
+%                                                           enumitem option too: [start=3], [resume], ...
+%   \step{0.5} ...   or   \step[0.5] ...                    a label of one's own (it doesn't use up a number)
+% Steps inside steps are lettered unless told otherwise, and inside those numbered i, ii, iii.
+% (A step whose own text begins with a { group must be written \step\relax {...}, or the group is taken for its label.)
+\newcommand{\cq@stepbadge}[1]{{\footnotesize\cqdisplay\bfseries\begin{tikzpicture}[baseline=(b)]
+  \node[circle, fill=indigo, inner sep=0pt, minimum size=0.27in] (s) {};
+  \cq@number{s.center}{#1}
+  \coordinate (b) at ($(s.center) + (0, -3.6pt)$);
+\end{tikzpicture}}}
+\newlist{steps}{enumerate}{3}
+\setlist[steps]{format=\cq@stepbadge, leftmargin=0.5in, labelwidth=0.4in, labelsep=0.1in, itemsep=0.07in, topsep=0.06in,
+  parsep=0pt}
+\setlist[steps, 1]{label=\arabic*}
+\setlist[steps, 2]{label=\alph*}
+\setlist[steps, 3]{label=\roman*}
+\NewDocumentCommand{\step}{o g}{\IfValueTF{#1}{\item[#1]}{\IfValueTF{#2}{\item[#2]}{\item}}}
+% an entry with a coloured bar down its left (a status, a weather): colour, name, then its text
+\newtcolorbox{entry}[2]{enhanced, colback=washidark!45, colframe=washidark!45, boxrule=0pt, arc=0pt, left=0.14in,
+  right=0.1in, top=0.055in, bottom=0.055in, before skip=0.075in, after skip=0.075in, borderline west={0.055in}{0pt}{#1},
+  parbox=false, before upper={{\small\cqdisplay\bfseries\color{indigo}\textls[40]{#2}}\par\vspace{0.015in}}}
+% a note set apart from the rules round it
+\newtcolorbox{note}[1][]{enhanced, breakable, colback=washi, colframe=kin, boxrule=0.5pt, arc=1.5pt, left=0.12in, right=0.12in,
+  top=0.06in, bottom=0.06in, before skip=0.1in, after skip=0.1in, borderline west={0.045in}{0pt}{shu}, parbox=false, #1}
+
+% ---------------------------------------------------------------- tile diagrams
+% \tiles{rows}: a grid seen from above, the user facing up the page. Rows are given from the far one to the near
+% one, each a comma list of cells: 0 empty, 1 attack, 2 move, 3 push, 4 optional attack, 5 optional move,
+% 6 a tile that may be attacked or jumped to (optional attack and optional move, in diagonal stripes),
+% U the user, S a solid obstacle, B a tile of the attack that is blocked (crossed out).
+% \tiles[drawing]{rows}: the optional drawing is laid over the grid (one unit = one tile; the middle of the cell in
+% column c and row r, both counted from 0 at the top left, is (c + 0.5, -r - 0.5)); the style cqline draws a path.
+\tikzset{cqline/.style={indigo, line width=1.3pt, line cap=round, rounded corners=1.5pt, -{Stealth[length=4.5pt, width=4.5pt]}}}
+\newcommand{\cq@cell}{0.22in}
+% diagonal stripes of the optional-move colour over the tile whose top left corner is (x, y)
+\newcommand{\cq@stripes}[2]{\begin{scope}\clip (#1, #2) rectangle ++(1, -1);
+  \foreach \cq@t in {-1, -0.5, 0, 0.5} {
+    \fill[tileOptMove] (#1 + \cq@t, #2 - 1) -- ++(0.25, 0) -- ++(1, 1) -- ++(-0.25, 0) -- cycle;}
+\end{scope}}
+\newcommand{\cq@user}[3]{% x, y, colour (drawn in tiles: the picture's unit is one tile)
+  \fill[#3] (#1, #2) circle[radius=0.36];
+  % (the dart's own centre of area lies on the disc's centre: its tip is 0.203 above it, its barbs 0.147 below)
+  \fill[washi] ($(#1, #2) + (0, 0.203)$) -- ++(0.2, -0.35) -- ++(-0.2, 0.09) -- ++(-0.2, -0.09) -- cycle;}
+\newcommand{\tiles}[2][]{\begin{tikzpicture}[x=\cq@cell, y=\cq@cell]
+  \foreach \row [count=\r from 0] in {#2} {
+    \foreach \c [count=\col from 0] in \row {
+      \def\cq@fill{tileEmpty}
+      \ifnum\pdfstrcmp{\c}{1}=0 \def\cq@fill{tileAttack}\fi
+      \ifnum\pdfstrcmp{\c}{2}=0 \def\cq@fill{tileMove}\fi
+      \ifnum\pdfstrcmp{\c}{3}=0 \def\cq@fill{tilePush}\fi
+      \ifnum\pdfstrcmp{\c}{4}=0 \def\cq@fill{tileOptAttack}\fi
+      \ifnum\pdfstrcmp{\c}{5}=0 \def\cq@fill{tileOptMove}\fi
+      \ifnum\pdfstrcmp{\c}{6}=0 \def\cq@fill{tileOptAttack}\fi
+      \ifnum\pdfstrcmp{\c}{S}=0 \def\cq@fill{tileSolid}\fi
+      \ifnum\pdfstrcmp{\c}{B}=0 \def\cq@fill{tileBlocked}\fi
+      \fill[\cq@fill] (\col, -\r) rectangle ++(1, -1);
+      \ifnum\pdfstrcmp{\c}{6}=0 \cq@stripes{\col}{-\r}\fi
+      \draw[washi, line width=1pt] (\col, -\r) rectangle ++(1, -1);
+      \ifnum\pdfstrcmp{\c}{U}=0 \cq@user{\col + 0.5}{-\r - 0.5}{indigo}\fi
+      \ifnum\pdfstrcmp{\c}{B}=0
+        \draw[shu, line width=1.2pt, line cap=round] (\col + 0.28, -\r - 0.28) -- (\col + 0.72, -\r - 0.72)
+          (\col + 0.72, -\r - 0.28) -- (\col + 0.28, -\r - 0.72);\fi
+    }
+  }
+  #1
+\end{tikzpicture}}
+% a picture of an attack meeting solid obstacles: [drawing over it] {rows} {what it shows}. Three stand side by side.
+\newcommand{\obstacle}[3][]{\begin{minipage}[t]{0.31\linewidth}\centering
+  \tiles[{#1}]{#2}\par\vspace{0.03in}
+  {\footnotesize\itshape\color{sumi!80}#3\par}
+  \end{minipage}\hspace{0.025\linewidth}\ignorespaces}
+\newcommand{\obstaclekey}{{\small\centering
+  \cq@swatch{tileSolid}\enspace solid obstacle\qquad
+  \cq@swatch{tileAttack}\enspace tile the attack reaches\qquad
+  \cq@swatch{tileBlocked}\enspace tile it cannot reach\par}\vspace{0.1in}}
+% a named pattern: its name, its picture, what blocks it. Four stand side by side in a patternrow.
+\newcommand{\pattern}[3]{\begin{minipage}[t]{0.232\linewidth}\centering
+  {\small\cqdisplay\bfseries\color{indigo}#1\par}\vspace{0.045in}
+  \tiles{#2}\par\vspace{0.025in}
+  {\footnotesize\itshape\color{sumi!80}#3\par}
+  \end{minipage}\hspace{0.02\linewidth}\ignorespaces}
+\newenvironment{patternrow}{\par\noindent\ignorespaces}{\par\vspace{0.07in}}
+% what the pictures' marks mean
+\newcommand{\cq@swatch}[1]{\tikz[baseline=0pt]{\fill[#1] (0, -0.02in) rectangle (0.13in, 0.11in);}}
+\newcommand{\cq@marker}[1]{\tikz[baseline=-0.045in, x=0.235in, y=0.235in]{\cq@user{0}{0}{#1}}}
+\newcommand{\tilekey}{{\small\centering
+  \cq@marker{indigo}\enspace the Pok\'emon, facing up the page\qquad
+  \cq@swatch{tileAttack}\enspace tiles the attack reaches\qquad
+  \cq@swatch{tileMove}\enspace where it moves to\par}\vspace{0.1in}}
+% the fuller key, for the coverages of the moves (the sheet's own: attack, move, push, optional attack, optional move)
+\newcommand{\coveragekey}{{\small\centering
+  \mbox{\cq@marker{indigo}\enspace the Pok\'emon, facing up the page}\qquad
+  \mbox{\cq@swatch{tileAttack}\enspace attack}\qquad
+  \mbox{\cq@swatch{tileMove}\enspace jump or retreat}\qquad
+  \mbox{\cq@swatch{tilePush}\enspace push}\par\vspace{0.04in}
+  \mbox{\cq@swatch{tileOptAttack}\enspace optional attack}\qquad
+  \mbox{\cq@swatch{tileOptMove}\enspace optional jump}\qquad
+  \mbox{\tikz[baseline=0pt, x=0.13in, y=0.13in]{\fill[tileOptAttack] (0, -0.154) rectangle (1, 0.846);\begin{scope}\clip (0, -0.154) rectangle (1, 0.846);\foreach \cq@t in {-1, -0.5, 0, 0.5} {\fill[tileOptMove] (\cq@t, -0.154) -- ++(0.25, 0) -- ++(1, 1) -- ++(-0.25, 0) -- cycle;}\end{scope}}\enspace optional attack or jump}\par}\vspace{0.1in}}
+% a coverage, by the name its move gives it: its picture (smaller tiles), the name under it. Six stand side by side.
+\newcommand{\coverage}[2]{\begin{minipage}[t]{0.15\linewidth}\centering
+  {\renewcommand{\cq@cell}{0.17in}\tiles{#2}}\par\vspace{0.035in}
+  {\footnotesize\bfseries\color{indigo}\raggedright\centering #1\par}
+  \end{minipage}\hspace{0.02\linewidth}\ignorespaces}
+\newenvironment{coveragerow}{\par\noindent\ignorespaces}{\par\vspace{0.1in}}
+\endinput

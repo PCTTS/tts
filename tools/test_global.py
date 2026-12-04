@@ -2014,14 +2014,20 @@ def main():
       weatherRangePick(clicker, "-1", "weatherRange_White_0")
       tileClicked(ob, "White", false)
       bothMemo, bothLines = JSON.decode(ob.memo), #ob.lines
-      stripeColors = {}
+      stripeColors, stripeDiagonal = {}, 0
       for _, l in ipairs(ob.lines) do
-        if l.thickness < 1 then stripeColors[#stripeColors + 1] = math.floor(l.color[1] * 255 + 0.5) end
+        if l.thickness < 1 then
+          stripeColors[#stripeColors + 1] = math.floor(l.color[1] * 255 + 0.5)
+          local p, q = l.points[1], l.points[2]
+          if math.abs((q[1] - p[1]) - (q[3] - p[3])) < 1e-6 and q[1] > p[1] then stripeDiagonal = stripeDiagonal + 1 end
+        end
       end
     """)
-    check(g.bothMemo.terrain.count("g") == 1 and g.bothMemo.weather == wet and g.bothLines == len(g.near2) - 1 + 6
-          and list(g.stripeColors.values()) == [0x2F, 0x74] * 3,
-          "grassy terrain on one tile (range 0) leaves its rain: the tile is striped in the two colours")
+    # 8 diagonal bands of 3 thin ribbons each; the two at the tile's corners have no length and are left out
+    striped = [0x2F] * 2 + ([0x74] * 3 + [0x2F] * 3) * 3 + [0x74] * 2
+    check(g.bothMemo.terrain.count("g") == 1 and g.bothMemo.weather == wet and g.bothLines == len(g.near2) - 1 + 22
+          and list(g.stripeColors.values()) == striped and g.stripeDiagonal == 22,
+          "grassy terrain on one tile (range 0) leaves its rain: the tile is striped diagonally in the two colours")
     lua.execute(r"""
       weatherPick(clicker, "-1", "weatherRes_White_noweather")
       weatherRangePick(clicker, "-1", "weatherRange_White_1")
@@ -2101,6 +2107,18 @@ def main():
       mon.setPosition(spot(8, 14))
       mon.memo = JSON.encode({ pokemon = "Palafin Hero", attack = true })   -- a pattern with a move in it
       kick = attackTiles(ob, og, mon)
+      mon.memo = JSON.encode({ pokemon = "Huntail", attack = true })   -- two tiles it may hit or land on
+      redrawOverlays()
+      either, eitherCount, eitherStrands, eitherDiagonal, eitherHalves = attackTiles(ob, og, mon), #ob.lines, 0, 0, 0
+      for _, l in ipairs(ob.lines) do
+        if #l.points == 2 and l.thickness < 0.5 then
+          eitherStrands = eitherStrands + 1
+          local p, q = l.points[1], l.points[2]
+          if math.abs((q[1] - p[1]) - (q[3] - p[3])) < 1e-6 then eitherDiagonal = eitherDiagonal + 1 end
+        elseif #l.points == 3 and not l.loop then
+          eitherHalves = eitherHalves + 1
+        end
+      end
       mon.memo = JSON.encode({ pokemon = "Charizard", attack = true, seat = "x" })   -- benched
       watchAttacks()
       benchLines = #ob.lines
@@ -2122,6 +2140,11 @@ def main():
     check(len(g.edge) == 1 and g.has(g.edge, 3, 4) == "1" and hl.pat is not None and "2" in hl.pat
           and sorted(t[3] for t in g.kick.values()) == sorted(ch for ch in hl.pat if ch != "0"),
           f"tiles off the board are left out, and a move's own steps come in their own colour ({hl.name}: {hl.cov})")
+    jet = g.stats["Huntail"].move
+    check(jet.pat == "040060060050000000" and sorted(t[3] for t in g.either.values()) == ["4", "5", "6", "6"]
+          and g.eitherCount == 2 + 2 + 2 * (22 + 2) and g.eitherStrands == g.eitherDiagonal == 44 and g.eitherHalves == 4,
+          f"a tile the Pokémon may either hit or land on is striped diagonally in the two optional colours, its frame "
+          f"half in each ({jet.name}: {jet.cov})")
     check(g.benchLines == 0 and g.offLines == 0 and "attack" not in g.offMemo and g.ATTACK_BUTTON.off in g.offXml
           and (g.plain.uiXml or "") == "" and g.plain.desc.startswith(g.stats["Luvdisc"].move.name),
           "a benched Pokémon shows none; the button again takes them off; a Pokémon whose attack reaches no tile has "

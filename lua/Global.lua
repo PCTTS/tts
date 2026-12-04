@@ -3591,9 +3591,11 @@ end
 WEATHER_RANGES = { 0, 1, 2, 3, 4 }   -- how far from the clicked tile (0 = that tile only)
 WEATHER_RANGE = 2                    -- most abilities, stones and seeds: within 2
 SPREAD_STEPS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }   -- a tile's neighbours: its four sides
-OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6, stripes = 6,        -- weather and terrain tints
+OVERLAY = { lift = 0.03, inset = 0.04, alpha = 0.6,                     -- weather and terrain tints
+  stripes = 8, strands = 3,   -- two things on one tile: diagonal bands, each drawn as that many thin ribbons
   attackLift = 0.05, frame = 0.2, fill = 0.38, edge = 0.95 }            -- attack tiles: a filled frame
 ATTACK_COLORS = { ["1"] = "#3DDC84", ["2"] = "#4C8DFF", ["3"] = "#FF5A52", ["4"] = "#FFD43B", ["5"] = "#A77BFF" }
+ATTACK_EITHER = "6"   -- a tile it may attack or land on: striped in the colours of "4" and "5"
 NOT_LEFT = { ["-2"] = true, ["-3"] = true }   -- a UI element's onClick value for the right and the middle mouse button
 -- The target lies on the base beside the arrow, on the Pokémon's left as it faces (the half of the base in front of
 -- the art), wholly inside the base's rim and clear of the arrow. It can be clicked there because the standee's
@@ -3797,6 +3799,25 @@ local function band(lines, x1, x2, y, z, width, color)
     rotation = { 0, 0, 0 }, square = true }
 end
 
+-- Diagonal stripes of two colours over a tile's top (a square of side `size` centred on x, z in the board's own
+-- frame): OVERLAY.stripes bands across the tile's diagonal, colorA first. A ribbon's ends are cut square, so a
+-- wide one would leave deep notches along the tile's edges: each band is OVERLAY.strands thin ribbons, each
+-- pulled in by half its width so that its corners stay on the tile.
+local function stripes(lines, x, y, z, size, colorA, colorB)
+  local total = OVERLAY.stripes * OVERLAY.strands
+  local half, width = size / 2, size * math.sqrt(2) / total
+  local pull = width / (2 * math.sqrt(2))
+  for k = 1, total do
+    local c = -size + (k - 0.5) * 2 * size / total   -- the ribbon's centre line: z = x + c about the centre
+    local x1, x2 = math.max(-half, -half - c) + pull, math.min(half, half - c) - pull
+    if x2 - x1 > 0.001 then
+      lines[#lines + 1] = { points = { { x + x1, y, z + x1 + c }, { x + x2, y, z + x2 + c } },
+        color = (math.floor((k - 1) / OVERLAY.strands) % 2 == 0) and colorA or colorB, thickness = width,
+        rotation = { 0, 0, 0 }, square = true }
+    end
+  end
+end
+
 local function tileCentre(grid, c, r)
   return (c - 0.5 - grid.cols / 2) * grid.tile, (grid.rows / 2 - r + 0.5) * grid.tile
 end
@@ -3812,12 +3833,8 @@ local function weatherLines(board, grid, lines, surf)
       if tile and not tile.solid and (w or t) then
         local x, z = tileCentre(grid, c, r)
         local y = tile.top + OVERLAY.lift
-        if w and t then   -- both: stripes, the weather's colour first
-          local step = size / OVERLAY.stripes
-          for k = 1, OVERLAY.stripes do
-            band(lines, x - size / 2, x + size / 2, y, z + size / 2 - (k - 0.5) * step, step,
-              rgba((k % 2 == 1) and w.color or t.color, OVERLAY.alpha))
-          end
+        if w and t then   -- both: diagonal stripes, the weather's colour first
+          stripes(lines, x, y, z, size, rgba(w.color, OVERLAY.alpha), rgba(t.color, OVERLAY.alpha))
         else
           band(lines, x - size / 2, x + size / 2, y, z, size, rgba((w or t).color, OVERLAY.alpha))
         end
@@ -3833,7 +3850,8 @@ function moveOf(name)
 end
 
 -- The tiles a Pokémon's attack reaches from where it is: { {col, row, code, top}, ... } with the sheet's codes ("1"
--- attack, "2" move, "3" push, "4" optional attack, "5" optional move) and the height of what stands there (surf:
+-- attack, "2" move, "3" push, "4" optional attack, "5" optional move, "6" a tile it may either attack or land on:
+-- tools/build_stats.py works those out) and the height of what stands there (surf:
 -- boardSurfaces, as for weather), and a signature of its tile and facing. The pattern is the sheet's 6 rows of 3:
 -- four rows ahead of the Pokémon, its own row (it stands in the middle), and one behind.
 function attackTiles(board, grid, obj, surf)
@@ -3878,10 +3896,21 @@ local function attackLines(board, grid, lines, surf)
         local color = ATTACK_COLORS[t[3]] or ATTACK_COLORS["1"]
         local x, z = tileCentre(grid, t[1], t[2])
         local y = t[4] + OVERLAY.attackLift
-        band(lines, x - size / 2, x + size / 2, y, z, size, rgba(color, OVERLAY.fill))
-        lines[#lines + 1] = { points = { { x - half, y, z - half }, { x + half, y, z - half }, { x + half, y, z + half },
-          { x - half, y, z + half } }, color = rgba(color, OVERLAY.edge), thickness = OVERLAY.frame,
-          rotation = { 0, 0, 0 }, loop = true, square = true }
+        if t[3] == ATTACK_EITHER then   -- striped, and the frame half in each colour
+          local a, b = ATTACK_COLORS["4"], ATTACK_COLORS["5"]
+          stripes(lines, x, y, z, size, rgba(a, OVERLAY.fill), rgba(b, OVERLAY.fill))
+          lines[#lines + 1] = { points = { { x - half, y, z - half }, { x + half, y, z - half },
+            { x + half, y, z + half } }, color = rgba(a, OVERLAY.edge), thickness = OVERLAY.frame,
+            rotation = { 0, 0, 0 }, square = true }
+          lines[#lines + 1] = { points = { { x + half, y, z + half }, { x - half, y, z + half },
+            { x - half, y, z - half } }, color = rgba(b, OVERLAY.edge), thickness = OVERLAY.frame,
+            rotation = { 0, 0, 0 }, square = true }
+        else
+          band(lines, x - size / 2, x + size / 2, y, z, size, rgba(color, OVERLAY.fill))
+          lines[#lines + 1] = { points = { { x - half, y, z - half }, { x + half, y, z - half },
+            { x + half, y, z + half }, { x - half, y, z + half } }, color = rgba(color, OVERLAY.edge),
+            thickness = OVERLAY.frame, rotation = { 0, 0, 0 }, loop = true, square = true }
+        end
       end
     end
   end

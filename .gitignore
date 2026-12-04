@@ -1,2 +1,9 @@
 .local/
 __pycache__/
+rules/tex/build/
+rules/tex/*.aux
+rules/tex/*.log
+rules/tex/*.out
+rules/tex/*.fls
+rules/tex/*.fdb_latexmk
+rules/tex/*.synctex.gz

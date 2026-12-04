@@ -1,0 +1,65 @@
+% Written by tools/build_coverage.py from the spreadsheet's dict tab: do not edit by hand.
+\begin{coveragerow}
+  \coverage{1 Tile}{{0,0,0},{0,0,0},{0,0,0},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 1 Away}{{0,0,0},{0,0,0},{0,1,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 1 Away, Jumps 1}{{0,0,0},{0,0,0},{0,1,0},{0,2,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 1 Away, Retreats 1}{{0,0,0},{0,0,0},{0,1,0},{0,0,0},{0,U,0},{0,2,0}}
+  \coverage{1 Tile, 1 or 2 Away}{{0,0,0},{0,4,0},{0,4,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 1 to 3 Away, Jumps 1 to 3}{{0,4,0},{0,6,0},{0,6,0},{0,5,0},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{1 Tile, 2 Away}{{0,0,0},{0,1,0},{0,0,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 2 Away, Jumps 2}{{0,0,0},{0,1,0},{0,2,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, 3 Away, Jumps 3}{{0,1,0},{0,2,0},{0,0,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, Jumps 2}{{0,0,0},{0,0,0},{0,2,0},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, Jumps 2, Pushes 2}{{0,0,0},{0,3,0},{0,2,0},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{1 Tile, Pushes 1}{{0,0,0},{0,0,0},{0,3,0},{0,1,0},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{2x3}{{0,0,0},{0,0,0},{1,1,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{2x3, 1 Away}{{0,0,0},{1,1,1},{1,1,1},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{2x3, Jumps 3}{{0,0,0},{0,2,0},{1,1,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{3x3}{{0,0,0},{1,1,1},{1,1,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{Adjacent}{{0,0,0},{0,0,0},{0,0,0},{0,1,0},{1,U,1},{0,1,0}}
+  \coverage{Column 2}{{0,0,0},{0,0,0},{0,1,0},{0,1,0},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{Column 2, 1 Away}{{0,0,0},{0,1,0},{0,1,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{Column 3}{{0,0,0},{0,1,0},{0,1,0},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{Diamond}{{0,0,0},{0,1,0},{1,0,1},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{Diamond, Jumps 2}{{0,0,0},{0,1,0},{1,2,1},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{H, 1 Away, Jumps 1}{{0,0,0},{1,0,1},{1,1,1},{1,2,1},{0,U,0},{0,0,0}}
+  \coverage{Reverse T}{{0,0,0},{0,0,0},{0,1,0},{1,1,1},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{Reverse Triangle}{{0,0,0},{0,0,0},{1,0,1},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{Reverse Triangle, 1 Away}{{0,0,0},{1,0,1},{0,1,0},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{Reverse U}{{0,0,0},{0,0,0},{0,0,0},{1,1,1},{1,U,1},{0,0,0}}
+  \coverage{Reverse U, 1 Away, Jumps 1}{{0,0,0},{0,0,0},{1,1,1},{1,2,1},{0,U,0},{0,0,0}}
+  \coverage{Row 3}{{0,0,0},{0,0,0},{0,0,0},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{Row 3, 0 and 2 Away}{{0,0,0},{1,1,1},{0,0,0},{1,1,1},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{Row 3, 0 or 1 Away}{{0,0,0},{0,0,0},{4,4,4},{4,4,4},{0,U,0},{0,0,0}}
+  \coverage{Row 3, 1 Away}{{0,0,0},{0,0,0},{1,1,1},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{Row 3, 1 Away, Jumps 1}{{0,0,0},{0,0,0},{1,1,1},{0,2,0},{0,U,0},{0,0,0}}
+  \coverage{Row 3, 1 Away, Open Center}{{0,0,0},{0,0,0},{1,0,1},{0,0,0},{0,U,0},{0,0,0}}
+  \coverage{Row 3, Jumps 2}{{0,0,0},{0,0,0},{0,2,0},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{Row 3, Pushes 1}{{0,0,0},{0,0,0},{3,3,3},{1,1,1},{0,U,0},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{Star}{{0,0,0},{0,1,0},{1,1,1},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{Star, Left and Right}{{0,0,0},{0,1,0},{1,1,1},{0,1,0},{1,U,1},{0,0,0}}
+  \coverage{Surrounding}{{0,0,0},{0,0,0},{0,0,0},{1,1,1},{1,U,1},{1,1,1}}
+  \coverage{Surrounding, 2 Away, Jumps 2}{{0,0,0},{1,1,1},{1,2,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{T}{{0,0,0},{0,0,0},{1,1,1},{0,1,0},{0,U,0},{0,0,0}}
+  \coverage{Triangle}{{0,0,0},{0,0,0},{0,0,0},{0,1,0},{1,U,1},{0,0,0}}
+\end{coveragerow}
+\begin{coveragerow}
+  \coverage{Triangle, 1 Away}{{0,0,0},{0,0,0},{0,1,0},{1,0,1},{0,U,0},{0,0,0}}
+  \coverage{Triangle, 1 Away, Jumps 1}{{0,0,0},{0,0,0},{0,1,0},{1,2,1},{0,U,0},{0,0,0}}
+  \coverage{U}{{0,0,0},{0,0,0},{1,0,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{Wheel}{{0,0,0},{1,1,1},{1,0,1},{1,1,1},{0,U,0},{0,0,0}}
+  \coverage{X}{{0,0,0},{0,0,0},{1,0,1},{0,1,0},{1,U,1},{0,0,0}}
+  \coverage{X, 1 Away}{{0,0,0},{1,0,1},{0,1,0},{1,0,1},{0,U,0},{0,0,0}}
+\end{coveragerow}
