@@ -248,14 +248,25 @@ def main():
         check("tooltip" not in xml and "tooltip" not in (REPO / "lua" / "Global.lua").read_text(encoding="utf-8"),
               "no hover text on any button (toolbar or pieces)")
         bar = next(e for e in root.iter() if e.get("id") == "toolbar")
-        check((bar.get("width"), bar.get("height")) == ("38", "418"), f"toolbar is 38 x 418, eleven icons ({bar.get('width')} x {bar.get('height')})")
+        check((bar.get("width"), bar.get("height"), bar.get("offsetXY")) == ("38", "434", "0 8"),
+              f"toolbar is 38 x 434: eleven icons under a 16-tall strip, raised by half the strip so the icons stay put "
+              f"({bar.get('width')} x {bar.get('height')}, {bar.get('offsetXY')})")
+        hide = next(e for e in bar if e.get("id") == "barHide")
+        tab = next(e for e in root.iter() if e.get("id") == "barTab")
+        first = next(e for e in bar if e.get("id") == "tool_dex")
+        check(hide.get("onClick") == "barCollapse" and hide.get("height") == "16" and hide.get("width") == "38"
+              and first.get("offsetXY") == "0 -19",
+              "the strip across the toolbar's top tucks it away; the first icon sits just under it")
+        check(tab.get("onClick") == "barExpand" and tab.get("active") == "false" and tab.get("rectAlignment") == "MiddleRight"
+              and tab.get("offsetXY") == "0 217" and tab.get("height") == "16" and tab not in list(bar),
+              "the tab that brings it back sits at the screen's edge where the strip was, outside the bar, hidden at first")
         hud = next(e for e in root.iter() if e.get("id") == "hud")
         check(hud.get("rectAlignment") == "UpperRight" and hud.get("height") == "66.667%" and bar in list(hud),
               "the toolbar sits in a frame over the top two-thirds of the screen (so a third of the way down)")
         dock = next(e for e in root.iter() if e.get("id") == "dock")
         panels = [e for e in dock if (e.get("id") or "").endswith("_White")]
         check(len(panels) == 7 and all(e.get("rectAlignment") == "UpperRight" and not e.get("pivot") for e in panels)
-              and dock.get("height") == "418" and dock in list(hud),
+              and dock.get("height") == "434" and dock.get("offsetXY") == "-42 8" and dock in list(hud),
               "White's seven panels hang from the top of a dock the toolbar's height (so their top stays put)")
         check(not any((e.get("id") or "").startswith(("paste_", "tool_paste")) for e in root.iter()),
               "no paste tool or panel of its own")
@@ -1218,6 +1229,28 @@ def main():
     check(calls.attrs["itemsList.visibility"] == "White|Green", "clearing the search box brings the list back")
     g.closePanel(green); g.closePanel(player)
     check(calls.attrs["itemsList.active"] == "false" and calls.attrs["itemsListCover.active"] == "false", "closing both panels hides the list")
+
+    # tucking the toolbar away: for the clicking player only, with their open panel
+    everyone = "White|Brown|Red|Orange|Yellow|Green|Teal|Blue|Purple|Pink|Grey|Black"
+    g.toolClick(player, "-1", "tool_items")
+    g.toolClick(green, "-1", "tool_items")
+    g.barCollapse(player)
+    check(calls.attrs["toolbar.visibility"] == everyone.replace("White|", "") and calls.attrs["toolbar.active"] == "true"
+          and calls.attrs["barTab.visibility"] == "White" and calls.attrs["barTab.active"] == "true",
+          "the strip hides the toolbar from White alone, who sees the tab instead")
+    check(calls.attrs["items_White.active"] == "false" and calls.attrs["items_Green.active"] == "true"
+          and calls.attrs["itemsList.visibility"] == "Green",
+          "White's open panel goes with it; Green's stays")
+    g.barCollapse(green)
+    check(calls.attrs["barTab.visibility"] == "White|Green" and "Green" not in calls.attrs["toolbar.visibility"],
+          "a second player tucking theirs away joins the tab's viewers")
+    g.barExpand(player)
+    check(calls.attrs["toolbar.visibility"] == everyone.replace("Green|", "") and calls.attrs["barTab.visibility"] == "Green",
+          "the tab brings White's toolbar back; Green's stays away")
+    g.barExpand(green)
+    check(calls.attrs["toolbar.visibility"] == everyone and calls.attrs["toolbar.active"] == "true"
+          and calls.attrs["barTab.active"] == "false",
+          "with every toolbar out again the tab is switched off")
     i = list(g.listNames["items"].values()).index("Sitrus Berry") + 1
     n = len(calls.spawned)
     g.listPick(player, "-1", f"itemsAll_{i}")

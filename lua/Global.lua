@@ -62,6 +62,10 @@ PIECE_ICONS = { die = "ui/icons/die-v3.png", updown = "ui/icons/updown-v3.png", 
 -- Toolbar geometry in UI units. Icons are drawn at 64 px, close to their on-screen size: TTS doesn't smooth
 -- UI images it shrinks, so a much larger image looks jagged.
 BAR_ICON, BAR_MARGIN, BAR_GAP = 32, 3, 6
+-- The strip across the toolbar's top that tucks it away (an arrow pointing off the screen), and the tab left at the
+-- screen's edge, where the strip was, that brings it back: the bar would otherwise cover the controls of a popped-out
+-- PDF, which run down the same edge (the tab sits above them).
+BAR_HANDLE, BAR_TAB = 16, 18
 TOOLS = {
   { kind = "dex", icon = "pokeball" },        -- Spawn a Pokémon
   { kind = "items", icon = "item" },          -- Item cards
@@ -175,6 +179,7 @@ cardBacks = {}       -- kind -> back image path
 stats = {}           -- Pokémon name -> { hp, atk, def, spd, rng, types, move } (data/pokemon.json)
 arenas = {}          -- arena name -> { mesh, texture, table, depth, snaps, pieces, grid } (arenas/index.json)
 openPanel, searchHits, mapRows, spawnCount = {}, {}, {}, {}
+barHidden = {}   -- colour -> true while that player has the toolbar tucked away
 armed = {}           -- [colour] = status key waiting for that player to pick up a Pokémon
 weatherArmed, weatherRange = {}, {}   -- [colour] = the weather that player is setting, and how many tiles it reaches
 attackers = {}       -- [guid] = true for each Pokémon showing its attack tiles
@@ -1113,23 +1118,31 @@ end
 -- Interface: toolbar on the right, one panel per player colour (each visible only to that colour)
 ----------------------------------------------------------------------------------------------------
 local function barSize()
-  return BAR_ICON + 2 * BAR_MARGIN, #TOOLS * BAR_ICON + (#TOOLS - 1) * BAR_GAP + 2 * BAR_MARGIN
+  return BAR_ICON + 2 * BAR_MARGIN, BAR_HANDLE + #TOOLS * BAR_ICON + (#TOOLS - 1) * BAR_GAP + 2 * BAR_MARGIN
 end
 
 -- Each tool: an invisible button (hover highlight, click) with the icon on top, placed by hand so the
--- border around the icons is exactly BAR_MARGIN (TTS pads icons inside buttons).
+-- border around the icons is exactly BAR_MARGIN (TTS pads icons inside buttons). Above them the strip that tucks
+-- the bar away; the bar is raised by half the strip so the icons stay a third of the way down the screen. After
+-- the bar, the tab that brings it back, at the screen's edge where the strip was (shown only to players who tucked
+-- their bar away: refreshBar).
 local function toolbarXml()
   local w, h = barSize()
-  local items = {}
+  local items = { string.format('<Button id="barHide" class="bar" rectAlignment="UpperCenter" width="%d" height="%d" '
+    .. 'onClick="barCollapse" text="►" fontSize="9" textColor="#DCE1E5"/>', w, BAR_HANDLE) }
   for i, t in ipairs(TOOLS) do
-    local y = -(BAR_MARGIN + (i - 1) * (BAR_ICON + BAR_GAP))
+    local y = -(BAR_HANDLE + BAR_MARGIN + (i - 1) * (BAR_ICON + BAR_GAP))
     local place = string.format('rectAlignment="UpperCenter" offsetXY="0 %d" width="%d" height="%d" onClick="toolClick"',
       y, BAR_ICON, BAR_ICON)
     items[#items + 1] = string.format('<Button id="tool_%s" class="bar" %s/>', t.kind, place)
     items[#items + 1] = string.format('<Image id="toolIcon_%s" class="barIcon" image="%s" %s/>', t.kind, t.icon, place)
   end
-  return string.format('<Panel id="toolbar" rectAlignment="MiddleRight" width="%d" height="%d" color="#000000E6" '
-    .. 'outline="#303030" outlineSize="1 1">\n  %s\n</Panel>\n', w, h, table.concat(items, "\n  "))
+  return string.format('<Panel id="toolbar" rectAlignment="MiddleRight" offsetXY="0 %d" width="%d" height="%d" '
+    .. 'color="#000000E6" outline="#303030" outlineSize="1 1">\n  %s\n</Panel>\n', BAR_HANDLE / 2, w, h,
+    table.concat(items, "\n  "))
+    .. string.format('<Button id="barTab" active="false" rectAlignment="MiddleRight" offsetXY="0 %d" width="%d" '
+    .. 'height="%d" onClick="barExpand" text="◄" fontSize="9" textColor="#DCE1E5" '
+    .. 'colors="#000000E6|#303030|#505050|#000000E6"/>\n', h / 2, BAR_TAB, BAR_HANDLE)
 end
 
 PANEL_W, PANEL_PAD = 290, 8
@@ -1144,8 +1157,8 @@ LIST_HBAR = 20  -- TTS always gives a scroll list a sideways scrollbar along its
 -- TTS re-applies the alignment's own pivot.)
 local function dockXml()
   local w, h = barSize()
-  return string.format('<Panel id="dock" rectAlignment="MiddleRight" offsetXY="%d 0" width="%d" height="%d" '
-    .. 'color="#00000000" raycastTarget="false">\n', -(w + 4), PANEL_W, h)
+  return string.format('<Panel id="dock" rectAlignment="MiddleRight" offsetXY="%d %d" width="%d" height="%d" '
+    .. 'color="#00000000" raycastTarget="false">\n', -(w + 4), BAR_HANDLE / 2, PANEL_W, h)
 end
 
 local function panelXml(kind, c, title, height, body)
@@ -1200,6 +1213,7 @@ function buildUI()
   for name, path in pairs(ICONS) do assets[#assets + 1] = { name = name, url = BASE_URL .. path } end
   UI.setCustomAssets(assets)
   openPanel, armed, queries, pastes, dexShown = {}, {}, {}, {}, {}
+  barHidden = {}
   weatherArmed, weatherRange = {}, {}
   calcViewers, calcPicking, calcMenus, calcSuggest = {}, {}, {}, {}
   dbSlotOf, dbSlotUser, dbCache, dbMenu = {}, {}, {}, {}
@@ -1296,6 +1310,33 @@ end
 
 function closePanel(player)
   show(player.color, nil)
+end
+
+-- The toolbar is one element for everyone, so tucking it away is a matter of who sees it: the players who have it
+-- out see the bar, the others the tab that brings it back. (An element seen by nobody is switched off: an empty
+-- visibility would mean everyone.)
+local function refreshBar()
+  local out, away = {}, {}
+  for _, col in ipairs(COLORS) do
+    if barHidden[col] then away[#away + 1] = col else out[#out + 1] = col end
+  end
+  for id, who in pairs({ toolbar = out, barTab = away }) do
+    if #who > 0 then UI.setAttribute(id, "visibility", table.concat(who, "|")) end
+    UI.setAttribute(id, "active", #who > 0 and "true" or "false")
+  end
+end
+
+-- The strip at the toolbar's top: the clicking player's bar goes away, with any panel they had open.
+function barCollapse(player)
+  barHidden[player.color] = true
+  show(player.color, nil)
+  refreshBar()
+end
+
+-- The tab at the screen's edge: their bar comes back.
+function barExpand(player)
+  barHidden[player.color] = nil
+  refreshBar()
 end
 
 -- Every toolbar icon calls this; the element id says which tool ("tool_items", "toolIcon_items", ...).
