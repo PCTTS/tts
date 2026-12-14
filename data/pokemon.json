@@ -16,7 +16,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -166,7 +166,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "pokemon hit by this attack cannot change form until the end of this turn, unless that change is reverting to their base form",
+   "text": "pokemon hit by this attack cannot change form until the end of this round, unless that change is reverting to their base form",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -573,7 +573,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "Gain 10 power for each time this pokemon has been hit this turn",
+   "text": "Gain 10 power for each time this pokemon has been hit this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -705,7 +705,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -732,7 +732,7 @@
    "acc": "80",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -759,7 +759,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Special",
-   "text": "this attack charges when targetting, then raises attack and hits at start of next turn. this all occurs immediately in the rain",
+   "text": "this attack charges when targetting, then raises attack and hits at start of next round. this all occurs immediately in the rain",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -919,7 +919,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Special",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -1203,7 +1203,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "dissapears, attacks at the start of next turn",
+   "text": "dissapears, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -1229,7 +1229,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "user vanishes, then attacks and deals damage at the start of the following turn. when this pokemon deals damage, it becomes immune to enemy effects that check for proximity until the end of the following round",
+   "text": "user vanishes, then attacks and deals damage at the start of the following round. when this pokemon deals damage, it becomes immune to enemy effects that check for proximity until the end of the following round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -1358,7 +1358,7 @@
    "acc": "100",
    "cov": "Triangle, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010121000000"
   },
   "abilities": [
@@ -1385,7 +1385,7 @@
    "acc": "90",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "this attacks power doubles each turn it hits in succession",
+   "text": "this attacks power doubles each round it hits in succession",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -1412,7 +1412,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "user takes 1.5x damage for the rest of the turn when attacked",
+   "text": "user takes 1.5x damage for the rest of the round when attacked",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -1747,7 +1747,7 @@
    "acc": "90",
    "cov": "Column 2",
    "class": "Special",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -1872,7 +1872,7 @@
    "acc": "100",
    "cov": "Row 3, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000111020000000"
   },
   "abilities": [
@@ -1923,7 +1923,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -1974,7 +1974,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "Picks up opponent, drops at the begining of next turn after other start of turn effects (dropping counts as turn)",
+   "text": "Picks up opponent, drops at the begining of next round after other start of round effects (dropping counts as turn)",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -2028,7 +2028,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -2080,7 +2080,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Special",
-   "text": "targets first turn, hits at the start of next turn. hits instantly in the sun",
+   "text": "targets first round, hits at the start of next round. hits instantly in the sun",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -2105,7 +2105,7 @@
    "acc": "100",
    "cov": "Triangle, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010121000000"
   },
   "abilities": [
@@ -2286,7 +2286,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Noncontact",
-   "text": "grounds target until the end of the turn",
+   "text": "grounds target until the end of the round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -2460,7 +2460,7 @@
    "acc": "100",
    "cov": "Star",
    "class": "Special",
-   "text": "targeted pokemon gain the grass type until the end of the turn, even if that would make them have 3 types",
+   "text": "targeted pokemon gain the grass type until the end of the round, even if that would make them have 3 types",
    "pat": "000010111010000000"
   },
   "abilities": [
@@ -2743,7 +2743,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Special",
-   "text": "targets first turn, hits at the start of next turn. hits instantly in the sun",
+   "text": "targets first round, hits at the start of next round. hits instantly in the sun",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -2820,7 +2820,7 @@
    "acc": "90",
    "cov": "2x3",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000111111000000"
   },
   "abilities": [
@@ -3223,7 +3223,7 @@
    "acc": "100",
    "cov": "1 Tile, Pushes 1",
    "class": "Physical, Contact",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000030010000000"
   },
   "abilities": [
@@ -3429,7 +3429,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "user dives down becoming untargettable, attacks at the start of next turn",
+   "text": "user dives down becoming untargettable, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -3532,7 +3532,7 @@
    "acc": "90",
    "cov": "1 Tile, 1 or 2 Away",
    "class": "Physical, Noncontact",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000040040000000000"
   },
   "abilities": [
@@ -3635,7 +3635,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "this attack has a 30% chance to apply the burned status condition. if user was hit by a fire move this turn or last turn, this attack does 1.5x damage",
+   "text": "this attack has a 30% chance to apply the burned status condition. if user was hit by a fire move this round or last round, this attack does 1.5x damage",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -4092,7 +4092,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "digs under the Ground on first turn, pops out at the begining of the next",
+   "text": "digs under the Ground on first round, pops out at the begining of the next",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -4275,7 +4275,7 @@
    "acc": "90",
    "cov": "Star",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000010111010000000"
   },
   "abilities": [
@@ -4943,7 +4943,7 @@
    "acc": "95",
    "cov": "Column 3",
    "class": "Special",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000010010010000000"
   },
   "abilities": [
@@ -5049,7 +5049,7 @@
    "acc": "100",
    "cov": "Column 2",
    "class": "Special",
-   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this turn",
+   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this round",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -5280,7 +5280,7 @@
    "acc": "100",
    "cov": "Adjacent",
    "class": "Physical, Noncontact",
-   "text": "Deals 1.5x damage if user consumed a berry this turn or last turn.",
+   "text": "Deals 1.5x damage if user consumed a berry this round or last round.",
    "pat": "000000000010101010"
   },
   "abilities": [
@@ -5354,7 +5354,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -5662,7 +5662,7 @@
    "acc": "90",
    "cov": "Column 2, 1 Away",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000010010000000000"
   },
   "abilities": [
@@ -5762,7 +5762,7 @@
    "acc": "100",
    "cov": "Adjacent",
    "class": "Physical, Noncontact",
-   "text": "flying and floating targets become grounded until the end of the turn, but do not take dmage from this attack",
+   "text": "flying and floating targets become grounded until the end of the round, but do not take dmage from this attack",
    "pat": "000000000010101010"
   },
   "abilities": [
@@ -5891,7 +5891,7 @@
    "acc": "100",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "user must attack on the following turn if there are ANY valid targets",
+   "text": "user must attack in the following round if there are ANY valid targets",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -5915,7 +5915,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -6172,7 +6172,7 @@
    "acc": "100",
    "cov": "Diamond",
    "class": "Physical, Noncontact",
-   "text": "targets take 1/8 damage at the end of the turn (1/4 if Water or Steel)",
+   "text": "targets take 1/8 damage at the end of the round (1/4 if Water or Steel)",
    "pat": "000010101010000000"
   },
   "abilities": [
@@ -6301,7 +6301,7 @@
    "acc": "100",
    "cov": "Row 3, 1 Away",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000111000000000"
   },
   "abilities": [
@@ -6426,7 +6426,7 @@
    "acc": "100",
    "cov": "Triangle",
    "class": "Special",
-   "text": "this pokemons stats cannot be lowered for the rest of this turn",
+   "text": "this pokemons stats cannot be lowered for the rest of this round",
    "pat": "000000000010101000"
   },
   "abilities": [
@@ -6477,7 +6477,7 @@
    "acc": "100",
    "cov": "Surrounding",
    "class": "Physical, Noncontact",
-   "text": "this attack has a 50% chance to apply the poisoned status condition. if targets are already poisoned, make the poison deal twice as much damage as it normally would have at the end of this turn",
+   "text": "this attack has a 50% chance to apply the poisoned status condition. if targets are already poisoned, make the poison deal twice as much damage as it normally would have at the end of this round",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -6607,7 +6607,7 @@
    "acc": "100",
    "cov": "Row 3, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000111020000000"
   },
   "abilities": [
@@ -6815,7 +6815,7 @@
    "acc": "100",
    "cov": "2x3, 1 Away",
    "class": "Special",
-   "text": "targets when attacking, hits at the end of next turn(before any other end of turn effects, targets cannot be targeted again until attack hits. Happens even if user is killed)",
+   "text": "targets when attacking, hits at the end of next round(before any other end of round effects, targets cannot be targeted again until attack hits. Happens even if user is killed)",
    "pat": "000111111000000000"
   },
   "abilities": [
@@ -6842,7 +6842,7 @@
    "acc": "100",
    "cov": "Adjacent",
    "class": "Physical, Noncontact",
-   "text": "this attack hits 2-3 times. this attack lowers users range by 1. until the end of the turn any pokemon who make contact with this pokemon have the burned status condition applied to them.",
+   "text": "this attack hits 2-3 times. this attack lowers users range by 1. until the end of the round any pokemon who make contact with this pokemon have the burned status condition applied to them.",
    "pat": "000000000010101010"
   },
   "abilities": [
@@ -6867,7 +6867,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "dissapears, attacks at the start of next turn",
+   "text": "dissapears, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -6892,7 +6892,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "dissapears, attacks at the start of next turn",
+   "text": "dissapears, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -6917,7 +6917,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "dissapears, attacks at the start of next turn",
+   "text": "dissapears, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -6942,7 +6942,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "dissapears, attacks at the start of next turn",
+   "text": "dissapears, attacks at the start of next round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -7044,7 +7044,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -7457,7 +7457,7 @@
    "acc": "75",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "Targets lose 1/8hp at the end of this turn",
+   "text": "Targets lose 1/8hp at the end of this round",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -7484,7 +7484,7 @@
    "acc": "100",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "target cannot deal more than 1/2 of a pokemons hp in a single attack until the end of the turn",
+   "text": "target cannot deal more than 1/2 of a pokemons hp in a single attack until the end of the round",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -7612,7 +7612,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "user cannot move next turn (can attack)",
+   "text": "user cannot move next round (can attack)",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -8741,7 +8741,7 @@
    "acc": "90",
    "cov": "Row 3",
    "class": "Physical, Contact",
-   "text": "lays a set of spikes on target tiles. any pokemon that end on those tiles until the end of next turn take 1/8 hp treated as rocky type damage",
+   "text": "lays a set of spikes on target tiles. any pokemon that end on those tiles until the end of next round take 1/8 hp treated as rocky type damage",
    "pat": "000000000111000000"
   },
   "abilities": [
@@ -8842,7 +8842,7 @@
    "acc": "100",
    "cov": "Row 3",
    "class": "Special",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000000111000000"
   },
   "abilities": [
@@ -8867,7 +8867,7 @@
    "acc": "90",
    "cov": "Row 3",
    "class": "Physical, Contact",
-   "text": "this attack's base power doubles every turn this hits in sucession",
+   "text": "this attack's base power doubles every round this hits in sucession",
    "pat": "000000000111000000"
   },
   "abilities": [
@@ -9050,7 +9050,7 @@
    "acc": "90",
    "cov": "Star",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000010111010000000"
   },
   "abilities": [
@@ -9074,7 +9074,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Noncontact",
-   "text": "replace targets ability with insomnia until the end of turn",
+   "text": "replace targets ability with insomnia until the end of round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -9388,7 +9388,7 @@
    "acc": "100",
    "cov": "Triangle",
    "class": "Special",
-   "text": "targets cannot benefit from positive auras until the end of the next turn",
+   "text": "targets cannot benefit from positive auras until the end of their next turn",
    "pat": "000000000010101000"
   },
   "abilities": [
@@ -9752,7 +9752,7 @@
    "acc": "90",
    "cov": "Column 2",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -10036,7 +10036,7 @@
    "acc": "85",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "jumps into the air and becomes untargetable, then crashes down at the start of next turn. this attack has a 50% chance to apply the paralyzed status condition",
+   "text": "jumps into the air and becomes untargetable, then crashes down at the start of next round. this attack has a 50% chance to apply the paralyzed status condition",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -10348,7 +10348,7 @@
    "acc": "100",
    "cov": "2x3",
    "class": "Special",
-   "text": "this attack sets sun for 2 turns on all affected tiles",
+   "text": "this attack sets sun for 2 rounds on all affected tiles",
    "pat": "000000111111000000"
   },
   "abilities": [
@@ -10726,7 +10726,7 @@
    "acc": "90",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "this attacks power doubles each turn it hits in succession",
+   "text": "this attacks power doubles each round it hits in succession",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -11366,7 +11366,7 @@
    "acc": "100",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "user must attack on the following turn if there are ANY valid targets",
+   "text": "user must attack in the following round if there are ANY valid targets",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -11811,7 +11811,7 @@
    "acc": "100",
    "cov": "Triangle, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010121000000"
   },
   "abilities": [
@@ -11964,7 +11964,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "pokemon loses Electric typing until the end of the turn",
+   "text": "pokemon loses Electric typing until the end of the round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -12166,7 +12166,7 @@
    "acc": "90",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Contact",
-   "text": "user takes off, hits target at the begining of next turn (happens before other start of turn effects)",
+   "text": "user takes off, hits target at the begining of next round (happens before other start of round effects)",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -12528,7 +12528,7 @@
    "acc": "100",
    "cov": "Column 2",
    "class": "Special",
-   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this turn",
+   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this round",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -12579,7 +12579,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "can only be used if this pokemon has taken damage, deals damage equal to 1.2x all damage taken this turn",
+   "text": "can only be used if this pokemon has taken damage, deals damage equal to 1.2x all damage taken this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -12737,7 +12737,7 @@
    "acc": "100",
    "cov": "Row 3, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn. this attack has a 10% chance to apply the paralyzed status condition",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round. this attack has a 10% chance to apply the paralyzed status condition",
    "pat": "000000111020000000"
   },
   "abilities": [
@@ -12862,7 +12862,7 @@
    "acc": "80",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -13142,7 +13142,7 @@
    "acc": "100",
    "cov": "Reverse Triangle, 1 Away",
    "class": "Special",
-   "text": "prevents target from healing until end of next turn",
+   "text": "prevents target from healing until the end of the target's next turn",
    "pat": "000101010000000000"
   },
   "abilities": [
@@ -13195,7 +13195,7 @@
    "acc": "90",
    "cov": "1 Tile, 1 or 2 Away",
    "class": "Physical, Noncontact",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000040040000000000"
   },
   "abilities": [
@@ -13427,7 +13427,7 @@
    "acc": "90",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -13629,7 +13629,7 @@
    "acc": "100",
    "cov": "Column 2",
    "class": "Special",
-   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this turn",
+   "text": "Deals 1.5x damage if target was attacked by grass or water pledge this round",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -13656,7 +13656,7 @@
    "acc": "90",
    "cov": "Row 3",
    "class": "Physical, Contact",
-   "text": "Apply spikes to all target tiles which deal 1/16 hp to any pokemon that end turn on them next turn, multiplied by type effectiveness",
+   "text": "Apply spikes to all target tiles which deal 1/16 hp to any pokemon that end their turn on them next round, multiplied by type effectiveness",
    "pat": "000000000111000000"
   },
   "abilities": [
@@ -13839,7 +13839,7 @@
    "acc": "90",
    "cov": "Surrounding",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000000111101111"
   },
   "abilities": [
@@ -14953,7 +14953,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Noncontact",
-   "text": "grounds target until the end of the turn",
+   "text": "grounds target until the end of the round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -15103,7 +15103,7 @@
    "acc": "100",
    "cov": "Triangle, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010121000000"
   },
   "abilities": [
@@ -15282,7 +15282,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -15412,7 +15412,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Special",
-   "text": "targets first turn, hits at the start of next turn. hits instantly in the sun",
+   "text": "targets first round, hits at the start of next round. hits instantly in the sun",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -15594,7 +15594,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -15646,7 +15646,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "any pokemon who were damaged by the user’s attack on the previous turn take .67 damage from the user this attack this turn",
+   "text": "any pokemon who were damaged by the user’s attack on the previous round take .67 damage from the user this attack this round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -16089,7 +16089,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Physical, Contact",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -16270,7 +16270,7 @@
    "acc": "100",
    "cov": "Column 2",
    "class": "Special",
-   "text": "Deals 1.5x damage if target was attacked by fire or water pledge this turn",
+   "text": "Deals 1.5x damage if target was attacked by fire or water pledge this round",
    "pat": "000000010010000000"
   },
   "abilities": [
@@ -16297,7 +16297,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Noncontact",
-   "text": "this attack targets and calculates damage as normal, but does not hit until the end of the turn. Any enemy that makes contact before this hits is burned",
+   "text": "this attack targets and calculates damage as normal, but does not hit until the end of the round. Any enemy that makes contact before this hits is burned",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -16428,7 +16428,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away",
    "class": "Physical, Noncontact",
-   "text": "replace targets ability with insomnia until the end of turn",
+   "text": "replace targets ability with insomnia until the end of round",
    "pat": "000000010000000000"
   },
   "abilities": [
@@ -16480,7 +16480,7 @@
    "acc": "100",
    "cov": "1 Tile",
    "class": "Special",
-   "text": "this attack hits at the end of the turn. If a pokemon hits turonator before then, attack them instead and deal 1.5x damage",
+   "text": "this attack hits at the end of the round. If a pokemon hits turonator before then, attack them instead and deal 1.5x damage",
    "pat": "000000000010000000"
   },
   "abilities": [
@@ -16505,7 +16505,7 @@
    "acc": "90",
    "cov": "2x3",
    "class": "Special",
-   "text": "if this pokemon attacked the previous turn and targets a pokemon who it did not deal damage to during the previous turn (in any way) then that target receives .67 damage from this attack",
+   "text": "if this pokemon attacked the previous round and targets a pokemon who it did not deal damage to during the previous round (in any way) then that target receives .67 damage from this attack",
    "pat": "000000111111000000"
   },
   "abilities": [
@@ -16712,7 +16712,7 @@
    "acc": "100",
    "cov": "1 Tile, 1 Away, Jumps 1",
    "class": "Physical, Contact",
-   "text": "if user attacked the previous turn, any target damaged by that attack will deal 1.33x damage to user during this turn",
+   "text": "if user attacked the previous round, any target damaged by that attack will deal 1.33x damage to user during this round",
    "pat": "000000010020000000"
   },
   "abilities": [
@@ -16739,7 +16739,7 @@
    "acc": "100",
    "cov": "Column 2, 1 Away",
    "class": "Special",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000010010000000000"
   },
   "abilities": [
@@ -16972,7 +16972,7 @@
    "acc": "90",
    "cov": "X, 1 Away",
    "class": "Special",
-   "text": "cannot target any pokemon which received damage from an attack from user on the previous turn",
+   "text": "cannot target any pokemon which received damage from an attack from user on the previous round",
    "pat": "000101010101000000"
   },
   "abilities": [
@@ -17075,7 +17075,7 @@
    "acc": "100",
    "cov": "Star",
    "class": "Special",
-   "text": "targeted pokemon gain the grass type until the end of the turn, even if that would make them have 3 types",
+   "text": "targeted pokemon gain the grass type until the end of the round, even if that would make them have 3 types",
    "pat": "000010111010000000"
   },
   "abilities": [
@@ -17795,7 +17795,7 @@
    "acc": "100",
    "cov": "2x3, 1 Away",
    "class": "Special",
-   "text": "targets when attacking, hits at the end of next turn(before any other end of turn effects, targets cannot be targeted again until attack hits. Happens even if user is killed)",
+   "text": "targets when attacking, hits at the end of next round(before any other end of round effects, targets cannot be targeted again until attack hits. Happens even if user is killed)",
    "pat": "000111111000000000"
   },
   "abilities": [
