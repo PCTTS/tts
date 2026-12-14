@@ -13,6 +13,8 @@ A team consists of 9 Pokémon and 6 warrior skills: 1 Hero Skill, 1 Recovery Ski
 
 Unless otherwise stated, Pokémon may be assigned any item and any ability within their ability list, but may not switch them during a game.
 
+Items and warrior skills in a Type group cannot be assigned on their own. The group is assigned instead, and its player chooses which item or skill of the group to use at the start of each game, once the map is chosen and both deployments are known.
+
 \section{General gameplay}
 \subsection{Before the game}
 Games begin by comparing each team's base stat total. The team with the lower BST decides either the map or the player order. The opponent's team receives the other choice. The map is selected before player order.
@@ -25,7 +27,7 @@ Players deploy 6 of their 9 Pokémon according to the map's rules, either Double
 \term{Turn Based Snake.} Players take turns deploying 6 Pokémon in view of the other player, in the player order 1 2 2 1 1 2 2 1 1 2 2 1, and then secretly assign each of their Pokémon 1 warrior skill.
 
 \subsection{Rounds and turns}
-Each round, players alternate choosing 1 Pokémon from their team to take a turn, during which it may use its items, warrior skills, movements, and attacks. A Pokémon may only take 1 turn per round. A round is complete once all Pokémon have taken 1 turn, and any end of round effects are resolved.
+Each round, players alternate choosing 1 Pokémon from their team to take a turn, during which it may use its items, warrior skills, movements, and attacks. Player 1 takes the first turn of every round. A Pokémon may only take 1 turn per round. A round is complete once all Pokémon have taken 1 turn, and any end of round effects are resolved.
 
 \subsection{Movement}
 Once during a Pokémon's turn, after a player decides whether to use any items or warrior skills, the activated Pokémon may move any number of tiles up to its current range. Pokémon may only move through adjacent tiles, and must take the most direct path to its final destination tile. Pokémon are always oriented in the direction of their movement relative to the last tile they moved through, and cannot change their orientation unless turning to make an attack on a valid target. Pokémon must move around certain map obstacles and enemy Pokémon, but may freely move through allied Pokémon.
@@ -72,7 +74,9 @@ Players may determine how to resolve the chance to crit however they would like,
     \step Determine the base damage by multiplying the attacker's attack stat with the attack's power and divide by the target's defense stat, subject to any attack or defense stage multipliers. Truncate the result.
     \step Determine the damage roll multiplier. Roll a d20 to determine the damage roll multiplier of 0.81--1.00.
     \step Determine the positional damage multiplier. Start from 1. Attacking the side or rear of a Pokémon adds 0.15 or 0.25 respectively. Attacking a Pokémon from high or low ground adds or subtracts 0.15 respectively.
-    \step Determine dropoff multipliers. Pokémon that move 4 tiles before attacking incur a 0.95 movement dropoff multiplier, further adjusted \textminus{}0.05 per additional tile walked. Attacks incur a 0.95 attack dropoff multiplier when the attacker and defender are separated by a one tile gap, further adjusted \textminus{}0.10 per additional tile apart. For an attack that moves its user, attack dropoff is measured from the tile the user starts the attack on.
+
+    The direction of an attack is decided by the way the two Pokémon face once the attacker has turned to attack. If they face the same way it is a rear attack, if they face opposite ways a front attack, and otherwise a side attack. Attacks with Adjacent or Surrounding coverage receive no direction bonuses.
+    \step Determine dropoff multipliers. Pokémon that move 4 tiles before attacking incur a 0.95 movement dropoff multiplier, further adjusted \textminus{}0.05 per additional tile walked. Attacks incur a 0.95 attack dropoff multiplier when the attacker and defender are separated by a one tile gap, further adjusted \textminus{}0.10 per additional tile apart. Distance is counted as range is, through adjacent tiles. For an attack that moves its user, attack dropoff is measured from the tile the user starts the attack on.
     \step Determine the multi-target multiplier. An attack that hits more than one target applies a 0.75 multiplier to the attack. Targets the attack missed, or that are immune to it, do not count.
     \step Determine the final damage. Multiply all of the above multipliers with the base damage, as well as any other multipliers (e.g., critical hits, super effectiveness multipliers, weather) and truncate for the final damage.
   \end{steps}
@@ -160,35 +164,35 @@ Once an ability has applied a stat stage, the stage lasts for its duration regar
 Burned, Frostbitten, Paralyzed, Poisoned, Badly poisoned, and Drowsy are nonvolatile: a Pokémon can have only one of them at a time. Confused and Flinched are volatile, and can be held alongside a nonvolatile status. Damage given as a fraction is of the Pokémon's maximum HP.
 
 \begin{entry}{tyFire}{Burned}
-Halves the base power of its attack if the move is physical. Deals 1/16 HP at the end of each round. Fire types are immune.
+The base power of a burned Pokémon's attack is halved if the move is physical. It takes 1/16 HP damage at the end of each round. Fire types are immune.
 
 \end{entry}
 \begin{entry}{tyIce}{Frostbitten}
-Halves the base power of its attack if the move is special. Deals 1/16 HP at the end of each round. Ice types are immune. A Fire type move gains the secondary effect of removing frostbite from its user.
+The base power of a frostbitten Pokémon's attack is halved if the move is special. It takes 1/16 HP damage at the end of each round. Ice types are immune. A Fire type move gains the secondary effect of removing frostbite from its user.
 
 \end{entry}
 \begin{entry}{tyElectric}{Paralyzed}
-Halves its speed. At the start of its turn it has a 25\% chance of being unable to move or attack; it still takes its turn and can use warrior skills. If the paralysis is cleansed, it takes its turn normally. Electric types are immune.
+A paralyzed Pokémon's speed is halved. At the start of its turn, it has a 25\% chance of being unable to move or attack; it still takes its turn and can use warrior skills. If the paralysis is cleansed, it takes its turn normally. Electric types are immune.
 
 \end{entry}
 \begin{entry}{tyPoison}{Poisoned}
-Deals 1/8 HP at the end of each round. Poison and Steel types are immune.
+A poisoned Pokémon takes 1/8 HP damage at the end of each round. Poison and Steel types are immune.
 
 \end{entry}
 \begin{entry}{tyToxic}{Badly poisoned}
-Deals 1/16 HP at the end of the round, doubling each round. Poison and Steel types are immune.
+A badly poisoned Pokémon takes 1/16 HP damage at the end of the round, doubling each round. Poison and Steel types are immune.
 
 \end{entry}
 \begin{entry}{tyNormal}{Drowsy}
-Its attacks have a 33\% chance to fail when declared, and it takes 1.1\x{} damage from all attacks. It has a 50\% chance to wake after being hit by an attack (a multihit makes one check) and at the start of each round. An attack that wakes a drowsy target cannot inflict a status on it.
+A drowsy Pokémon's attacks have a 33\% chance to fail when declared, and it takes 1.1\x{} damage from all attacks. It has a 50\% chance to wake after being hit by an attack (a multihit makes one check) and at the start of each round. An attack that wakes a drowsy target cannot inflict a status on it.
 
 \end{entry}
 \begin{entry}{tyPsychic}{Confused}
-It has a 33\% chance to hit itself when it declares an attack, taking 1/16 HP damage. Lasts 1--3 turns, determined when applied. The count goes down on each of its turns, whether or not it declares an attack.
+A confused Pokémon has a 33\% chance to hit itself when it declares an attack, taking 1/16 HP damage. Confusion lasts 1--3 turns, determined when applied. The count goes down on each of its turns, whether or not it declares an attack.
 
 \end{entry}
 \begin{entry}{tyDark}{Flinched}
-It must take its turn after every friendly Pokémon that is not flinched. Several flinched Pokémon may take their turns in any order after those.
+A flinched Pokémon must take its turn after every friendly Pokémon that is not flinched. A team with several flinched Pokémon may activate them in any order. Flinch lasts until the end of the round.
 
 \end{entry}
 
@@ -283,8 +287,23 @@ Neutralizing Gas, Shattering Presence, Aura Break, Aura Guard, and Imposing Stat
 Friendly Pokémon are all the Pokémon on a team, including the Pokémon itself. Allied Pokémon are the friendly Pokémon other than itself.
 \end{note}
 
+\section{Mega Evolution}
+Once per game, each team may mega evolve one Pokémon that holds its mega stone, at the start of that Pokémon's turn. The Pokémon changes into its mega form, which has its own stats, attack, and ability.
+
+A Pokémon stays in its mega form for the number of turns given by its mega stone. A turn is counted each time any Pokémon activates, and the turn it mega evolves on is the first. It returns to its base form when those turns run out, or at the end of the third round it is in its mega form, whichever comes first.
+
+A mega stone can only be assigned to the Pokémon it evolves (e.g., Beedrillite can only be assigned to Beedrill).
+
+\begin{itemize}
+\item A mega stone's passive effect applies in both the base form and the mega form.
+\item A mega stone with a consumable effect is not removed from its holder's item slot when that effect is used.
+\item A mega stone cannot be stolen or replaced with another item, and it is not dropped when its holder is defeated: the gift holds a potion instead.
+\end{itemize}
+
+When calculating a team's BST, a Pokémon holding a mega stone counts as the average of the BST of its base and mega forms.
+
 \section{Attack patterns}\label{sec:patterns}
-Each move names its coverage. The tiles of every coverage are shown below.
+Each move names its coverage. An attack that moves its user cannot be made if the tile it lands on is blocked. A pushed Pokémon moves straight away from the attacker and stops at the first tile it cannot enter.
 
 \coveragekey
 
