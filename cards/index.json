@@ -4073,7 +4073,7 @@
   },
   "Compassion": {
    "class": "Hero",
-   "effect": "heal friendly pokemon within 3 for 80 and give affected allies 2 stages of defense",
+   "effect": "heal friendly pokemon within 3 for 80 and give affected friendly pokemon 2 stages of defense",
    "face": "cards/skills/compassion-ecd51b7a.jpg",
    "group": null
   },

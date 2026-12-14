@@ -679,7 +679,7 @@ card	skills	Call To Action	Recovery		cards/skills/call-to-action-8d3d1baa.jpg	Re
 card	skills	Camouflage	Normal		cards/skills/camouflage-54fcd621.jpg	Choose one of your types and replace it with a new type until the end of the following round. New type cannot match your second type
 card	skills	Chesto	Hero		cards/skills/chesto-5585e2c9.jpg	increase attack 3 stages and decrease defense 2 stages for friendly pokemon within 2
 card	skills	Cold Eyes	Hero		cards/skills/cold-eyes-66a5d68e.jpg	increases speed, and evasion 1 stage and skip accuracy check for 3 rounds
-card	skills	Compassion	Hero		cards/skills/compassion-ecd51b7a.jpg	heal friendly pokemon within 3 for 80 and give affected allies 2 stages of defense
+card	skills	Compassion	Hero		cards/skills/compassion-ecd51b7a.jpg	heal friendly pokemon within 3 for 80 and give affected friendly pokemon 2 stages of defense
 card	skills	Convalesce	Recovery		cards/skills/convalesce-0a632768.jpg	apply following buff to all friendly pokemon: for three rounds at the end of each round restore 10% hp
 card	skills	Courage	Hero		cards/skills/courage-e7a38cd2.jpg	increase range and attack by 2 stages for 1 round
 card	skills	Crack Shot	Normal		cards/skills/crack-shot-e2cc6b16.jpg	friendly pokemon within 2 skip accuracy check for 1 round

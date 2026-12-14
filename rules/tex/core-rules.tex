@@ -88,7 +88,7 @@ Players may determine how to resolve the chance to crit however they would like,
   \step Resolve bonus effects of attacks, or any other secondary effects, for each target. Do not check for an effect the target is immune to (e.g., burning a Fire type or a Pokémon with another nonvolatile status, flinching an already flinched Pokémon).
 \end{steps}
 
-An attack that misses, is absorbed by an ability, or targets a Pokémon immune to it has failed, and none of its effects occur.
+An attack that misses, is absorbed by an ability, or targets a Pokémon immune to it has failed, and none of its attack effects occur.
 
 \subsection{Defeat and Gifts}
 A Pokémon is defeated when its HP is reduced to 0 or below. End of round damage is always applied before end of round healing, and a Pokémon defeated by end of round damage does not count towards objectives that round.
@@ -197,7 +197,7 @@ A confused Pokémon has a 33\% chance to hit itself when it declares an attack, 
 
 \end{entry}
 \begin{entry}{tyDark}{Flinched}
-A flinched Pokémon must take its turn after every friendly Pokémon that is not flinched. A team with several flinched Pokémon may activate them in any order. Flinch lasts until the end of the round.
+A flinched Pokémon must take its turn after every friendly Pokémon that is not flinched. A team with several flinched Pokémon may activate them in any order. Flinch lasts until the end of the round. Flinch is a pseudo status: effects that block, remove, or check for status conditions do not apply to it unless they name it.
 
 \end{entry}
 
@@ -213,7 +213,7 @@ Abilities that trigger at the start of the round in weather or terrain always wa
 Stat stages a weather based ability has already applied stay for their duration, e.g., a Pokémon keeps the stage from Protosynthesis until the end of the round even if the sun is replaced.
 \end{note}
 
-A Pokémon is in a weather or terrain when the tile it stands on is affected by it. An attack is in a weather or terrain when its user or one of its targets is.
+A Pokémon is in a weather or terrain when the tile it stands on is affected by it. An attack is checked against each of its targets separately: against a target, it is in a weather or terrain when its user or that target is.
 
 \subsection{Weather}
 \begin{entry}{tyFire}{Sun}
